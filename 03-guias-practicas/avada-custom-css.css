@@ -3,7 +3,7 @@
    Este archivo MANDA. Lo de Avada → Options → Custom CSS es la copia
    desplegada: debe ser idéntica, empezando por esta misma línea de sello.
 
-   TT-CSS · v021 · 2026-11-28 · Avada 7.16.4
+   TT-CSS · v022 · 2026-11-28 · Avada 7.16.4
    ════════════════════════════════════════════════════════════════
 
    CÓMO SE USA ESTE ARCHIVO (léelo antes de tocar nada)
@@ -1025,8 +1025,10 @@ html.tt-ep-js.tt-ep-ver-audio .tt-ep-modo-video {
                  santo-001.webp, santo-002.webp... sin saltarse números.
                  En el CSS, color del borde de foco y del aviso (#A33B3B),
                  ancho máximo de la imagen (max-width: 480px) y forma de
-                 la caja (aspect-ratio: 31 / 20, apaisada) y esquinas de la
-                 imagen (border-radius: 15px).
+                 las esquinas (border-radius: 15px). El alto sale de la
+                 proporción de cada imagen. Si el archivo trae margen
+                 blanco dentro, el redondeo no se nota: recortar la
+                 imagen.
    Depende de:   HTML real del 28/11/2026: span.fusion-imageframe con la
                  clase y un <img> dentro; a.fusion-button con la clase.
                  Image sin enlace ni Lightbox. Un solo elemento de cada
@@ -1042,7 +1044,9 @@ html.tt-ep-js.tt-ep-ver-audio .tt-ep-modo-video {
    Origen:       traspaso de Álvaro y boceto de Carlota, 28/11/2026.
                  v020: todas las imágenes al mismo tamaño y centradas, sin
                  quedar marcadas en azul al pulsar. v021: esquinas
-                 redondeadas de 15px (sin probar todavía).
+                 redondeadas de 15px. v022: se quita la caja de forma fija
+                 para que el redondeo caiga en el borde de la imagen (sin
+                 probar todavía).
 
    COPIA DE RESPALDO DEL JAVASCRIPT (el que manda es el del Code Block):
 
@@ -1154,15 +1158,12 @@ html.tt-ep-js.tt-ep-ver-audio .tt-ep-modo-video {
   -webkit-user-select: none;
   user-select: none;
 }
-/* Misma caja para todas, centrada. "contain" encaja la imagen entera,
-   sin recortar ni deformar */
+/* Mismo ancho para todas, centrada y sin recortar ni deformar */
 .fusion-image-element .fusion-imageframe.tt-santo-imagen img {
   display: block;
   width: 100%;
   max-width: 480px;
   height: auto;
-  aspect-ratio: 31 / 20;
-  object-fit: contain;
   margin: 0 auto;
   border-radius: 15px;
 }
@@ -1189,14 +1190,14 @@ html.tt-ep-js.tt-ep-ver-audio .tt-ep-modo-video {
 
 
 /* ══════════════════════════════════════════════════════════════
-   FIN DEL ARCHIVO — 9 mejoras registradas · v021 · 2026-11-28
+   FIN DEL ARCHIVO — 9 mejoras registradas · v022 · 2026-11-28
 
    NOTA IMPORTANTE SOBRE LOS BLOQUES HEREDADOS (v001):
    Los selectores #tt-conecta-tabs y #tt-toggle-intro de arriba son
    IDs, heredados del CSS anterior al 24/09/2026. La regla nueva del
    equipo (24/09/2026) es que el gancho SIEMPRE es una CLASE, nunca un
    ID — ver INSTRUCCIONES del Proyecto 11. Se han dejado tal cual en
-   esta v021 porque el encargo era trasladar el CSS "sin arreglos", y
+   esta v022 porque el encargo era trasladar el CSS "sin arreglos", y
    cambiar el selector aquí sin cambiar a la vez el campo real en Avada
    rompería las 2 mejoras. La primera vez que la cuenta de Código
    trabaje sobre "Conecta cada día" o el "Toggle de introducción" (los
