@@ -3,7 +3,7 @@
    Este archivo MANDA. Lo de Avada → Options → Custom CSS es la copia
    desplegada: debe ser idéntica, empezando por esta misma línea de sello.
 
-   TT-CSS · v022 · 2026-11-28 · Avada 7.16.4
+   TT-CSS · v023 · 2026-11-28 · Avada 7.16.4
    ════════════════════════════════════════════════════════════════
 
    CÓMO SE USA ESTE ARCHIVO (léelo antes de tocar nada)
@@ -1190,14 +1190,425 @@ html.tt-ep-js.tt-ep-ver-audio .tt-ep-modo-video {
 
 
 /* ══════════════════════════════════════════════════════════════
-   FIN DEL ARCHIVO — 9 mejoras registradas · v022 · 2026-11-28
+   TT-MEJORA · «Habla por la palabra» — cita al azar, PDF y compartir
+   Cómo se usa:  VARIANTE — dentro del Off-Canvas
+                 «TT — Habla por la palabra», pon en "CSS Class":
+                   Title (invitación) ........ tt-habla-invitacion
+                   Text Block (cita) ......... tt-habla-cita
+                   Text Block (referencia) ... tt-habla-referencia
+                   Button pedir .............. tt-habla-pedir
+                   Button guardar ............ tt-habla-guardar
+                   Button compartir .......... tt-habla-compartir
+                 La Image que abre la ventana: tt-habla-abrir
+                 ⚠️ Necesita además el script en un Code Block dentro
+                 del Off-Canvas, debajo del botón compartir.
+   Qué hace:     al abrir muestra la invitación; el botón principal saca
+                 una cita distinta de la anterior; Guardar descarga un
+                 PDF A5; Compartir envía el enlace de la sección.
+   Ajustable:    en el script: ruta del JSON, enlace compartido, si se
+                 oculta la invitación y pie del PDF. Aquí: color del
+                 foco (--tt-rojo) y del aviso (--tt-txt).
+   Depende de:   clases internas de Avada .awb-off-canvas-wrap, .awb-show,
+                 .off-canvas-content, .fusion-column-wrapper, .fusion-title,
+                 .fusion-text, .fusion-button · letras y colores que tengan
+                 el Title y el Text Block (el PDF los copia) · LiteSpeed:
+                 excluir  tt-habla-js  de la optimización de JavaScript.
+                 El PDF es una imagen: su texto no se puede seleccionar.
+   Usado en:     «Prueba — Habla por la palabra» (luego, home «Dios te
+                 habla», ancla dios-te-habla).
+   Probado con:  Avada 7.16.4 · 28/11/2026 · pendiente de probar en
+                 ordenador, tablet y móvil.
+   Origen:       traspaso de Álvaro, 28/11/2026, fase 1. Sin boceto.
+
+   COPIA DE RESPALDO DEL JAVASCRIPT (el que manda es el del Code Block):
+
+<script>
+(function () {
+  // ===== LO ÚNICO QUE HAY QUE CAMBIAR =====
+  var RUTA_JSON = '/wp-content/uploads/citas/citas-biblicas-prueba.json'; // sin dominio
+  var ENLACE = '/#dios-te-habla';          // sección de la home que se comparte
+  var OCULTAR_INVITACION = true;           // false = la invitación se queda arriba
+  var PIE_PDF = 'tiritaito.com';
+  // ========================================
+  var ID = 'tt-habla-js';                  // nombre para excluirlo en LiteSpeed
+  var d = document;
+
+  function arrancar() {
+    if (d.body.classList.contains('fusion-builder-live')) { return; }
+    var invitacion = d.querySelector('.tt-habla-invitacion');
+    if (!invitacion) { return; }
+    var ventana = invitacion.closest('.awb-off-canvas-wrap');
+    var zona = invitacion.closest('.off-canvas-content') || invitacion.parentNode;
+    var cita = zona.querySelector('.tt-habla-cita');
+    var referencia = zona.querySelector('.tt-habla-referencia');
+    var pedir = zona.querySelector('a.tt-habla-pedir');
+    var guardar = zona.querySelector('a.tt-habla-guardar');
+    var compartir = zona.querySelector('a.tt-habla-compartir');
+    if (!cita || !referencia || !pedir || !guardar || !compartir) {
+      if (window.console) { console.warn(ID + ': falta alguna clase tt-habla- en la ventana'); }
+      return;
+    }
+    if (zona.getAttribute('data-' + ID)) { return; }
+    zona.setAttribute('data-' + ID, '1');
+
+    var lista = null;      // citas ya cargadas
+    var cargando = null;
+    var anterior = null;   // id de la última cita mostrada
+    var turno = 0;         // sirve para ignorar respuestas que llegan tarde
+    var urlPdf = '';
+
+    function nuevo(clase) {
+      var el = d.createElement('div');
+      el.className = clase;
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.setAttribute('aria-atomic', 'true');
+      return el;
+    }
+    var voz = nuevo('tt-habla-voz');       // solo para lectores de pantalla
+    var aviso = nuevo('tt-habla-aviso');   // mensajes visibles
+    var columna = compartir.closest('.fusion-column-wrapper') || zona;
+    columna.appendChild(aviso);
+    columna.appendChild(voz);
+
+    function ver(el, si) { el.classList.toggle('tt-habla-oculto', !si); }
+
+    function escribir(el, texto) {
+      var p = d.createElement('p');
+      p.textContent = texto;
+      el.textContent = '';
+      el.appendChild(p);
+    }
+
+    function soltarPdf() {
+      if (urlPdf) { URL.revokeObjectURL(urlPdf); urlPdf = ''; }
+      guardar.setAttribute('href', '#');
+      guardar.removeAttribute('download');
+    }
+
+    function empezar() {
+      turno++;
+      soltarPdf();
+      escribir(cita, '');
+      escribir(referencia, '');
+      aviso.textContent = '';
+      voz.textContent = '';
+      ver(invitacion, true);
+      ver(cita, false);
+      ver(referencia, false);
+      ver(guardar, false);
+      ver(compartir, false);
+      ver(pedir, true);
+    }
+
+    function cargar() {
+      if (lista) { return Promise.resolve(lista); }
+      if (cargando) { return cargando; }
+      cargando = fetch(RUTA_JSON, { cache: 'no-cache' })
+        .then(function (r) {
+          if (!r.ok) { throw new Error('HTTP ' + r.status); }
+          return r.json();
+        })
+        .then(function (datos) {
+          var buenas = (Array.isArray(datos) ? datos : []).filter(function (c) {
+            return c && c.id !== undefined && c.text && c.reference;
+          });
+          if (!buenas.length) { throw new Error('No hay citas'); }
+          lista = buenas;
+          cargando = null;
+          return lista;
+        })
+        .catch(function (e) {
+          cargando = null;
+          if (window.console) { console.warn(ID + ': ' + e.message); }
+          throw e;
+        });
+      return cargando;
+    }
+
+    function fallo() {
+      aviso.textContent = 'Ahora mismo no podemos traerte una cita. Inténtalo de nuevo en un momento.';
+    }
+
+    function sortear() {
+      var mio = ++turno;
+      aviso.textContent = '';
+      cargar().then(function (citas) {
+        if (mio !== turno) { return; }
+        var otras = citas.filter(function (c) { return c.id !== anterior; });
+        if (!otras.length) { otras = citas; }
+        mostrar(otras[Math.floor(Math.random() * otras.length)], mio);
+      }, function () {
+        if (mio === turno) { fallo(); }
+      });
+    }
+
+    function mostrar(c, mio) {
+      anterior = c.id;
+      soltarPdf();
+      escribir(cita, c.text);
+      escribir(referencia, c.reference);
+      if (OCULTAR_INVITACION) { ver(invitacion, false); }
+      ver(cita, true);
+      ver(referencia, true);
+      ver(guardar, true);
+      ver(compartir, true);
+      voz.textContent = c.text + ' ' + c.reference;
+      prepararPdf(c, mio); // se prepara ya, para que Guardar responda al momento
+    }
+
+    // ---------- PDF (sin nada externo) ----------
+    function estilo(el) {
+      var s = window.getComputedStyle(el);
+      return { letra: s.fontFamily, color: s.color };
+    }
+
+    function partir(ctx, texto, ancho) {
+      var lineas = [];
+      var linea = '';
+      String(texto).split(/\s+/).forEach(function (palabra) {
+        var prueba = linea ? linea + ' ' + palabra : palabra;
+        if (linea && ctx.measureText(prueba).width > ancho) {
+          lineas.push(linea);
+          linea = palabra;
+        } else {
+          linea = prueba;
+        }
+      });
+      if (linea) { lineas.push(linea); }
+      return lineas;
+    }
+
+    function dibujar(c, titulo, eT, eX) {
+      var W = 1240, H = 1748; // hoja A5
+      var lienzo = d.createElement('canvas');
+      lienzo.width = W;
+      lienzo.height = H;
+      var ctx = lienzo.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = eT.color;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(60, 60, W - 120, H - 120);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Título
+      ctx.fillStyle = eT.color;
+      ctx.font = '400 104px ' + eT.letra;
+      var t = partir(ctx, titulo, W - 260);
+      t.forEach(function (l, i) { ctx.fillText(l, W / 2, 250 + i * 120); });
+      var arriba = 250 + t.length * 120 + 40;
+      var abajo = H - 230;
+
+      // Cita: la letra se reduce hasta que cabe
+      var tam = 70, lineas, alto, total;
+      do {
+        ctx.font = '400 ' + tam + 'px ' + eX.letra;
+        lineas = partir(ctx, c.text, W - 300);
+        alto = tam * 1.55;
+        total = lineas.length * alto + 130;
+        tam -= 2;
+      } while (total > abajo - arriba && tam > 24);
+      var y = arriba + Math.max(0, (abajo - arriba - total) / 2) + alto / 2;
+      ctx.fillStyle = eX.color;
+      lineas.forEach(function (l) { ctx.fillText(l, W / 2, y); y += alto; });
+
+      // Referencia
+      ctx.fillStyle = eT.color;
+      ctx.font = '400 46px ' + eX.letra;
+      ctx.fillText(c.reference, W / 2, y + 60);
+
+      ctx.fillStyle = eX.color;
+      ctx.font = '400 32px ' + eX.letra;
+      ctx.fillText(PIE_PDF, W / 2, H - 140);
+      return lienzo;
+    }
+
+    function montarPdf(lienzo) {
+      var binario = atob(lienzo.toDataURL('image/jpeg', 0.92).split(',')[1]);
+      var foto = new Uint8Array(binario.length);
+      for (var i = 0; i < binario.length; i++) { foto[i] = binario.charCodeAt(i); }
+      var codificar = new TextEncoder();
+      var trozos = [], sitios = [], largo = 0;
+      function poner(x) {
+        var b = typeof x === 'string' ? codificar.encode(x) : x;
+        trozos.push(b);
+        largo += b.length;
+      }
+      function objeto(n, cabecera, datos) {
+        sitios[n] = largo;
+        poner(n + ' 0 obj\n' + cabecera + '\n');
+        if (datos) { poner('stream\n'); poner(datos); poner('\nendstream\n'); }
+        poner('endobj\n');
+      }
+      var pinta = 'q 419.53 0 0 595.28 0 0 cm /I Do Q';
+      poner('%PDF-1.4\n');
+      objeto(1, '<< /Type /Catalog /Pages 2 0 R >>');
+      objeto(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+      objeto(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 419.53 595.28] ' +
+        '/Resources << /XObject << /I 4 0 R >> >> /Contents 5 0 R >>');
+      objeto(4, '<< /Type /XObject /Subtype /Image /Width ' + lienzo.width +
+        ' /Height ' + lienzo.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 ' +
+        '/Filter /DCTDecode /Length ' + foto.length + ' >>', foto);
+      objeto(5, '<< /Length ' + pinta.length + ' >>', pinta);
+      var indice = largo;
+      poner('xref\n0 6\n0000000000 65535 f \n');
+      for (var n = 1; n <= 5; n++) {
+        poner(('000000000' + sitios[n]).slice(-10) + ' 00000 n \n');
+      }
+      poner('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + indice + '\n%%EOF');
+      return new Blob(trozos, { type: 'application/pdf' });
+    }
+
+    function prepararPdf(c, mio) {
+      var h = invitacion.querySelector('h1, h2, h3, h4, h5, h6') || invitacion;
+      var titulo = h.textContent.trim();
+      var eT = estilo(h);
+      var eX = estilo(cita.querySelector('p'));
+      var letras = d.fonts ? Promise.all([
+        d.fonts.load('400 104px ' + eT.letra, titulo),
+        d.fonts.load('400 70px ' + eX.letra, c.text + c.reference)
+      ]).catch(function () {}) : Promise.resolve();
+      letras.then(function () {
+        if (mio !== turno) { return; }
+        urlPdf = URL.createObjectURL(montarPdf(dibujar(c, titulo, eT, eX)));
+        guardar.setAttribute('href', urlPdf);
+        guardar.setAttribute('download', 'cita-' + String(c.id).replace(/[^\w-]/g, '') + '.pdf');
+        guardar.removeAttribute('target');
+      }).catch(function (e) {
+        if (window.console) { console.warn(ID + ': PDF ' + e.message); }
+      });
+    }
+
+    // ---------- Compartir ----------
+    function copiar(url) {
+      function aMano() {
+        var campo = d.createElement('textarea');
+        campo.value = url;
+        campo.setAttribute('readonly', '');
+        campo.className = 'tt-habla-voz';
+        columna.appendChild(campo);
+        campo.select();
+        var bien = false;
+        try { bien = d.execCommand('copy'); } catch (e) {}
+        columna.removeChild(campo);
+        compartir.focus();
+        aviso.textContent = bien ? 'Enlace copiado' : 'Copia este enlace: ' + url;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          aviso.textContent = 'Enlace copiado';
+        }, aMano);
+      } else {
+        aMano();
+      }
+    }
+
+    function enviar() {
+      var url = new URL(ENLACE, window.location.origin).href;
+      aviso.textContent = '';
+      if (navigator.share) {
+        navigator.share({ title: 'Dios te habla', url: url }).catch(function (e) {
+          if (e.name !== 'AbortError') { copiar(url); } // cerrar el menú no es un error
+        });
+      } else {
+        copiar(url);
+      }
+    }
+
+    // ---------- Botones ----------
+    function preparar(boton, accion) {
+      boton.setAttribute('role', 'button');
+      boton.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (accion) {
+          e.preventDefault();
+          accion();
+        } else if (!urlPdf) {          // Guardar, cuando el PDF aún no está
+          e.preventDefault();
+          aviso.textContent = 'Estamos preparando el PDF. Vuelve a pulsar en un segundo.';
+        } else {
+          aviso.textContent = '';
+        }
+      });
+      boton.addEventListener('keydown', function (e) {
+        if (e.key !== ' ') { return; } // Intro ya funciona solo; falta la barra
+        e.preventDefault();
+        if (!e.repeat) { boton.click(); }
+      });
+    }
+    preparar(pedir, sortear);
+    preparar(guardar, null);
+    preparar(compartir, enviar);
+
+    empezar();
+
+    // Cada vez que la ventana se abre: invitación y carga de las citas
+    if (ventana) {
+      var abierta = false;
+      var mirar = function () {
+        var ahora = ventana.classList.contains('awb-show');
+        if (ahora && !abierta) {
+          empezar();
+          var mio = turno;
+          cargar().catch(function () { if (mio === turno) { fallo(); } });
+        }
+        abierta = ahora;
+      };
+      new MutationObserver(mirar).observe(ventana, { attributes: true, attributeFilter: ['class'] });
+      mirar();
+    }
+  }
+
+  if (d.readyState === 'loading') {
+    d.addEventListener('DOMContentLoaded', arrancar);
+  } else {
+    arrancar();
+  }
+})();
+</script>
+   ══════════════════════════════════════════════════════════════ */
+
+.fusion-title.tt-habla-oculto,
+.fusion-text.tt-habla-oculto,
+.fusion-button.tt-habla-oculto {
+  display: none !important;
+}
+.fusion-button.tt-habla-pedir:focus-visible,
+.fusion-button.tt-habla-guardar:focus-visible,
+.fusion-button.tt-habla-compartir:focus-visible {
+  outline: 3px solid var(--tt-rojo, #A33B3B);
+  outline-offset: 4px;
+}
+.tt-habla-aviso {
+  width: 100%;
+  text-align: center;
+  color: var(--tt-txt, #3a3a3c);
+}
+.tt-habla-aviso:not(:empty) {
+  padding: 12px 0;
+}
+/* Texto que solo oyen los lectores de pantalla */
+.tt-habla-voz {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   FIN DEL ARCHIVO — 10 mejoras registradas · v023 · 2026-11-28
 
    NOTA IMPORTANTE SOBRE LOS BLOQUES HEREDADOS (v001):
    Los selectores #tt-conecta-tabs y #tt-toggle-intro de arriba son
    IDs, heredados del CSS anterior al 24/09/2026. La regla nueva del
    equipo (24/09/2026) es que el gancho SIEMPRE es una CLASE, nunca un
    ID — ver INSTRUCCIONES del Proyecto 11. Se han dejado tal cual en
-   esta v022 porque el encargo era trasladar el CSS "sin arreglos", y
+   esta v023 porque el encargo era trasladar el CSS "sin arreglos", y
    cambiar el selector aquí sin cambiar a la vez el campo real en Avada
    rompería las 2 mejoras. La primera vez que la cuenta de Código
    trabaje sobre "Conecta cada día" o el "Toggle de introducción" (los
