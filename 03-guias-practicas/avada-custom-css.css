@@ -3,7 +3,7 @@
    Este archivo MANDA. Lo de Avada → Options → Custom CSS es la copia
    desplegada: debe ser idéntica, empezando por esta misma línea de sello.
 
-   TT-CSS · v023 · 2026-11-28 · Avada 7.16.4
+   TT-CSS · v024 · 2026-12-01 · Avada 7.16.4
    ════════════════════════════════════════════════════════════════
 
    CÓMO SE USA ESTE ARCHIVO (léelo antes de tocar nada)
@@ -1219,6 +1219,8 @@ html.tt-ep-js.tt-ep-ver-audio .tt-ep-modo-video {
    Probado con:  Avada 7.16.4 · 28/11/2026 · pendiente de probar en
                  ordenador, tablet y móvil.
    Origen:       traspaso de Álvaro, 28/11/2026, fase 1. Sin boceto.
+                 v024 (01/12/2026): el título se queda visible
+                 al mostrar la cita.
 
    COPIA DE RESPALDO DEL JAVASCRIPT (el que manda es el del Code Block):
 
@@ -1227,7 +1229,7 @@ html.tt-ep-js.tt-ep-ver-audio .tt-ep-modo-video {
   // ===== LO ÚNICO QUE HAY QUE CAMBIAR =====
   var RUTA_JSON = '/wp-content/uploads/citas/citas-biblicas-prueba.json'; // sin dominio
   var ENLACE = '/#dios-te-habla';          // sección de la home que se comparte
-  var OCULTAR_INVITACION = true;           // false = la invitación se queda arriba
+  var OCULTAR_INVITACION = false;          // false = la invitación se queda arriba
   var PIE_PDF = 'tiritaito.com';
   // ========================================
   var ID = 'tt-habla-js';                  // nombre para excluirlo en LiteSpeed
@@ -1601,14 +1603,14 @@ html.tt-ep-js.tt-ep-ver-audio .tt-ep-modo-video {
 
 
 /* ══════════════════════════════════════════════════════════════
-   FIN DEL ARCHIVO — 10 mejoras registradas · v023 · 2026-11-28
+   FIN DEL ARCHIVO — 10 mejoras registradas · v024 · 2026-12-01
 
    NOTA IMPORTANTE SOBRE LOS BLOQUES HEREDADOS (v001):
    Los selectores #tt-conecta-tabs y #tt-toggle-intro de arriba son
    IDs, heredados del CSS anterior al 24/09/2026. La regla nueva del
    equipo (24/09/2026) es que el gancho SIEMPRE es una CLASE, nunca un
    ID — ver INSTRUCCIONES del Proyecto 11. Se han dejado tal cual en
-   esta v023 porque el encargo era trasladar el CSS "sin arreglos", y
+   esta v024 porque el encargo era trasladar el CSS "sin arreglos", y
    cambiar el selector aquí sin cambiar a la vez el campo real en Avada
    rompería las 2 mejoras. La primera vez que la cuenta de Código
    trabaje sobre "Conecta cada día" o el "Toggle de introducción" (los
