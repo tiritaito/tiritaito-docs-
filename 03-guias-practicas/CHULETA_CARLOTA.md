@@ -1,6 +1,6 @@
 # TIRITAITO.COM — Chuleta rápida de bocetos (Carlota)
 **Referencia compacta para las cuentas de bocetos — Proyecto 4 y Proyecto 6**
-*Destilada de `00_CORE.md`, `GUIA_AVADA_LOCAL.md` y `CATALOGO_ELEMENTOS_AVADA.md` — 22 de septiembre de 2026, a raíz del estudio de consumo de uso de Claude · Sección 3 reescrita el 24 de septiembre de 2026: dibuja libre, la tabla queda como ayuda · Ampliada el 10 de octubre de 2026 con la Sección 7 (podcast y novenas)* 
+*Destilada de `00_CORE.md`, `AVADA_BASE.md` y `AVADA_ELEMENTOS_Y_PATRONES.md` — 22 de septiembre de 2026, a raíz del estudio de consumo de uso de Claude · Sección 3 reescrita el 24 de septiembre de 2026: dibuja libre, la tabla queda como ayuda · Ampliada el 10 de octubre de 2026 con la Sección 7 (podcast y novenas) · Referencias actualizadas el 29 de noviembre de 2026* 
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
 
@@ -8,7 +8,7 @@
 
 ## 0. Qué es esto
 
-Esta chuleta sustituye, en tus cuentas de bocetos, a `GUIA_AVADA_LOCAL.md` + `CATALOGO_ELEMENTOS_AVADA.md` + `ORGANIZACION_EQUIPO_Y_HERRAMIENTAS.md` + `ARQUITECTURA_Y_ROADMAP.md` + `METODOLOGIA_CONSTRUCCION.md` + el export completo de Avada. Contiene solo lo que hace falta para decidir un boceto y saber qué es construible en Avada sin código. **`ALCANCE_WEB_NUEVA.md` sigue como documento aparte en tu proyecto** — ese sí lo necesitas completo, para saber qué se está diseñando y con qué prioridad.
+Esta chuleta sustituye, en tus cuentas de bocetos, a `AVADA_BASE.md` + `AVADA_ELEMENTOS_Y_PATRONES.md` + `SISTEMAS_ACF.md` + `EQUIPO_Y_PROYECTOS_CLAUDE.md` + `ARQUITECTURA_Y_ROADMAP.md` + el export completo de Avada. Contiene solo lo que hace falta para decidir un boceto y saber qué es construible en Avada sin código. **`ALCANCE_WEB_NUEVA.md` sigue como documento aparte en tu proyecto** — ese sí lo necesitas completo, para saber qué se está diseñando y con qué prioridad.
 
 No lleva nada de backend (endpoints, PHP, `wp_options`) — eso no te hace falta para dibujar.
 
@@ -31,7 +31,7 @@ Certeza tal como está en el documento de origen: ✅ confirmado · ⚠️ con u
 
 **Fondo siempre blanco puro — nunca modo oscuro.** Es identidad de marca, no una opción de tema.
 
-**Tipografía:** "Yeah Papa" en títulos, "Helvetica Neue" en cuerpo. ⚠️ "Yeah Papa" necesita un tamaño en px notablemente mayor que Helvetica Neue para el mismo peso visual — confirmado varias veces (ej.: un título se ajustó de 16px a 30px para verse con el mismo peso). Ten esto en cuenta al dibujar títulos: lo que "se ve bien" en px de una tipografía normal se queda pequeño en Yeah Papa.
+**Tipografía:** "Yeah Papa" en títulos, "Helvetica Neue" en cuerpo. ⚠️ "Yeah Papa" necesita un tamaño en px notablemente mayor que Helvetica Neue para el mismo peso visual — confirmado varias veces (ej.: un título se ajustó de 16px a 30px para verse con el mismo peso). Ten esto en cuenta al dibujar títulos: lo que "se ve bien" en px de una tipografía normal se queda pequeño en Yeah Papa. **Ojo, web nueva:** en Avada los títulos van en Yeah Papa y el texto en **Poppins** (decisión del 23 oct 2026, `AVADA_BASE.md` Sección 5); Helvetica Neue queda para la web vieja, los snippets y la app.
 
 **Geometría:** 25px es la firma visual de Tiritaito (cards, botones, contenedores grandes). 14px para inputs e items secundarios. 8px para badges e iconos pequeños. ✅ Dentro de Avada, la norma general decidida el 24 de septiembre de 2026 es **15px** — puedes usarlo con confianza en un boceto pensado para Avada; los 25/14/8px siguen siendo la referencia de la web vieja, los snippets ya construidos y la app.
 
@@ -119,7 +119,7 @@ Si un efecto no aparece aquí, dibújalo igual — no es tu trabajo confirmar si
 - El reproductor es el elemento **Audio** de Avada; su estilo propio es un traspaso a Proyecto 11.
 - Los títulos de episodio ya llevan su número: valora no repetirlo en la tarjeta.
 - Esquinas dentro de Avada: 15 px (no 25).
-- Si necesitas el detalle (plantilla de ficha de las novenas, registro de piezas): pide que se adjunte al chat `PODCAST_ESTRUCTURA.md` u `ORACIONES_ESTRUCTURA.md`. Solo si ayuda; dibuja libre mientras tanto.
+- Si necesitas el detalle (plantilla de ficha de las novenas, registro de piezas): pide que se adjunte al chat `SISTEMAS_ACF.md` (la ficha del sistema que toque). Solo si ayuda; dibuja libre mientras tanto.
 
 ---
 

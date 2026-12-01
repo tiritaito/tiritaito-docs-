@@ -1,6 +1,6 @@
 # TIRITAITO.COM — Chuleta rápida de construcción (Álvaro)
 **Referencia compacta para las cuentas ligeras de construcción — Proyecto 3 y Proyecto 7**
-*Destilada de `00_CORE.md`, `04_ENTORNO_LOCAL.md`, `GUIA_AVADA_LOCAL.md` y `CATALOGO_ELEMENTOS_AVADA.md` — 22 de septiembre de 2026, a raíz del estudio de consumo de uso de Claude · Sección 7 reescrita el 24 de septiembre de 2026 con el sistema de código en Avada (Proyecto 11) · Ampliada el 10 de octubre de 2026 con la Sección 12 (podcast y novenas)*
+*Destilada de `00_CORE.md`, `04_ENTORNO_LOCAL.md`, `AVADA_BASE.md`, `AVADA_ELEMENTOS_Y_PATRONES.md` y `SISTEMAS_ACF.md` — 22 de septiembre de 2026, a raíz del estudio de consumo de uso de Claude · Sección 7 reescrita el 24 de septiembre de 2026 con el sistema de código en Avada (Proyecto 11) · Ampliada el 10 de octubre de 2026 con la Sección 12 (podcast y novenas) · Referencias actualizadas y Sección 13 (lanzamiento) añadida el 29 de noviembre de 2026*
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
 
@@ -8,9 +8,9 @@
 
 ## 0. Qué es esto y qué hacer si no basta
 
-Esta chuleta sustituye, en las cuentas **ligeras** de construcción (Proyecto 3 y Proyecto 7), a la base completa (`00_CORE.md` + `04_ENTORNO_LOCAL.md` + `GUIA_AVADA_LOCAL.md` + `CATALOGO_ELEMENTOS_AVADA.md` + `apps/v2/` completa + `exports/`). Contiene solo lo que hace falta para el 90 % del trabajo diario: consultas puntuales y construcción rutinaria.
+Esta chuleta sustituye, en las cuentas **ligeras** de construcción (Proyecto 3 y Proyecto 7), a la base completa (`00_CORE.md` + `04_ENTORNO_LOCAL.md` + `AVADA_BASE.md` + `AVADA_ELEMENTOS_Y_PATRONES.md` + `SISTEMAS_ACF.md` + `apps/v2/` completa + `exports/`). Contiene solo lo que hace falta para el 90 % del trabajo diario: consultas puntuales y construcción rutinaria.
 
-**Si la pregunta no está aquí, o necesitas leer el HTML/PHP real de la app, o algo requiere de verdad el histórico completo de una sección (`GUIA_AVADA_LOCAL.md`, `CATALOGO_ELEMENTOS_AVADA.md`): dilo explícitamente y pásate a la cuenta de Consulta Técnica Profunda (Proyecto 10), que sí tiene el repositorio completo.** No inventes ni aproximes un valor que no está aquí.
+**Si la pregunta no está aquí, o necesitas leer el HTML/PHP real de la app, o algo requiere de verdad el histórico completo de una sección (`AVADA_BASE.md`, `AVADA_ELEMENTOS_Y_PATRONES.md`, `SISTEMAS_ACF.md`): dilo explícitamente y pásate a la cuenta de Consulta Técnica Profunda (Proyecto 10), que sí tiene el repositorio completo.** No inventes ni aproximes un valor que no está aquí.
 
 Cada dato lleva su nivel de certeza tal como está en el documento de origen: ✅ confirmado · ⚠️ con un matiz sin cerrar · 🔲 sin confirmar · ❌ descartado.
 
@@ -154,7 +154,7 @@ Endpoint dedicado `tiritaito/v1/novedades` — **nunca** `/wp/v2/posts`.
 
 ✅ **Radio de la web nueva en Avada, decidido el 24 de septiembre de 2026: `--tt-r-web` = 15px**, cambiable puntualmente en un caso concreto. Los radios `--tt-r` / `--tt-r-sm` / `--tt-r-xs` (25/14/8px) son de la web vieja, de snippets ya construidos y de la app — no los uses como referencia dentro de Avada. El 10px que había en Toggles y Forms queda pendiente de alinear a 15px cuando la cuenta de Código (Proyecto 11) trate esos casos.
 
-**Tipografía:** "Yeah Papa" en títulos (`h1` 32px / `h2` 24px / `h3` 20px), "Helvetica Neue" en cuerpo (15px). ⚠️ "Yeah Papa" necesita un tamaño en px notablemente mayor que Helvetica Neue para el mismo peso visual — confirmado varias veces (ej.: el título de Toggles se ajustó de 16px a 30px). Calíbralo así desde el principio, no lo descubras cada vez.
+**Tipografía:** "Yeah Papa" en títulos (`h1` 32px / `h2` 24px / `h3` 20px), "Helvetica Neue" en cuerpo (15px). ⚠️ "Yeah Papa" necesita un tamaño en px notablemente mayor que Helvetica Neue para el mismo peso visual — confirmado varias veces (ej.: el título de Toggles se ajustó de 16px a 30px). Calíbralo así desde el principio, no lo descubras cada vez. **Ojo, web nueva:** en Avada los títulos van en Yeah Papa y el texto en **Poppins** (decisión del 23 oct 2026, `AVADA_BASE.md` Sección 5); Helvetica Neue queda para la web vieja, los snippets y la app.
 
 **Breakpoints del código** (snippets propios): `1024px / 768px / 480px`.
 
@@ -293,8 +293,20 @@ if (document.getElementById('mi-modulo-root')) {
 - Texto completo de una entrada en un Layout: casilla Editor, no *Excerpt*.
 - Container de una novena de oración única: guardado como **Guardado (no global)**.
 - Nunca Tabs.
-- Si necesitas el detalle (nombres exactos de casillas, pruebas, pendientes): pide que se adjunte al chat `PODCAST_ESTRUCTURA.md` (podcast) u `ORACIONES_ESTRUCTURA.md` (novenas y Oraciones). Solo si ayuda; no frenes el trabajo.
+- Si necesitas el detalle (nombres exactos de casillas, pruebas, pendientes): pide que se adjunte al chat `SISTEMAS_ACF.md` (la ficha del sistema que toque: podcast, Oraciones y novenas, Conecta cada día…). Solo si ayuda; no frenes el trabajo.
   
+---
+
+## 13. Lanzamiento (temporal, hasta que se lance la web nueva)
+
+El lanzamiento es una **jornada única** (retirada de la web vieja, ensayo en `staging.`, promoción el mismo día si sale bien). El plan completo está en `INVESTIGACION_MIGRACION_LANZAMIENTO.md`; esto es lo tuyo:
+- **Prepara Local con `PREPARAR_MIGRACION_LOCAL.md`:** limpiar contenido de prueba y plugins sobrantes, auditar Code Blocks con `audit-code-blocks.php` (solo lectura), clonar el sitio y generar los **dos SQL** (`staging.tiritaito.com` y `www.tiritaito.com`).
+- **«Disable Code Block Encoding» debe estar sin marcar** (*Avada → Opciones → Avanzado → Características*). Con la casilla marcada, WordPress puede estropear el código de los Code Blocks; el export del 14 nov la tenía marcada, así que compruébala en Local. Un Code Block **nunca** lleva `tiritaito-real.local` ni ningún dominio absoluto: un search-replace no entra en un bloque codificado.
+- **Lo pegado en Avada → Custom CSS es lo que viaja con la base de datos**: tiene que ser idéntico al archivo maestro `avada-custom-css.css`.
+- **Limpia el relleno de Global Options:** mapa de Brooklyn, teléfono y email de ejemplo, copyright de Avada, slugs traducidos de Portfolio y FAQ, favicon.
+- **Prefijos de URL** (propuesta aprobada): `/episodio/`, `/temporada/`, `/cancion/`, `/viacrucis/`, `/video-seminario/` y categorías `/categoria-musica/`, `/categoria-viacrucis/`, `/categoria-seminario/`; se aplican antes de lanzar.
+- Si algo del plan no cuadra con lo que ves en Local, dilo: lo probado en Local manda sobre lo escrito.
+
 ---
 
 *Para la mayor gloria de Dios · tiritaito.com*

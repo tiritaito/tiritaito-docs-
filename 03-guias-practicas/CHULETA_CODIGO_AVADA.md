@@ -229,7 +229,7 @@ a esa página para que quede cubierta también.
 
 ## 9. Datos fijos del proyecto (para no tener que preguntarlos cada vez)
 
-- **Avada:** 7.16.1 (confirma siempre contra el sello del archivo maestro, que es la fuente
+- **Avada:** 7.16.4 (confirma siempre contra el sello del archivo maestro, que es la fuente
   viva; este número puede quedarse desactualizado en este manual).
 - **Radio general de la web nueva:** 15px, en la variable `--tt-r-web` (definida al
   principio del archivo maestro). Los radios de 25px/14px/8px son de la web vieja, de
@@ -241,9 +241,10 @@ a esa página para que quede cubierta también.
 - **Breakpoints:** ~1024px (tablet) y ~480px (móvil) — no 768px, que es una convención de
   otros snippets del proyecto pero no un valor real del panel de Avada.
 - **Fondo del sitio:** siempre blanco puro. Nunca un bloque en modo oscuro.
-- **Tipografía:** "Yeah Papa" en títulos, "Helvetica Neue" en cuerpo. Si ves "Poppins" en
-  algún bloque existente, es una fuente que no consta cargada en el proyecto — pregunta
-  antes de asumir que es intencional.
+- **Tipografía:** en la web nueva, "Yeah Papa" en títulos y **"Poppins"** en el texto (decisión
+  del 23 oct 2026, `AVADA_BASE.md` Sección 5); "Helvetica Neue" queda para la web vieja,
+  los snippets y la app. Si ves otra fuente en un bloque existente, pregunta antes de
+  asumir que es intencional.
 
 ---
 
@@ -270,5 +271,21 @@ Cuatro mejoras visuales del ficha del episodio y de la tarjeta del podcast que n
 | T2 | Barra del reproductor con botones redondos ⏮ ▶ ⏭ | Elemento Audio, ficha del episodio | Los campos de Design del Audio solo afectan a ese elemento. Con *Controls Color Scheme* = Light, iconos y tiempos se vuelven blancos sobre gris claro; con Dark se leen, pero la línea de progreso queda gruesa y oscura. Será la primera mejora de Audio del archivo maestro | 🔲 pendiente |
 | T3 | Anterior / Siguiente como botones | Elemento Pagination (*Same Taxonomy Term* + *Swap Post Order*) | Los enlaces salen en inglés («Previous / Next»), como texto. No se ha comprobado a dónde llevan ni en qué orden (prueba H6) | 🔲 pendiente |
 | T4 | Que la miniatura de la tarjeta de episodio no se encoja en móvil | Molde de tarjeta `TT — Podcast — Episodio` (Post Cards) | Una fila de tarjeta se rompe con títulos largos; ya se arregló con elementos nativos (Column *No Wrap*, título al 55 % en móvil, duración oculta en móvil). El detalle del problema de la miniatura no consta: que lo describa Álvaro al traer el traspaso | 🔲 pendiente |
+
+## 12. Hallazgos del archivo maestro v022 y avisos del lanzamiento (28 nov 2026)
+
+Llegan como tarea normal de Álvaro; no los toques por iniciativa propia (Secciones 3 a 5).
+
+| # | Hallazgo | Qué hacer |
+|---|---|---|
+| H1 | **Variables mal escritas:** `-tt-r-web` y `-tt-chip-*` con un solo guion (necesitan `--`). Siguen así pese a la nota de la v004 | Verificar con el inspector y corregir; afecta a los radios y a los chips |
+| H2 | **El CSS y el script del selector de Conecta no están en el archivo maestro** | Decidir con Álvaro dónde viven; al migrar viaja lo pegado en Avada, no el archivo |
+| H3 | **Dos mejoras con ID heredado:** `#tt-conecta-tabs` y `#tt-toggle-intro` | Convertir a clase `tt-` la primera vez que se toquen |
+| H4 | **Tamaño:** 1207 líneas (aviso a ~600) | Proponer mover los scripts fuera; decide Carlitos |
+| H5 | **Mejoras nuevas a documentar con su ficha:** `tt-titulo-marquesina` y «Elige tu santo» (`tt-santo-imagen`, `tt-santo-guardar`; 82 imágenes correlativas) | Comprobar que cada una tiene ficha |
+| H6 | **Antes de lanzar:** lo pegado en Avada → Custom CSS debe ser **idéntico** al archivo maestro, porque es lo que migra con la base de datos | Revisar el sello de versión |
+| H7 | **LiteSpeed:** estos textos van excluidos de la optimización de JavaScript: `data-tt-sel`, `tt-ep-js`, `tt-marq-js`, `tt-santo-js` (además de `/wp-json/tiritaito/`) | Si añades un script nuevo, anótalo para excluirlo |
+
+---
 
 *Para la mayor gloria de Dios · tiritaito.com*
