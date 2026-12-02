@@ -1,7 +1,7 @@
 # TIRITAITO.COM — Contexto Maestro
 *Reemplaza: ENTORNO_TÉCNICO · GUÍA_DE_ESTILO_VISUAL · tiritaito-guia-diseno-visual.md · secciones 2,9-14 de protocolo-tiritaito-creators-2.md*
 *Leer siempre junto con: `04_ENTORNO_LOCAL.md` (constantes del entorno Local) · `TIRITAITO_FOR_CREATORS_VERSIONS.md` (si trabajas en la PWA, V1/V2) · `02_REF_PODCAST.md` (solo web vieja, V1) · `AVADA_BASE.md` §5 (si tocas fuentes o tamaños en Avada)*
-*Corregido contra el HTML real de la app (auth, endpoints) y contra el backend reconstruido en Local — 26 julio 2026 · Ampliado con hallazgos de la ronda de Global Options y el catálogo de elementos Avada — 11 agosto 2026 · Ampliado 10 de octubre de 2026 con el mapa de datos del podcast y la convención de las novenas · Ampliado 30 de octubre de 2026 con el importador de vídeos de YouTube · Ampliado 4 de noviembre de 2026 con molde, categoría y ocultar de verdad en Novedades · Referencias repuntadas a los documentos nuevos de Avada (`AVADA_BASE.md`, `AVADA_ELEMENTOS_Y_PATRONES.md`, `SISTEMAS_ACF.md`) — 29 noviembre 2026*
+*Corregido contra el HTML real de la app (auth, endpoints) y contra el backend reconstruido en Local — 26 julio 2026 · Ampliado con hallazgos de la ronda de Global Options y el catálogo de elementos Avada — 11 agosto 2026 · Ampliado 10 de octubre de 2026 con el mapa de datos del podcast y la convención de las novenas · Ampliado 30 de octubre de 2026 con el importador de vídeos de YouTube · Ampliado 4 de noviembre de 2026 con molde, categoría y ocultar de verdad en Novedades · Referencias repuntadas a los documentos nuevos de Avada (`AVADA_BASE.md`, `AVADA_ELEMENTOS_Y_PATRONES.md`, `SISTEMAS_ACF.md`) — 29 noviembre 2026 · **Actualizado el 2 de diciembre de 2026:** títulos limpios en todas las áreas de vídeo (importador de vídeos v1.3) y en el podcast, sin numeración ni marcas (importador del podcast v1.2)*
 
 ---
 
@@ -174,12 +174,13 @@ constante si es así.
 
 ### 3.4 CPT `episodio`, `temporada` y taxonomía `canal` (podcast)
 
-El contenido del podcast vive en dos tipos propios y una taxonomía, alimentados por el importador. Esquema completo, estado y hallazgos en `SISTEMAS_ACF.md` (ficha del podcast); aquí solo los nombres.
+El contenido del podcast vive en dos tipos propios y una taxonomía, alimentados por el importador (`apps/v2/tt-podcast-importador.php`, **v1.2**, 2 diciembre 2026). Esquema completo, estado y hallazgos en `SISTEMAS_ACF.md` (ficha del podcast); aquí solo los nombres.
 
 - **`episodio`:** `ep_guid`, `ep_audio_url`, `ep_youtube_url` (Texto), `ep_imagen_url`, `ep_duracion`, `ep_numero`, `ep_temporada`, `ep_temporada_ref`, `ep_temporada_url`, `ep_texto` (Editor), `ep_hash`.
 - **`temporada`:** `tmp_numero`, `tmp_canal`, `tmp_canal_url`, `tmp_canal_nombre`, `tmp_episodios`, `tmp_descripcion`.
 - **Canal (Hombres de Dios):** `hdd_podcast_feed`, `hdd_podcast_caratula`, `hdd_temporadas`, `hdd_episodios`. **Resto de canales:** `pod_feed`, `pod_caratula`, `pod_temporadas`, `pod_episodios`.
 - **Privados del importador:** `_tt_pod_clave`, `_tt_pod_canal`, `_tt_pod_term`; registro en `wp_options`, clave `tt_podcast_importador_log`.
+- **Título del episodio (desde la v1.2):** se importa **sin la numeración** que algunos feeds ponen al principio («1. », «12 - », «Episodio 3: », «Cap. 5 ») y sin marcas «Tiritaito» / «Tiritaito Music» / «Ejército de Intercesores» al final. La web ya numera sola con `ep_numero`; dejarla en el título la repetía. **No se toca** «Salmo 23», «Día 3» ni «Novena…» (ahí el número es parte del nombre) ni un título que quedaría vacío. Si el feed no trae `<itunes:episode>`, el número que llevaba el título se guarda como `ep_numero`. Si hay que corregir un título, se corrige en Spotify.
 
 ⚠️ El importador escribe con `update_field()` **por clave de campo** (no por nombre), para que ACF guarde también la referencia.
 
@@ -188,12 +189,12 @@ El contenido del podcast vive en dos tipos propios y una taxonomía, alimentados
 Cada novena de días tiene un tipo de contenido propio (`novena_<tema>`, público, sin archivo) y un prefijo de tres letras para sus casillas: `nes_` (Espíritu Santo), `nsc_` (Sagrados Corazones), `nin_` (Inmaculada). Casilla: `<prefijo>_<apartado>_<campo>`; el número del día, `<prefijo>_dia`. **Convención completa, fichas y casillas propuestas** en `SISTEMAS_ACF.md` (ficha de Oraciones y novenas). Solo `novena_inmaculada` y `nin_dia` están creadas (☑); las demás son propuesta hasta sellar sus fichas.
 
 ### 3.6 CPT de vídeos de YouTube (`cancion`, `viacrucis`, `video_seminario`) y sus taxonomías
-Una ficha por vídeo, alimentada por el importador de vídeos (`apps/v2/tt-video-importador.php`, **v1.2**, 7 noviembre 2026). La v1.0 se probó en Local el 6 de noviembre. Esquema, decisiones y resultados de las pruebas en `02-metodologia/investigaciones/TIRITAITO_MUSIC_WEB_NUEVA.md` Secciones 5, 6, 6.8 y 17, y ficha resumida en `SISTEMAS_ACF.md` (ficha de vídeos); aquí solo los nombres.
+Una ficha por vídeo, alimentada por el importador de vídeos (`apps/v2/tt-video-importador.php`, **v1.3**, 2 diciembre 2026). La v1.0 se probó en Local el 6 de noviembre; la v1.3 también ha funcionado en Local. Esquema, decisiones y resultados de las pruebas en `02-metodologia/investigaciones/TIRITAITO_MUSIC_WEB_NUEVA.md` Secciones 5, 6, 6.8 y 17, y ficha resumida en `SISTEMAS_ACF.md` (ficha de vídeos); aquí solo los nombres.
 
 - **Tipos:** `cancion` (público, con página propia compartible) · `viacrucis` · `video_seminario` (los vídeos de seminarios; **no** confundir con `seminario`, que son las 6 fichas de tipo de seminario y no lo toca el importador). **Taxonomías:** `categoria_musica` · `categoria_viacrucis` · `categoria_seminario` (el tipo de cada vídeo de seminario; lo asigna el snippet `apps/v2/tt-sem-tipo-automatico.php`, no el importador). «Todas» **no** es categoría: su papel lo hace la pestaña «All» de Avada.
-- **Grupo de casillas «TT — Vídeo YouTube»** (asignado a todos los tipos de vídeo): `vid_video_id`, `vid_youtube_url` (Texto), `vid_miniatura_url` (URL), `vid_fecha_video` (Texto `AAAA-MM-DD`), `vid_comprobado` (Texto, fecha y hora en UTC), `vid_hash`; opcionales: `vid_kids`, `vid_titulo_yt` (título original de YouTube; **obligatoria en Seminarios**, porque el snippet de tipos busca el tipo ahí), `vid_autora` (la hermana que canta, en Música), `sem_anio`, `sem_mes`, `vcr_numero`.
-- **Título de la ficha (desde la v1.2):** en **Música** va sin «Tiritaito Music» ni la autora; en **Seminarios** es solo «Mes Año» (solo si el mes y el año salen del texto del vídeo; si no, se deja el de YouTube y se avisa); en **Vía Crucis**, el de YouTube tal cual. Si hay que corregir un título, se corrige en YouTube.
-- **Orden:** nativo, en `menu_order` (Avada ordena por *Menu Order*, ascendente); no hay casilla de orden.
+- **Grupo de casillas «TT — Vídeo YouTube»** (asignado a todos los tipos de vídeo): `vid_video_id`, `vid_youtube_url` (Texto), `vid_miniatura_url` (URL), `vid_fecha_video` (Texto `AAAA-MM-DD`), `vid_comprobado` (Texto, fecha y hora en UTC), `vid_hash`; opcionales: `vid_kids`, `vid_titulo_yt` (título original de YouTube; **obligatoria en Seminarios**, porque el snippet de tipos busca el tipo ahí), `vid_autora` (la hermana que canta, en Música; si un título de otra área de título limpio la trae, también se guarda ahí), `sem_anio`, `sem_mes`, `vcr_numero`.
+- **Título de la ficha (desde la v1.3):** el título va **solo con su nombre**. En las áreas de título limpio —**Música, Vía Crucis y Lenguas**— se quitan «Tiritaito», «Tiritaito Music» y «Ejército de Intercesores» (al principio o al final) y la autora («Hna.», «Hno.», «Hermana», «Hermano» y lo que sigue); la autora va aparte en `vid_autora`. Se conserva lo que no es marca, por ejemplo «(XIII)» en el Vía Crucis. En **Seminarios**, solo «Mes Año» (si el mes y el año salen del texto del vídeo; si no, se deja el de YouTube y se avisa). Un caso dudoso nunca deja el título vacío: se queda el de YouTube. La lista de áreas de título limpio sale de `tt_vid_areas_titulo_limpio()` (filtro `tt_vid_areas_titulo_limpio`); **Lenguas** funciona en cuanto se cree su fila con área = `lenguas` (en minúscula). Si hay que corregir un título, se corrige en YouTube.
+- **Orden:** nativo, en `menu_order` (Avada ordena por *Menu Order*, ascendente); no hay casilla de orden. El orden de Vía Crucis lee el número del título **original** de YouTube, no el limpio.
 - **Privados del importador:** `_tt_vid_area`, `_tt_vid_playlists`, `_tt_vid_retirada`, `_tt_vid_vaciada` (en las fichas) y `_tt_vid_playlist` (en cada categoría: ID de la playlist que la alimenta). Ajustes y registro en `wp_options`: `tt_video_importador_filas`, `tt_video_importador_log`.
 - **Regla de los 30 días de YouTube:** los datos de la API solo se guardan 30 días sin refrescar. El importador refresca a diario, vacía las retiradas a los 25 días y avisa a los 10 (amarillo) y 20 (rojo).
 - **Endpoint del semáforo:** `GET /tiritaito/v1/videos/estado` (token `X-TT-Token`).
@@ -366,6 +367,7 @@ if (document.getElementById('mi-modulo-root')) {
 | Regla de los 30 días de la API de YouTube (30 octubre 2026) | Los datos pedidos a la API sin login solo pueden guardarse 30 días naturales sin refrescarlos o borrarlos. Un importador parado más de 30 días, o fichas retiradas que nadie refresca, la incumplen. El importador de vídeos refresca a diario, vacía a los 25 días y avisa a 10 y 20 |
 | Una playlist **privada** no la lee una clave de API (30 octubre 2026) | La fila saldrá en error («privada o no se puede leer»); nunca retira fichas por ello |
 | `is_singular( array() )` es verdadero en cualquier página (30 octubre 2026) | Con un array vacío WordPress no filtra: comprobar que la lista de tipos no está vacía antes de usarlo (el importador de vídeos lo hace) |
+| Título con numeración o marca copiado tal cual del feed o de YouTube (2 diciembre 2026) | Repetía el número que ya pinta la web («1. Génesis» + `ep_numero`) y mostraba «Tiritaito Music» o la autora en la tarjeta. Resuelto en el importador de vídeos v1.3 y el del podcast v1.2: el título se limpia al importar y el original se conserva (`vid_titulo_yt`). Un título solo se corrige en su origen (YouTube o Spotify); editarlo a mano en WordPress se pierde en la siguiente sincronización que cambie la ficha. «Salmo N» no se toca: el snippet del Salmo del día busca el episodio por ese título |
 
 *Eliminada la fila "Application Password con espacios" — ya no aplica desde que se descartó ese patrón de autenticación.*
 
@@ -385,6 +387,7 @@ if (document.getElementById('mi-modulo-root')) {
 - [ ] Si el componente se puede resolver con un elemento nativo de Avada: consultar `AVADA_ELEMENTOS_Y_PATRONES.md` antes de escribir código nuevo (árbol de decisión en su Sección 1; principio de mínimo código en `AVADA_BASE.md` §1)
 - [ ] Si el contenido llega de un feed externo y se repite: ¿entra por el importador (tipo propio + relación)? Ver `SISTEMAS_ACF.md` (podcast). Si son los días de una novena: ver `SISTEMAS_ACF.md` (Oraciones y novenas)
 - [ ] Si el contenido es una lista de vídeos de una playlist de YouTube: ¿una fila nueva en el importador de vídeos? Ver Sección 3.6
+- [ ] Si una tarjeta o ficha importada muestra un número o una marca repetidos en el título: no se arregla en Avada, se corrige la limpieza del importador (Secciones 3.4 y 3.6)
 
 ---
 
