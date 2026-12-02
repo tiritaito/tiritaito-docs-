@@ -1,7 +1,7 @@
 # TIRITAITO.COM — Contexto Maestro
 *Reemplaza: ENTORNO_TÉCNICO · GUÍA_DE_ESTILO_VISUAL · tiritaito-guia-diseno-visual.md · secciones 2,9-14 de protocolo-tiritaito-creators-2.md*
-*Leer siempre junto con: `04_ENTORNO_LOCAL.md` (constantes del entorno Local) · `TIRITAITO_FOR_CREATORS_VERSIONS.md` (si trabajas en la PWA, V1/V2) · `02_REF_PODCAST.md` (solo web vieja, V1) · `TIPOGRAFIA_AVADA.md` (si tocas fuentes o tamaños en Avada)*
-*Corregido contra el HTML real de la app (auth, endpoints) y contra el backend reconstruido en Local — 26 julio 2026 · Ampliado con hallazgos de la ronda de Global Options y el catálogo de elementos Avada — 11 agosto 2026 · Ampliado 10 de octubre de 2026 con el mapa de datos del podcast y la convención de las novenas · Ampliado 30 de octubre de 2026 con el importador de vídeos de YouTube · Ampliado 4 de noviembre de 2026 con molde, categoría y ocultar de verdad en Novedades*
+*Leer siempre junto con: `04_ENTORNO_LOCAL.md` (constantes del entorno Local) · `TIRITAITO_FOR_CREATORS_VERSIONS.md` (si trabajas en la PWA, V1/V2) · `02_REF_PODCAST.md` (solo web vieja, V1) · `AVADA_BASE.md` §5 (si tocas fuentes o tamaños en Avada)*
+*Corregido contra el HTML real de la app (auth, endpoints) y contra el backend reconstruido en Local — 26 julio 2026 · Ampliado con hallazgos de la ronda de Global Options y el catálogo de elementos Avada — 11 agosto 2026 · Ampliado 10 de octubre de 2026 con el mapa de datos del podcast y la convención de las novenas · Ampliado 30 de octubre de 2026 con el importador de vídeos de YouTube · Ampliado 4 de noviembre de 2026 con molde, categoría y ocultar de verdad en Novedades · Referencias repuntadas a los documentos nuevos de Avada (`AVADA_BASE.md`, `AVADA_ELEMENTOS_Y_PATRONES.md`, `SISTEMAS_ACF.md`) — 29 noviembre 2026*
 
 ---
 
@@ -10,19 +10,21 @@
 | Componente | Detalle |
 |---|---|
 | Hosting | Raiola Networks (bloquea `/wp-admin/` para usuarios no logados) |
-| CMS | WordPress en `/blog/` + Avada Live Builder |
+| CMS | WordPress en `/blog/` (web vieja, hoy en producción) + Avada Live Builder. La web nueva se construye en la raíz (ver `04_ENTORNO_LOCAL.md`) |
 | Plugin código | Code Snippets (free): tipos PHP y HTML únicamente — NO JS/CSS separados. Incluye los snippets «TT Podcast — Importador» y «TT Vídeos YouTube — Importador» (ambos con alcance «Run snippet everywhere») |
-| Caché | LiteSpeed Cache — excluir `/blog/wp-json/tiritaito/` |
+| Caché | LiteSpeed Cache — excluir `/wp-json/tiritaito/` en la web nueva (raíz). En la web vieja la ruta es `/blog/wp-json/tiritaito/` |
 | Plugins activos | WPMobile.app · Jetpack · Limit Login Attempts · Administrador Archivos WP · ACF Pro (incluido con la licencia de Avada) |
 | Claves en `wp-config.php` | `TT_YT_API_KEY` (clave de la API de YouTube del importador de vídeos; **una distinta para Local**; el valor nunca va en el repositorio ni en documentos) |
 
-**Regla crítica de Avada:** el `post_content` serializa Code Blocks en Base64. Jamás escribir ahí desde fuera. Todo dato dinámico → `wp_options`, ACF, o Biblioteca de Medios (ver Sección 3 para cuál usar en cada caso).
+**Regla crítica de Avada:** el `post_content` serializa Code Blocks en Base64 (mientras el ajuste «Disable Code Block Encoding» esté **sin marcar**; el export del 14 nov lo tenía marcado: comprobarlo, ver `AVADA_BASE.md` §7). Jamás escribir ahí desde fuera. Todo dato dinámico → `wp_options`, ACF, o Biblioteca de Medios (ver Sección 3 para cuál usar en cada caso).
 
 **`admin-ajax.php` no disponible** para usuarios públicos (bloqueo nivel servidor Raiola). Usar siempre REST API o shortcodes PHP server-side.
 
 ---
 
 ## 2. INFRAESTRUCTURA WORDPRESS
+
+*(Valores de la web vieja en producción. Los de la web nueva en Local están en `04_ENTORNO_LOCAL.md`.)*
 
 ```
 WordPress:        https://www.tiritaito.com/blog/
@@ -155,7 +157,7 @@ manda `X-TT-Token`.
 no están escritas en el PHP ni en la app. Añadir un molde nuevo = añadir una línea a las
 opciones del campo. `molde` debe tener valor por defecto (`estandar`): una novedad sin molde
 sale en blanco. Las claves `field_…` no se escriben en el PHP: se buscan por nombre en tiempo
-de ejecución, porque cambian entre Local y producción. Guía: `GUIA_ANADIR_MOLDE_NOVEDADES.md`.
+de ejecución, porque cambian entre Local y producción. Guía de construcción: `SISTEMAS_ACF.md` (ficha de Novedades).
 
 **Sanitizado por campo (confirmado 26 julio 2026):** cada campo de Devocional se limpia
 según lo que realmente contiene (texto largo, URL, o fecha con patrón `YYYY-MM-DD`
@@ -172,7 +174,7 @@ constante si es así.
 
 ### 3.4 CPT `episodio`, `temporada` y taxonomía `canal` (podcast)
 
-El contenido del podcast vive en dos tipos propios y una taxonomía, alimentados por el importador. Esquema completo, estado y hallazgos en `03-guias-practicas/PODCAST_ESTRUCTURA.md` Sección 3; aquí solo los nombres.
+El contenido del podcast vive en dos tipos propios y una taxonomía, alimentados por el importador. Esquema completo, estado y hallazgos en `SISTEMAS_ACF.md` (ficha del podcast); aquí solo los nombres.
 
 - **`episodio`:** `ep_guid`, `ep_audio_url`, `ep_youtube_url` (Texto), `ep_imagen_url`, `ep_duracion`, `ep_numero`, `ep_temporada`, `ep_temporada_ref`, `ep_temporada_url`, `ep_texto` (Editor), `ep_hash`.
 - **`temporada`:** `tmp_numero`, `tmp_canal`, `tmp_canal_url`, `tmp_canal_nombre`, `tmp_episodios`, `tmp_descripcion`.
@@ -183,10 +185,10 @@ El contenido del podcast vive en dos tipos propios y una taxonomía, alimentados
 
 ### 3.5 CPT de las novenas de días
 
-Cada novena de días tiene un tipo de contenido propio (`novena_<tema>`, público, sin archivo) y un prefijo de tres letras para sus casillas: `nes_` (Espíritu Santo), `nsc_` (Sagrados Corazones), `nin_` (Inmaculada). Casilla: `<prefijo>_<apartado>_<campo>`; el número del día, `<prefijo>_dia`. **Convención completa, fichas y casillas propuestas** en `03-guias-practicas/ORACIONES_ESTRUCTURA.md` Sección 3.4. Solo `novena_inmaculada` y `nin_dia` están creadas (☑); las demás son propuesta hasta sellar sus fichas.
+Cada novena de días tiene un tipo de contenido propio (`novena_<tema>`, público, sin archivo) y un prefijo de tres letras para sus casillas: `nes_` (Espíritu Santo), `nsc_` (Sagrados Corazones), `nin_` (Inmaculada). Casilla: `<prefijo>_<apartado>_<campo>`; el número del día, `<prefijo>_dia`. **Convención completa, fichas y casillas propuestas** en `SISTEMAS_ACF.md` (ficha de Oraciones y novenas). Solo `novena_inmaculada` y `nin_dia` están creadas (☑); las demás son propuesta hasta sellar sus fichas.
 
 ### 3.6 CPT de vídeos de YouTube (`cancion`, `viacrucis`, `video_seminario`) y sus taxonomías
-Una ficha por vídeo, alimentada por el importador de vídeos (`apps/v2/tt-video-importador.php`, **v1.2**, 7 noviembre 2026). La v1.0 se probó en Local el 6 de noviembre. Esquema, decisiones y resultados de las pruebas en `02-metodologia/investigaciones/TIRITAITO_MUSIC_WEB_NUEVA.md` Secciones 5, 6, 6.8 y 17; aquí solo los nombres.
+Una ficha por vídeo, alimentada por el importador de vídeos (`apps/v2/tt-video-importador.php`, **v1.2**, 7 noviembre 2026). La v1.0 se probó en Local el 6 de noviembre. Esquema, decisiones y resultados de las pruebas en `02-metodologia/investigaciones/TIRITAITO_MUSIC_WEB_NUEVA.md` Secciones 5, 6, 6.8 y 17, y ficha resumida en `SISTEMAS_ACF.md` (ficha de vídeos); aquí solo los nombres.
 
 - **Tipos:** `cancion` (público, con página propia compartible) · `viacrucis` · `video_seminario` (los vídeos de seminarios; **no** confundir con `seminario`, que son las 6 fichas de tipo de seminario y no lo toca el importador). **Taxonomías:** `categoria_musica` · `categoria_viacrucis` · `categoria_seminario` (el tipo de cada vídeo de seminario; lo asigna el snippet `apps/v2/tt-sem-tipo-automatico.php`, no el importador). «Todas» **no** es categoría: su papel lo hace la pestaña «All» de Avada.
 - **Grupo de casillas «TT — Vídeo YouTube»** (asignado a todos los tipos de vídeo): `vid_video_id`, `vid_youtube_url` (Texto), `vid_miniatura_url` (URL), `vid_fecha_video` (Texto `AAAA-MM-DD`), `vid_comprobado` (Texto, fecha y hora en UTC), `vid_hash`; opcionales: `vid_kids`, `vid_titulo_yt` (título original de YouTube; **obligatoria en Seminarios**, porque el snippet de tipos busca el tipo ahí), `vid_autora` (la hermana que canta, en Música), `sem_anio`, `sem_mes`, `vcr_numero`.
@@ -203,6 +205,8 @@ Una ficha por vídeo, alimentada por el importador de vídeos (`apps/v2/tt-video
 ## 4. ENDPOINTS REST COMPLETOS
 
 ✅ **Confirmado contra el snippet PHP real y completo (`apps/v2/snippet-tt-creators-endpoint-central.php`, 26 julio 2026)** — ya no es una tabla reconstruida por evidencia indirecta del HTML.
+
+*Las rutas se escriben sin prefijo de WordPress: en la web nueva cuelgan de `/wp-json/` (raíz); en la web vieja, de `/blog/wp-json/`.*
 
 | Método | Ruta | Auth | Función |
 |---|---|---|---|
@@ -270,7 +274,10 @@ Local del 26 de julio — preguntar a Hno A antes de asumir cualquiera de las do
 }
 ```
 
-✅ **Resuelto el 24 septiembre 2026:** dentro de Avada (web nueva) la norma de radio es **`--tt-r-web: 15px`** (definida al principio de `avada-custom-css.css`; ver `CATALOGO_ELEMENTOS_AVADA.md` §13.1). No es un cuarto token de los de arriba: `25px / 14px / 8px` (`--tt-r`, `--tt-r-sm`, `--tt-r-xs`) siguen siendo los de la web vieja, los snippets ya construidos y la app. El `10px` de Toggles y Forms está pendiente de alinearse a 15 px (aplicación sin verificar a 14 nov 2026).
+✅ **Resuelto el 24 septiembre 2026:** dentro de Avada (web nueva) la norma de radio es **`--tt-r-web: 15px`** (definida al principio de `avada-custom-css.css`; ver `AVADA_BASE.md` §4, fila «Radios»). No es un cuarto token de los de arriba: `25px / 14px / 8px` (`--tt-r`, `--tt-r-sm`, `--tt-r-xs`) siguen siendo los de la web vieja, los snippets ya construidos y la app. El `10px` de Toggles y Forms está pendiente de alinearse a 15 px (aplicación sin verificar a 14 nov 2026).
+
+⚠️ **Aviso del 28 nov 2026 (`AVADA_BASE.md` §6.3):** en la v022 del CSS maestro las variables propias aparecen escritas con un solo guion (`-tt-r-web`) en vez de dos (`--tt-r-web`); si se confirma en el inspector, es una corrección de Proyecto 11.
+
 ---
 
 ## 6. TIPOGRAFÍA
@@ -282,7 +289,7 @@ Hay dos sistemas, según dónde viva la pieza:
 | Títulos | **"Yeah! Papa"** | **Yeah Papa** (sets Headings y Subheadings) |
 | Texto | **"Helvetica Neue"** (sistema iOS, sin descarga) | **Poppins** (sets Lead, Body, Medium y Small), subida como fuente propia en Custom Fonts, igual que Yeah Papa. Decisión de Carlitos, 23 octubre 2026 |
 
-✅ **En Avada** el tipo de letra y su tamaño se deciden en el global (6 sets de Global Typography, H1-H6 y Body) y los elementos heredan; el tamaño es fluido (`clamp`). **Valores, reglas, procedimiento de configuración y problemas abiertos: `TIPOGRAFIA_AVADA.md`** (única fuente; no se copian aquí). **Fuera de Avada** (snippets y app) sigue valiendo lo de abajo.
+✅ **En Avada** el tipo de letra y su tamaño se deciden en el global (6 sets de Global Typography, H1-H6 y Body) y los elementos heredan; el tamaño es fluido (`clamp`). **Valores, reglas, procedimiento de configuración y problemas abiertos: `AVADA_BASE.md` §5** (única fuente; no se copian aquí). **Fuera de Avada** (snippets y app) sigue valiendo lo de abajo.
 
 ```css
 @font-face {
@@ -349,7 +356,7 @@ if (document.getElementById('mi-modulo-root')) {
 | ACF Options Page + `update_option()` | Escribir un campo de la Options Page con `update_option()` en vez de `update_field()` lo deja invisible para Avada Dynamic Content — ACF lo guarda con el prefijo `options_` por delante del nombre, no con el nombre plano. Confirmado en el piloto de Novedades (23 julio 2026) |
 | Sin límite de peticiones en el backend actual (26 julio 2026) | El snippet reconstruido tras la pérdida del Local no tiene rate limiting — el PHP anterior sí lo tenía (60 peticiones/hora por IP con el token de escritura). No confirmado si es una omisión temporal o una decisión — preguntar a Hno A antes de asumir que es definitivo |
 | Subida de archivos sin validar tipo ni tamaño (26 julio 2026) | `tt_subir_archivo()` llama directo a `media_handle_upload()` sin comprobar el tipo MIME real ni un tamaño máximo — el PHP anterior sí validaba ambos antes de subir. Mismo aviso: confirmar con Hno A si es intencional |
-| Confundir "Slideshows" con "Post Slider" en Avada (11 agosto 2026) | Slideshows (Avada → Options) solo controla varias imágenes DENTRO de una misma entrada. Para rotar entre entradas distintas (ej. los 9 santos de Hombres de Dios) hace falta Post Slider, un elemento del Builder — confusión ya cometida y corregida dos veces de forma independiente durante la ronda de Global Options. Ver `GUIA_AVADA_LOCAL.md` Sección 9 |
+| Confundir "Slideshows" con "Post Slider" en Avada (11 agosto 2026) | Slideshows (Avada → Options) solo controla varias imágenes DENTRO de una misma entrada. Para rotar entre entradas distintas (ej. los santos de Hombres de Dios) hace falta un elemento del Builder — y Post Slider **no lee CPT** (solo categorías estándar): para un CPT, Post Cards. Confusión ya cometida y corregida dos veces durante la ronda de Global Options. Ver `AVADA_ELEMENTOS_Y_PATRONES.md` §2.3 |
 | Atributo `seasons` de `[tt_podcast]` con comillas mal anidadas (16 septiembre 2026) | Debe ser JSON válido con comillas dobles por dentro y comillas simples envolviendo todo el atributo (`seasons='{"1":"Nombre"}'`). Comillas simples anidadas rompen el parseo de WordPress **en silencio** — no da error, el mapa de temporadas llega vacío y los nombres no se aplican. Verificado ejecutando `shortcode_parse_atts()` real de WordPress contra el string (solo web vieja, V1) |
 | `update_field()` por nombre en entradas nuevas (10 octubre 2026) | Sin una referencia previa, ACF no localiza el campo: usar la clave del campo (`field_…`) |
 | ACF Relationship / Objeto de entrada como *Button URL* (9 octubre 2026) | No devuelve una dirección: el botón no lleva a ningún sitio. Usar una casilla de URL escrita por el importador |
@@ -368,22 +375,22 @@ if (document.getElementById('mi-modulo-root')) {
 
 - [ ] `border-radius: var(--tt-r)` en cards y botones de snippets y app; dentro de Avada, `--tt-r-web` (15 px) — ver nota de la Sección 5
 - [ ] Fondo `var(--tt-bg)` — blanco puro, sin modo oscuro
-- [ ] Títulos en 'Yeah Papa' (calibrar el tamaño en `px` más alto de lo que parece necesario a simple vista, ver Sección 6); cuerpo en 'Helvetica Neue' en snippets y app, Poppins en Avada (`TIPOGRAFIA_AVADA.md`)
+- [ ] Títulos en 'Yeah Papa' (calibrar el tamaño en `px` más alto de lo que parece necesario a simple vista, ver Sección 6); cuerpo en 'Helvetica Neue' en snippets y app, Poppins en Avada (`AVADA_BASE.md` §5)
 - [ ] Colores siempre vía `var(--tt-*)`, nunca hex sueltos
 - [ ] Breakpoints en 1024 / 768 / 480px
 - [ ] JS en IIFE, condicional fuera, lógica dentro
 - [ ] Mensajes de error en lenguaje humano (no códigos HTTP)
 - [ ] Barra de progreso visible en subidas de archivo
 - [ ] Si el componente lee/escribe contenido dinámico: ¿va en ACF (Options Page o CPT) o en `wp_options`? Ver Sección 3 antes de decidir, y siempre `update_field()` si es ACF
-- [ ] Si el componente se puede resolver con un elemento nativo de Avada: consultar `CATALOGO_ELEMENTOS_AVADA.md` antes de escribir código nuevo (ver `GUIA_AVADA_LOCAL.md` Sección 8)
-- [ ] Si el contenido llega de un feed externo y se repite: ¿entra por el importador (tipo propio + relación)? Ver `PODCAST_ESTRUCTURA.md`. Si son los días de una novena: ver `ORACIONES_ESTRUCTURA.md`
+- [ ] Si el componente se puede resolver con un elemento nativo de Avada: consultar `AVADA_ELEMENTOS_Y_PATRONES.md` antes de escribir código nuevo (árbol de decisión en su Sección 1; principio de mínimo código en `AVADA_BASE.md` §1)
+- [ ] Si el contenido llega de un feed externo y se repite: ¿entra por el importador (tipo propio + relación)? Ver `SISTEMAS_ACF.md` (podcast). Si son los días de una novena: ver `SISTEMAS_ACF.md` (Oraciones y novenas)
 - [ ] Si el contenido es una lista de vídeos de una playlist de YouTube: ¿una fila nueva en el importador de vídeos? Ver Sección 3.6
 
 ---
 
 ## 10. NOTAS SOBRE EL REPRODUCTOR DE PODCAST
 
-El reproductor `TT Podcast` (`.pp-*`, `[tt_podcast]`) es solo de la **web vieja (V1)**: usa prefijo `.pp-*` y hex directo, es anterior al estándar `tt-` / `var(--tt-*)` y es deuda técnica; no se migra. La web nueva usa el elemento Audio de Avada y el sistema de `PODCAST_ESTRUCTURA.md`.
+El reproductor `TT Podcast` (`.pp-*`, `[tt_podcast]`) es solo de la **web vieja (V1)**: usa prefijo `.pp-*` y hex directo, es anterior al estándar `tt-` / `var(--tt-*)` y es deuda técnica; no se migra. La web nueva usa el elemento Audio de Avada y el sistema descrito en `SISTEMAS_ACF.md` (ficha del podcast).
 
 `has_shortcode()` falla con Avada. El CSS del podcast se inyecta con `wp_head` unconditional (priority 5) como workaround documentado.
 

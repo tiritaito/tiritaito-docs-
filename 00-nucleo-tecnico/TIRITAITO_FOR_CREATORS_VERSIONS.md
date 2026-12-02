@@ -4,7 +4,7 @@
 **Audiencia**: Hno A · Carlitos (coordinación de GitHub)
 **Propósito**: Diferencia entre V1 y V2 de la app, dónde vive cada archivo en GitHub, formato de changelog, y alcance confirmado de funcionalidades nuevas por versión
 **Versión**: (controlada por Git)
-**Última actualización**: 2026-11-14
+**Última actualización**: 2026-11-29 (referencias repuntadas a `SISTEMAS_ACF.md` y `EQUIPO_Y_PROYECTOS_CLAUDE.md`; caducidad de V1 = día del lanzamiento)
 
 ---
 
@@ -22,7 +22,7 @@ Responde: **¿qué diferencia hay entre V1 y V2 de Tiritaito for Creators, dónd
 
 | Si necesitas... | Ve a este documento en su lugar |
 |---|---|
-| Instrucciones completas del Proyecto 5 de Claude (protocolo de sesión) | `ORGANIZACION_EQUIPO_Y_HERRAMIENTAS.md` |
+| Instrucciones completas del Proyecto 5 de Claude (protocolo de sesión) | `EQUIPO_Y_PROYECTOS_CLAUDE.md` (Sección 11.5) |
 | Mapa completo de `wp_options` / ACF / CPT del sistema | `00_CORE.md` |
 | **V1 vs V2, changelog, alcance confirmado por versión, especificación de cada módulo** | **Este documento** |
 
@@ -41,10 +41,13 @@ Responde: **¿qué diferencia hay entre V1 y V2 de Tiritaito for Creators, dónd
 El código de ambas versiones es muy parecido — los cambios son puntuales: el endpoint, y las funcionalidades nuevas exclusivas de V2.
 
 ⚠️ **V1 tiene fecha de caducidad conocida (decisión de Carlitos, 26 julio 2026): desaparece
-por completo en cuanto la Web Nueva sea oficial.** No es un mantenimiento indefinido — es
-un puente hasta el lanzamiento. Cuando llegue ese momento, esta sección debe actualizarse
-para reflejar que V1 quedó retirada, y el Proyecto 1 (Web Vieja) se archiva o reconvierte
-(ver `ORGANIZACION_EQUIPO_Y_HERRAMIENTAS.md` Sección 2.1).
+por completo en cuanto la Web Nueva sea oficial.** Concretado el 29 noviembre 2026: **el día
+del lanzamiento**, que es una jornada única (la web vieja se retira del servidor con copias
+fuera, se ensaya en `staging.` y, si sale bien, se promociona ese mismo día; ver
+`INVESTIGACION_MIGRACION_LANZAMIENTO.md`). Ese día se retira también el HTML de V1. No es un
+mantenimiento indefinido — es un puente hasta el lanzamiento. Cuando llegue ese momento, esta
+sección debe actualizarse para reflejar que V1 quedó retirada, y el Proyecto 1 (Web Vieja) se
+archiva a los 45 días (ver `EQUIPO_Y_PROYECTOS_CLAUDE.md` Sección 2).
 
 ---
 
@@ -125,7 +128,7 @@ Cada entrada nueva, arriba de las anteriores:
 5. `git add` de los dos archivos (HTML + changelog)
 6. `git commit -m "v2-06: descripción corta"` — el número va en el mensaje del commit, no en el nombre del archivo
 7. `git push origin main`
-8. Pulsar **"Sync now"** en el conector de GitHub del Proyecto 5 (y del Proyecto 3, si ese cambio también le afecta — ver `ORGANIZACION_EQUIPO_Y_HERRAMIENTAS.md` Sección 3) antes de la siguiente sesión
+8. Pulsar **"Sync now"** en el conector de GitHub del Proyecto 5 (y del Proyecto 3, si ese cambio también le afecta — ver `EQUIPO_Y_PROYECTOS_CLAUDE.md` Secciones 2 y 6) antes de la siguiente sesión
 
 ---
 
@@ -173,7 +176,7 @@ Cada entrada nueva, arriba de las anteriores:
 
 **El shortcode `[tt_novedades]`** que se llegó a construir por error replicando el patrón antiguo de `wp_options` **queda descartado** — la lectura pública es Post Cards de Avada + Dynamic Content, no un shortcode propio. No está presente en el PHP real subido.
 
-**Moldes — cómo funciona (4 nov 2026):** hay un solo Post Card en Avada con un bloque por molde; cada bloque se muestra solo si el campo `molde` de la novedad vale lo suyo (Conditional Rendering). Un molde que ninguna novedad usa no se pinta. **Añadir un molde nuevo es añadir una línea a las opciones del campo `molde` en ACF**: ni el PHP ni la app tienen la lista escrita. Las claves de campo (`field_…`) no están escritas en el PHP: se buscan por nombre en tiempo de ejecución, porque cambian entre Local y producción. Guía de construcción: `GUIA_ANADIR_MOLDE_NOVEDADES.md`.
+**Moldes — cómo funciona (4 nov 2026):** hay un solo Post Card en Avada con un bloque por molde; cada bloque se muestra solo si el campo `molde` de la novedad vale lo suyo (Conditional Rendering). Un molde que ninguna novedad usa no se pinta. **Añadir un molde nuevo es añadir una línea a las opciones del campo `molde` en ACF**: ni el PHP ni la app tienen la lista escrita. Las claves de campo (`field_…`) no están escritas en el PHP: se buscan por nombre en tiempo de ejecución, porque cambian entre Local y producción. Guía de construcción: `SISTEMAS_ACF.md` (ficha de Novedades).
 
 **Quién hizo qué:** el parche del PHP lo redactó Proyecto 2; Proyecto 5 lo integró en el snippet y en la app (v2-07); Proyecto 3 lo instaló y lo probó en Local.
 
@@ -183,7 +186,7 @@ Cada entrada nueva, arriba de las anteriores:
 
 **Pendiente:**
 - Probar la app v2-07 con la web instalada: añadir novedad (Molde y Categoría visibles, Estándar preseleccionado), publicar una con «Nuevo episodio», ocultarla (atenuada con «Oculta» y fuera de la web), mostrarla, borrarla
-- Producción, por este orden: copia del snippet actual → crear en ACF `molde` y `categoria` (Select, retorno Valor, mismas opciones que en Local, `molde` con valor por defecto `estandar`) → instalar el snippet v2-07 → backfill de molde → cambiar `WP_BASE` de la app y revisar que el token coincide → probar la app y comprobar la purga de LiteSpeed
+- Producción, por este orden: copia del snippet actual → crear en ACF `molde` y `categoria` (Select, retorno Valor, mismas opciones que en Local, `molde` con valor por defecto `estandar`) → instalar el snippet v2-07 → backfill de molde → cambiar `WP_BASE` de la app y revisar que el token coincide → probar la app y comprobar la purga de LiteSpeed. **Con el plan de lanzamiento ya definido** (`INVESTIGACION_MIGRACION_LANZAMIENTO.md`; jornada única): `WP_BASE` de la web nueva en la raíz (`https://www.tiritaito.com/wp-json`, ver `04_ENTORNO_LOCAL.md` §5), **token de escritura nuevo** (no reutilizar el de Local ni el de la web vieja). ⚠️ **PIN: contradicción sin resolver** — la hoja de referencias del 29 nov dice «PIN sin cambios», pero `00_CORE.md` §2 y `04_ENTORNO_LOCAL.md` dicen «cambiar antes de lanzar» y el README habla de «PIN de prueba 1234». Decidir cuál vale
 - Álvaro y Carlota: diseñar los moldes en Avada (Post Cards)
 
 ---
@@ -220,7 +223,7 @@ Tres observaciones al revisar el PHP real y completo (26 julio 2026), comparánd
 |---|---|---|
 | Sin límite de peticiones (rate limit) | El PHP anterior limitaba a 60 peticiones/hora por IP con el token de escritura. El actual no tiene ningún límite | 🔲 Sin confirmar si es una omisión temporal tras la reconstrucción del 26 de julio, o una decisión deliberada |
 | Subida de archivos sin validar tipo ni tamaño | `tt_subir_archivo()` llama directo a `media_handle_upload()`, sin lista de tipos MIME permitidos ni tamaño máximo — el PHP anterior sí los comprobaba antes de subir | 🔲 Igual que arriba, sin confirmar |
-| Sin rastro de Biblioteca (libros) ni de gestión de entradas (`/entradas`) | El PHP anterior tenía un subsistema completo `biblioteca/v1/*` (con `BIBLIOTECA_TOKEN` propio) y rutas `/tiritaito/v1/entradas` para gestionar posts normales desde la app. Ninguno de los dos está en el backend actual | 🔲 No se sabe si es un descarte deliberado o si simplemente no se han reconstruido todavía — relevante para la pregunta abierta #5 de `ALCANCE_WEB_NUEVA.md` sobre la PWA de Biblioteca |
+| Sin rastro de Biblioteca (libros) ni de gestión de entradas (`/entradas`) | El PHP anterior tenía un subsistema completo `biblioteca/v1/*` (con `BIBLIOTECA_TOKEN` propio) y rutas `/tiritaito/v1/entradas` para gestionar posts normales desde la app. Ninguno de los dos está en el backend actual | 🔲 No se sabe si es un descarte deliberado o si simplemente no se han reconstruido todavía — relevante para la pregunta abierta #5 de `ALCANCE_WEB_NUEVA.md` sobre la PWA de Biblioteca (resuelta en parte el 14 nov: Libros y Películas se construyen de forma nativa; queda decidir qué pasa con la PWA original al lanzar) |
 
 ---
 
@@ -229,13 +232,14 @@ Tres observaciones al revisar el PHP real y completo (26 julio 2026), comparánd
 **Próximos pasos:**
 1. ✅ Según el informe de Proyecto 5 (4 nov 2026), resueltos en v2-06 y sin verificar contra el HTML: input de `titulo` en Novedades, retirada de la fecha de Homilía-texto y retirada de la UI de «Tip del día» (⚠️ el Tip vuelve el 14 nov junto con la promesa del día: ver §5)
 2. Subir v2-07 a GitHub (HTML + PHP + changelog) y pulsar «Sync now»
-3. Probar la app v2-07 en el navegador y llevar Novedades a producción (ver Sección 6, «Pendiente»)
+3. Probar la app v2-07 en el navegador y llevar Novedades a producción (ver Sección 6, «Pendiente», y `INVESTIGACION_MIGRACION_LANZAMIENTO.md`)
 4. Al subir cualquiera de esos cambios: seguir el paso a paso de la Sección 4 — nombre de archivo fijo para V2, número real solo en el footer y en el changelog
 5. Confirmar con Hno A qué cambió realmente en v2-04 (si se recuerda) para completar esa entrada del changelog — no es urgente, es un hueco honesto, no un bloqueante
 6. ✅ Snippet PHP real y completo obtenido y subido a `apps/v2/snippet-tt-creators-endpoint-central.php` (26 julio 2026) — la primera versión compartida ese mismo día era de la web vieja, no de esta; ya corregido
 7. Confirmar con Hno A los tres avisos de la Sección 7.1 (rate limit, validación de subidas, Biblioteca/entradas ausentes)
-8. Dar acceso de lectura a Proyecto 5 sobre `apps/v2/snippet-tt-creators-endpoint-central.php` (`ORGANIZACION_EQUIPO_Y_HERRAMIENTAS.md` Sección 2.2) para que pueda verificar el contrato real antes de escribir cada fetch nuevo
+8. Dar acceso de lectura a Proyecto 5 sobre `apps/v2/snippet-tt-creators-endpoint-central.php` (`EQUIPO_Y_PROYECTOS_CLAUDE.md` Secciones 2 y 6) para que pueda verificar el contrato real antes de escribir cada fetch nuevo
 9. Proyecto 5: pintar en la app el **semáforo del importador de vídeos** (verde / amarillo a 10 días / rojo a 20) leyendo `GET /tiritaito/v1/videos/estado` con el token (`00_CORE.md` Secciones 3.6 y 4). El semáforo ya funciona en la pantalla de Estado del importador (`TIRITAITO_MUSIC_WEB_NUEVA.md` §6.6 y §17). Los generadores de YouTube de la app (Música, Vía Crucis, Seminarios) y la lista de playlists del navegador quedan obsoletos: retirarlos cuando las tres áreas estén en producción, no antes
+10. Decidir el PIN de producción (contradicción señalada en la Sección 6)
 
 **Preguntas abiertas:**
 
@@ -245,6 +249,7 @@ Tres observaciones al revisar el PHP real y completo (26 julio 2026), comparánd
 | 2 | ¿Qué otras funcionalidades nuevas llevará V2, además de Novedades y Devocional? | El equipo aún no lo ha determinado — no asumir nada hasta que se confirme aquí |
 | 3 | ¿`01_CREATORS_APP.md` tenía contenido real en el repositorio de GitHub que no llegó a este Proyecto de Investigación? | Antes de confirmar que su fusión aquí (Sección 0) no perdió nada, verificar contra el archivo real en GitHub |
 | 4 | ¿Rate limit, validación de subidas, y Biblioteca/entradas ausentes (Sección 7.1) — deliberado o pendiente de reconstruir? | Determina si hace falta una sesión de Proyecto 3 para restaurarlas, o si el sistema se queda así a propósito |
+| 5 | ¿PIN de producción: cambiar o dejar «1234»? | Documentos contradictorios (ver Sección 6) |
 
 
 ---
