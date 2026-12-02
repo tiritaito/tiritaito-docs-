@@ -1,4 +1,11 @@
 /**
+ * TT Vídeos YouTube — Importador · v1.3 · 2 diciembre 2026
+ *   v1.3: el título de la ficha va SOLO con su nombre también en Vía Crucis y Lenguas (igual que Música desde la v1.2):
+ *   se quitan «Tiritaito», «Tiritaito Music» y «Ejército de Intercesores» (al principio o al final) y la autora
+ *   («Hna. Emi», «Hno. Nico»…). La autora se guarda aparte en `vid_autora` y el título original en `vid_titulo_yt`.
+ *   Las áreas con título limpio salen de tt_vid_areas_titulo_limpio() (filtro `tt_vid_areas_titulo_limpio`).
+ *   «Lenguas» funcionará en cuanto se cree su fila con área = lenguas.
+ *   La primera sincronización tras instalar la v1.3 reescribe las fichas afectadas una vez (es normal).
  * TT Vídeos YouTube — Importador · v1.2 · 7 noviembre 2026
  *   v1.2: (1) Música: el título de la ficha va SIN «Tiritaito Music» y SIN la autora («Hna. Emi», «Hno. Nico»…);
  *   la autora se guarda aparte en la casilla opcional `vid_autora` y el título original de YouTube en `vid_titulo_yt`.
@@ -32,7 +39,7 @@
  *
  * NO HACE (a propósito): no borra nada de WordPress (solo pasa a borrador y, a los 25 días, vacía
  * los datos de YouTube); no recrea fichas en la papelera; no toca fichas pasadas a borrador a mano;
- * no limpia títulos (se importan tal cual, decisión C7).
+ * no limpia títulos más allá de lo descrito arriba (decisión C7 + v1.3).
  */
 if ( ! function_exists( 'tt_vid_sync_todo' ) ) {
 
@@ -203,22 +210,39 @@ function tt_vid_nombre_mes( $m ) {
 	return isset( $n[ (int) $m ] ) ? $n[ (int) $m ] : '';
 }
 
+/** Áreas cuyo título se queda solo en el nombre (sin marca ni autora). Lenguas funcionará en cuanto se cree su fila con área = lenguas. */
+function tt_vid_areas_titulo_limpio() {
+	return apply_filters( 'tt_vid_areas_titulo_limpio', array( 'musica', 'viacrucis', 'lenguas' ) );
+}
+
 /**
- * Título que se ve en la web (y, en Música, la autora aparte). Devuelve array( título, autora ).
- *  - Música: quita «Tiritaito Music» / «Tiritaito» del final y la autora («Hna. Emi», «Hno. Nico»…).
+ * Título que se ve en la web (y, en las áreas de título limpio, la autora aparte). Devuelve array( título, autora ).
+ *  - Música, Vía Crucis y Lenguas: quita «Tiritaito», «Tiritaito Music» y «Ejército de Intercesores» (al principio o al final)
+ *    y la autora («Hna. Emi», «Hno. Nico»…).
  *  - Seminarios: «Mes Año», solo si el mes y el año salen del texto del vídeo; si no, el título de YouTube.
  *  - Resto de áreas: el título de YouTube tal cual.
  * Un caso dudoso nunca deja el título vacío: se queda el de YouTube.
  */
 function tt_vid_titulo_visible( $area, $titulo_yt, $anio, $mes, $de_texto ) {
 	$t = trim( (string) $titulo_yt );
-	if ( 'musica' === $area ) {
-		$limpio = trim( (string) preg_replace( '/\s*[-–—\/|]?\s*Tiritaito(?:\s+Music)?\s*$/iu', '', $t ) );
+	if ( in_array( $area, tt_vid_areas_titulo_limpio(), true ) ) {
+		$marcas = '(?:Tiritaito(?:\s+Music)?|Ej[eé]rcito\s+de\s+Intercesores)';
+		$sep    = '[-–—\/|]';
+		$aut    = '/\s*' . $sep . '\s*((?:Hna|Hno|Hermana|Hermano)\b.*)$/iu';
+		$fin    = '/\s*' . $sep . '?\s*' . $marcas . '\s*$/iu';
+		$ini    = '/^\s*' . $marcas . '\s*' . $sep . '\s*/iu';
+		$limpio = $t;
 		$autora = '';
-		$patron = '/\s*[-–—|\/]\s*((?:Hna|Hno|Hermana|Hermano)\b.*)$/iu';
-		if ( preg_match( $patron, $limpio, $m ) ) {
-			$autora = trim( $m[1] );
-			$limpio = trim( (string) preg_replace( $patron, '', $limpio ) );
+		for ( $i = 0; $i < 4; $i++ ) { // por si la marca y la autora vienen en cualquier orden
+			$prev = $limpio;
+			if ( preg_match( $aut, $limpio, $m ) ) {
+				$autora = trim( (string) preg_replace( $fin, '', trim( $m[1] ) ) );
+				$limpio = trim( (string) preg_replace( $aut, '', $limpio ) );
+			}
+			$limpio = trim( (string) preg_replace( array( $fin, $ini ), '', $limpio ) );
+			if ( $limpio === $prev ) {
+				break;
+			}
 		}
 		return '' !== $limpio ? array( $limpio, $autora ) : array( $t, '' );
 	}

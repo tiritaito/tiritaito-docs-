@@ -1,5 +1,16 @@
 /**
- * TT Podcast — Importador · v1.1 · 10 octubre 2026
+ * TT Podcast — Importador · v1.2 · 2 diciembre 2026
+ *
+ * NOVEDADES DE LA v1.2 (sobre la v1.1)
+ *   - El título del episodio se importa LIMPIO: se quita la numeración que algunos feeds ponen al principio
+ *     («1. », «12 - », «Episodio 3: », «Cap. 5 ») y las marcas «Tiritaito», «Tiritaito Music» o
+ *     «Ejército de Intercesores» al final. Motivo: la web ya numera sola (ep_numero) y se repetía.
+ *   - Si el feed NO trae <itunes:episode>, el número que llevaba el título se usa como ep_numero
+ *     (así no se pierde el orden de un canal que solo numera en el título).
+ *   - No se tocan títulos como «Salmo 23», «Día 3» o «Novena…»: ahí el número es parte del nombre.
+ *     Un título que quedaría vacío (p. ej. solo «Episodio 5») se deja como estaba.
+ *   - El título entra en el hash: la primera sincronización tras instalar la v1.2 reescribe los episodios
+ *     una vez (es normal). Los slugs existentes no cambian.
  *
  * NOVEDADES DE LA v1.1 (sobre la v1.0)
  *   - Nuevas casillas: ep_texto (Editor, texto completo del episodio), tmp_canal_url y tmp_canal_nombre
@@ -108,6 +119,24 @@ function tt_pod_campos_requeridos() {
 function tt_pod_texto( $s ) {
 	$s = html_entity_decode( wp_strip_all_tags( (string) $s ), ENT_QUOTES, 'UTF-8' );
 	return trim( preg_replace( '/\s+/u', ' ', $s ) );
+}
+
+/**
+ * Devuelve array( título limpio, número que llevaba el título o 0 ).
+ * Quita «1. », «12 - », «Episodio 3: », «Cap. 5 » al principio y la marca («Tiritaito», «Tiritaito Music»,
+ * «Ejército de Intercesores») al final. No toca «Salmo 23», «Día 3», «Novena…» (el número es parte del nombre).
+ * Si la limpieza dejara el título vacío, devuelve el original.
+ */
+function tt_pod_limpiar_titulo( $t ) {
+	$x   = trim( (string) $t );
+	$num = 0;
+	$x   = trim( (string) preg_replace( '/\s*[-–—\/|]?\s*(?:Tiritaito(?:\s+Music)?|Ej[eé]rcito\s+de\s+Intercesores)\s*$/iu', '', $x ) );
+	if ( preg_match( '/^(?:episodio|ep|cap[ií]tulo|cap)\.?\s*(\d{1,3})(?!\d)\s*[.:)\-–—]*\s*(.+)$/iu', $x, $m )
+		|| preg_match( '/^(\d{1,3})(?!\d)\s*[.:)\-–—]\s*(.+)$/u', $x, $m ) ) {
+		$num = (int) $m[1];
+		$x   = trim( $m[2] );
+	}
+	return '' !== $x ? array( $x, $num ) : array( trim( (string) $t ), 0 );
 }
 
 function tt_pod_duracion( $raw ) {
@@ -473,6 +502,8 @@ function tt_pod_parsear_feed( $feed ) {
 		if ( '' === $titulo ) {
 			$titulo = 'Sin título';
 		}
+		// v1.2: título sin numeración ni marcas; el número que llevaba se guarda como respaldo.
+		list( $titulo, $num_titulo ) = tt_pod_limpiar_titulo( $titulo );
 
 		$enc   = $item->get_enclosure();
 		$audio = $enc ? esc_url_raw( (string) $enc->get_link() ) : '';
@@ -517,6 +548,8 @@ function tt_pod_parsear_feed( $feed ) {
 		if ( isset( $t_im[0]['attribs']['']['href'] ) ) {
 			$imagen = esc_url_raw( $t_im[0]['attribs']['']['href'] );
 		}
+		// Número: manda el del feed (<itunes:episode>); si no hay, el que llevaba el título.
+		$num_feed = isset( $t_ep[0]['data'] ) ? absint( trim( $t_ep[0]['data'] ) ) : 0;
 
 		$res['episodios'][] = array(
 			'guid'      => $guid,
@@ -527,7 +560,7 @@ function tt_pod_parsear_feed( $feed ) {
 			'youtube'   => tt_pod_youtube( $raw ),
 			'imagen'    => $imagen,
 			'duracion'  => tt_pod_duracion( isset( $t_du[0]['data'] ) ? $t_du[0]['data'] : '' ),
-			'numero'    => isset( $t_ep[0]['data'] ) ? absint( trim( $t_ep[0]['data'] ) ) : 0,
+			'numero'    => $num_feed ? $num_feed : (int) $num_titulo,
 			'temporada' => $temp,
 		);
 	}
