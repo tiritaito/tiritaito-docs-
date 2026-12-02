@@ -1,6 +1,6 @@
 # TIRITAITO.COM — Sistemas ACF
 **Mapa de lo ya construido: qué tipo de contenido, qué casillas (con su nombre exacto), qué piezas de Avada y qué trampas hay en cada sistema**
-*Documento 3 de 3 de la documentación de Avada · versión 1 · aprobada por Carlitos el 29 de noviembre de 2026 · Sustituye a los registros largos de cada sistema (ver Sección 9)*
+*Documento 3 de 3 de la documentación de Avada · versión 1 · aprobada por Carlitos el 29 de noviembre de 2026 · Sustituye a los registros largos de cada sistema (ver Sección 9) · **Actualizado el 2 de diciembre de 2026:** títulos limpios en el podcast (importador v1.2) y en todas las áreas de vídeo (importador v1.3)*
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
 
@@ -36,6 +36,7 @@
 8. **El editor de Avada Live miente con lo dinámico**: lo muestra vacío o como marca literal (`{acf_text,field:…}`). Solo vale lo que se ve en la web pública.
 9. **Los tipos de contenido que Post Cards debe listar tienen que ser públicos o tener «Show in Nav Menus»**; si no, no aparecen en ningún selector.
 10. **Una caída de un importador nunca borra nada.** Es el criterio de diseño de los dos importadores.
+11. **Los títulos que llegan de un importador se corrigen en su origen** (YouTube o Spotify), no en WordPress: los dos importadores reescriben el título de una ficha cuando cambia su contenido, y lo que se editó a mano se pierde. Ambos importadores **limpian el título al importar** (sin numeración ni marcas de canal; ver fichas 4 y 5) y conservan el original (`vid_titulo_yt` en vídeos). Para decidir qué se muestra en la web, el título **no** es el sitio donde meter el número: el número vive en su casilla (`ep_numero`, `vcr_numero`, `sem_anio`/`sem_mes`).
 
 ---
 
@@ -106,18 +107,20 @@
 
 ## 4. Podcast (Canal → Temporada → Episodio)
 
-*Estado de la ficha original: 10 de octubre. Comprobar si el importador v1.1 ya está instalado en Local.*
+*Estado de la ficha original: 10 de octubre. **Importador v1.2 (2 dic 2026): probado en Local, funciona** (títulos limpios; Salmos intactos). Comprobar que la v1.2 es la instalada también en producción el día del lanzamiento.*
 
 **Regla única:** una entrada tiene podcast si su casilla de feed está rellena. El importador crea temporadas y episodios y rellena las relaciones; cada bloque se dibuja solo si su relación tiene más de 0 elementos.
 
 | | |
 |---|---|
 | **Tipos y taxonomía** | `episodio`, `temporada` (públicos, sin archivo, **prefijo de URLs apagado**), taxonomía `canal` (solo en `episodio`) |
-| **Importador** | `apps/v2/tt-podcast-importador.php` (v1.1), snippet PHP «Run everywhere» · Herramientas → Podcast — Importador · diario 04:30 (WP-Cron) · botón «Sincronizar ahora» |
+| **Importador** | `apps/v2/tt-podcast-importador.php` (**v1.2**), snippet PHP «Run everywhere» · Herramientas → Podcast — Importador · diario 04:30 (WP-Cron) · botón «Sincronizar ahora» |
 | **Canal (santos)** | grupo «TT — HdD — Podcast»: `hdd_podcast_feed`, `hdd_podcast_caratula`, `hdd_temporadas`, `hdd_episodios` |
 | **Canal (resto)** | grupo «TT — Podcast — Canal»: `pod_feed`, `pod_caratula`, `pod_temporadas`, `pod_episodios` (🔲 sin crear) |
 | **Temporada** | `tmp_numero`, `tmp_canal`, `tmp_episodios`, `tmp_canal_url`, `tmp_canal_nombre`, `tmp_descripcion` (la rellena una persona). Nombre = título de la ficha; portada = imagen destacada. El importador no los toca una vez puestos |
 | **Episodio** | `ep_guid`, `ep_audio_url` (URL), `ep_youtube_url` (**Texto**), `ep_imagen_url`, `ep_duracion`, `ep_numero`, `ep_temporada`, `ep_temporada_ref`, `ep_temporada_url`, `ep_texto` (**Editor**), `ep_hash` |
+| **Título del episodio (v1.2)** | Se importa **sin numeración inicial** («1. », «12 - », «Episodio 3: », «Cap. 5 ») y **sin marca final** («Tiritaito», «Tiritaito Music», «Ejército de Intercesores»). **No se toca** «Salmo 23», «Día 3», «Novena…», ni un título que quedaría vacío (p. ej. solo «Episodio 5») |
+| **Número del episodio** | Manda `<itunes:episode>` del feed. Si el feed no lo trae, se usa el número que llevaba el título. Si tampoco, se numera por los vecinos de fecha (con aviso). Avada pinta `ep_numero`; el título ya no lo repite |
 | **Privados** | `_tt_pod_clave`, `_tt_pod_canal`, `_tt_pod_term` y `tt_podcast_importador_log` (no editar) |
 
 **Piezas de Avada:** moldes de tarjeta «TT — Podcast — Episodio» y «TT — Podcast — Temporada» · Layouts «TT — Podcast — Temporada» y «TT — Podcast — Episodio» · bloque «Podcast» en la ficha del santo.
@@ -132,14 +135,16 @@
 - Imagen destacada en una tarjeta: elegir **Main Featured Image**.
 - Una fila de tarjeta se rompe con un título largo: Column en *No Wrap*, título al 100 % (55 % en móvil), duración oculta en móvil.
 - **La identidad del canal es el ID de su entrada.** Con la v1.0, renombrar el canal duplicaba todos los episodios; la v1.1 lo corrige. Cambiar el feed de entrada **vuelve a crear los episodios**.
-- Los títulos ya llevan número («41. Fin del pentateuco»): mostrar `ep_numero` además duplica y a veces contradice.
+- ✅ **Los títulos ya no llevan número ni marca (v1.2):** el número se muestra solo con `ep_numero`. Antes salía duplicado y a veces contradictorio («41. Fin del pentateuco» + 41). **Un título se corrige en Spotify**, no en WordPress. Tras instalar la v1.2, la primera sincronización reescribe los episodios una vez (es normal); los slugs existentes no cambian.
+- ⚠️ **Salmos:** el snippet `tt-salmo-del-dia.php` busca el episodio por el título «Salmo N». La limpieza no lo toca, pero **no cambies a mano el título de esos episodios ni añadas texto delante**: dejarían de encontrarse. Verificación: `tt-salmo-verificar-episodios.php` (solo lectura; esperado: faltan ninguno, repetidos ninguno, sin audio ninguno).
+- ⚠️ **Limitación conocida de la limpieza:** la regla de «1. Título» exige un separador (punto, dos puntos, paréntesis o guion) tras el número. Un título que empiece por una cifra seguida de punto como parte del texto («2.5 millones de…») perdería esa cifra. Es raro en nuestros feeds; si aparece, exigir un espacio tras el separador en `tt_pod_limpiar_titulo()`.
 - En Charlas, la numeración **reinicia en cada temporada**; el enlace de YouTube de la charla va tras «ver en YouTube:» (antes hay enlaces de «Proyecto Biblia»); los primeros GUID son direcciones, por eso el slug usa las **8 últimas** letras.
 - La agrupación por temporadas depende de `<itunes:season>` del feed: si todo es temporada 1, hay que etiquetarlo en Spotify.
 - Tres averías de las pruebas: relación creada como Texto, filtros antiguos de Post Cards, un Layout editado en varias pestañas a la vez.
 
 **Canales:** San Serafín (sincronizado, ya en su entrada real), Santa Teresita, Emiliano Tardif, Ana Catalina Emmerick, Charlas de la Biblia (3 temporadas, ~70 episodios), Rincón de Nico, Rosario (2 temporadas), Salmos (6 × 25), Adoraciones, Novenas. Falta conseguir los feeds de casi todos.
 
-**Pendiente:** plan de pruebas P1b–P15 sin ejecutar · **prefijo de URLs** de `episodio` y `temporada` (propuesta: `/episodio/` y `/temporada/`, Sección 8) · ✅ San Serafín ya está en su ficha real (28 nov): comprobar 36/36 episodios y borrar la entrada de prueba · cron: se deja WP-Cron y se prueba el día del lanzamiento · traspasos a Proyecto 11 (botón vídeo/audio, barra del reproductor, Anterior/Siguiente).
+**Pendiente:** plan de pruebas P1b–P15 sin ejecutar · **prefijo de URLs** de `episodio` y `temporada` (propuesta: `/episodio/` y `/temporada/`, Sección 8) · ✅ San Serafín ya está en su ficha real (28 nov): comprobar 36/36 episodios y borrar la entrada de prueba · cron: se deja WP-Cron y se prueba el día del lanzamiento · traspasos a Proyecto 11 (botón vídeo/audio, barra del reproductor, Anterior/Siguiente) · comprobar tras sincronizar Charlas y Emmerick que `ep_numero` sale bien con la limpieza (la numeración de Charlas reinicia por temporada).
 
 ---
 
@@ -149,12 +154,13 @@
 
 | | |
 |---|---|
-| **Importador** | `apps/v2/tt-video-importador.php` (**v1.2**) · diario 05:15 · «Sincronizar ahora» y «Simular» |
+| **Importador** | `apps/v2/tt-video-importador.php` (**v1.3**) · diario 05:15 · «Sincronizar ahora» y «Simular» |
 | **Tipos** | `cancion` (público, página propia compartible) · `viacrucis` · `video_seminario` (**no confundir** con `seminario`, las fichas de tipo de seminario) |
 | **Categorías** | `categoria_musica` · `categoria_viacrucis` · `categoria_seminario` (la asigna `tt-sem-tipo-automatico.php`, no el importador). «Todas» no es categoría: es la pestaña «All» de Avada |
 | **Grupo «TT — Vídeo YouTube»** | `vid_video_id`, `vid_youtube_url` (Texto), `vid_miniatura_url` (URL), `vid_fecha_video` (Texto `AAAA-MM-DD`), `vid_comprobado`, `vid_hash` · opcionales: `vid_kids`, `vid_titulo_yt` (**obligatoria en Seminarios**), `vid_autora`, `sem_anio`, `sem_mes`, `vcr_numero` |
-| **Títulos** | Música: sin «Tiritaito Music» ni autora · Seminarios: solo «Mes Año» · Vía Crucis: el de YouTube. Para corregir un título, se corrige en YouTube |
-| **Orden** | `menu_order` nativo (Avada: *Order By* = Menu Order, ascendente). No hay casilla de orden |
+| **Títulos (v1.3)** | **Solo el nombre.** En **Música, Vía Crucis y Lenguas** se quitan «Tiritaito», «Tiritaito Music» y «Ejército de Intercesores» (al principio o al final) y la autora («Hna.», «Hno.», «Hermana», «Hermano» y lo que sigue, que va a `vid_autora`). Se conserva lo que no es marca, p. ej. «(XIII)» en Vía Crucis. **Seminarios:** solo «Mes Año». Sin cambios en el resto. Un caso dudoso nunca deja el título vacío: se queda el de YouTube. El original siempre está en `vid_titulo_yt`. Para corregir un título, se corrige en YouTube |
+| **Qué áreas se limpian** | Las de `tt_vid_areas_titulo_limpio()` (`musica`, `viacrucis`, `lenguas`; filtro `tt_vid_areas_titulo_limpio` para añadir otra). El **área** es el texto de la columna «Área» de la fila, en minúscula: una fila de Lenguas con otra palabra no se limpia |
+| **Orden** | `menu_order` nativo (Avada: *Order By* = Menu Order, ascendente). No hay casilla de orden. El orden de Vía Crucis sigue leyendo el número del título **original** de YouTube |
 | **Privados** | `_tt_vid_area`, `_tt_vid_playlists`, `_tt_vid_retirada`, `_tt_vid_vaciada`, `_tt_vid_playlist` · opciones `tt_video_importador_filas` y `_log` |
 | **Clave** | `TT_YT_API_KEY` en `wp-config.php` (**una distinta para Local y para producción**; nunca en el repositorio) |
 | **Semáforo** | `GET /tiritaito/v1/videos/estado` (token `X-TT-Token`) |
@@ -175,14 +181,19 @@
 - Elemento YouTube con Video Facade; **un iframe pegado en un Code Block no lo aprovecha**.
 - Compartir: *Social Sharing* con el dato dinámico de la entrada. Salen etiquetas `og:` duplicadas (importador y Avada); qué usan WhatsApp y Telegram solo se sabe en producción.
 
-**Estado (20 nov):** importador v1.2 funciona en Local (casi todas las pruebas M pasadas el 6 nov). Fichas: Música 62 (+2 en borrador), Vía Crucis 28, Seminarios 29. **Pantallas construidas: solo Música** (portada, «Todas las canciones», páginas de lista, ficha y panel de compartir). Seminarios y Vía Crucis: datos listos, pantallas sin construir.
+**Estado (2 dic):** importador **v1.3 funciona en Local** (la limpieza de títulos de Música, Vía Crucis y Lenguas, comprobada). Fichas (a 20 nov): Música 62 (+2 en borrador), Vía Crucis 28, Seminarios 29. **Pantallas construidas: solo Música** (portada, «Todas las canciones», páginas de lista, ficha y panel de compartir). Seminarios y Vía Crucis: datos listos, pantallas sin construir.
+
+**Trampas de los títulos limpios:**
+- Un título de ficha editado a mano se pierde en la siguiente sincronización que cambie esa ficha: se corrige en YouTube.
+- La primera sincronización tras instalar la v1.3 reescribe las fichas afectadas una vez (el título entra en el control de cambios). Es normal. Si el freno del 20 % saltara, **no** es por esto: los títulos no influyen en las retiradas.
+- Seminarios depende de que `vid_titulo_yt` guarde el título original: el snippet de tipos busca el tipo ahí. No se toca con esta limpieza.
 
 **Pendiente importante:**
 - ⚠️ **«Frenado: iba a retirar 22 de 64 fichas»** en Música: sin causa conocida; no pulsar «Aplicar de todos modos» hasta entenderlo (y antes de exportar).
 - Seminarios: panel «Más información» (Modal con 2 vídeos) + entrada «Vídeos de los Seminarios». **Probar antes que el Lightbox funciona dentro del Modal.**
-- Música: confirmar títulos limpios y `vid_autora` con la v1.2; por qué YouTube tiene 70 vídeos y la web carga 64.
+- Música: por qué YouTube tiene 70 vídeos y la web carga 64.
 - **Prefijos de dirección** (propuesta aprobada, Sección 8): `/cancion/`, `/viacrucis/`, `/video-seminario/` y categorías `/categoria-musica/`, `/categoria-viacrucis/`, `/categoria-seminario/`; aplicarlos antes de lanzar (después exige redirecciones de por vida).
-- Rincón de Nico: ¿usa este importador o solo el del podcast? Lenguas: área decidida, sin crear. Semáforo en la app (Proyecto 5). Retirar de la app los generadores antiguos de YouTube al migrar.
+- Rincón de Nico: ¿usa este importador o solo el del podcast? Lenguas: área decidida, **fila sin crear** (con área = `lenguas`). Semáforo en la app (Proyecto 5). Retirar de la app los generadores antiguos de YouTube al migrar.
 
 ---
 
@@ -263,6 +274,8 @@ Tabs rompía el diseño con bloques grandes. Ahora: **6 botones + 6 bloques norm
 | **Misa — homilía** | Options Page «Devocional» | `homilia_texto`, `homilia_audio`, copiadas a la entrada («Conecta — Homilía»: `cd_homilia_texto`, `cd_homilia_audio`) porque las condiciones no leen Options Pages. **Se vacía sola a las 48 h** sin renovar; sin fecha | La app |
 | **Salmo del día** | Evangelizo da el número; el audio es el episodio «Salmo N» del podcast Salmos | `tt-salmo-del-dia.php` → Options Page «Salmo del día»: `salmo_hoy_numero`, `salmo_hoy_titulo`, `salmo_hoy_audio_url`, `salmo_hoy_fecha` · endpoints `/tiritaito/v1/salmo/hoy` y `/salmo/sync` · guarda 7 días de adelanto | Nadie |
 
+**Salmo del día y los títulos del podcast (2 dic):** el snippet busca el episodio por una expresión que exige que el título **empiece por «Salmo N»**. La limpieza de títulos del importador del podcast (v1.2) no toca ese formato, y si Spotify trajera «23. Salmo 23» lo dejaría en «Salmo 23», que es el que el snippet encuentra. No cambies a mano esos títulos. Comprobación: `/wp-json/tiritaito/v1/salmo/sync` (`numero_hoy` coincide con el salmo de hoy; sin «AVISO: no hay episodio publicado» en el log) y `tt-salmo-verificar-episodios.php`.
+
 **Crédito en la web:** bajo las lecturas, «Lecturas: Evangelizo.org» con enlace, y debajo un texto que lee `misa_fuente` (oculto si está vacío). Permiso de Evangelizo: decidido el 25 nov que no hace falta pedirlo.
 
 **Datos de Local en producción:** la migración se hace importando la base de datos de Local, así que **la entrada «Conecta cada Día» conserva su ID (3572)** y también los grupos y las asignaciones. Solo hay que **verificar** que la opción `tt_conecta_page_id` apunta a ese ID y que «Misa — Lecturas» y «Conecta — Homilía» siguen asignados a esa entrada (en una revisión estaba asignado a otra y el editor mostraba las casillas vacías). Habría que indicar un ID nuevo solo en un WordPress limpio.
@@ -285,6 +298,7 @@ Tabs rompía el diseño con bloques grandes. Ahora: **6 botones + 6 bloques norm
 | **Prefijos de URL** | ✅ Propuesta aprobada: el nombre del tipo, en singular y sin tildes: `/episodio/`, `/temporada/`, `/cancion/`, `/viacrucis/`, `/video-seminario/`; categorías con guion: `/categoria-musica/`, `/categoria-viacrucis/`, `/categoria-seminario/`. Así no choca con una página llamada «Rosario» ni hay que inventar nombres. Aplicar **antes** de lanzar y guardar los enlaces permanentes: cambiarlo después rompe los enlaces compartidos |
 | **Tareas programadas** | Podcast (04:30), vídeos (05:15), Misa (cada hora) y Salmo (cada hora y 00:05, hora de Madrid) dependen de WP-Cron. **Decidido:** se deja WP-Cron como está; se prueba el día del lanzamiento (Salud del sitio y un evento de prueba) y se vigila la primera noche. Solo se añadiría un cron de cPanel si las tareas no salen a su hora. Comprobar también la zona horaria de WordPress (`Europe/Madrid`) |
 | **Claves y token** | Clave de YouTube propia de producción; **sustituir el token** de escritura antes de activar nada |
+| **Versión de los importadores** | Antes de exportar la base de datos de Local, comprobar que los snippets instalados son **vídeos v1.3 y podcast v1.2** (títulos limpios). La base de datos viaja con los títulos ya limpios; si en producción se instala una versión anterior, la primera sincronización los volvería a ensuciar |
 | **Plan de lanzamiento** | Jornada única: retirada de la web vieja del servidor con copias fuera, ensayo en `staging.` y promoción ese mismo día si sale bien. Detalle en `INVESTIGACION_MIGRACION_LANZAMIENTO.md` |
 | **Entradas de prueba** | El feed de San Serafín **ya está en su entrada real** (28 nov). Comprobar 36/36 episodios y sin duplicados, y después borrar «TT — Santo de prueba» y similares **antes** de exportar |
 | **Buscadores** | Las fichas de vídeo llevan `noindex`. **Episodios y temporadas: indexables** por defecto (se revisa tras unas semanas de Search Console). Comprobar que «Disuadir a los buscadores» no viaja marcado desde Local |
