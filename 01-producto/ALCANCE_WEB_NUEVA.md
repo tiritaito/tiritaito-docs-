@@ -1,6 +1,6 @@
 # TIRITAITO.COM — Alcance de la Web Nueva
 **Estructura de la web nueva: páginas, secciones internas, prioridades y método de trabajo**
-*Sustituye a `historico/ALCANCE_WEB_NUEVA_v1.md` — reestructuración completa a partir de la sesión con Hna C, 8-9 julio 2026 · Ampliado con criterios de diseño de la sesión de equipo del 14 julio 2026 · Actualizado 26 julio 2026 con la eliminación de "Tip" y el backend de Novedades · Actualizado 17 de septiembre de 2026 con las decisiones de equipo sobre los vídeos de seminarios (Sección 4.C) · Actualizado 3 de octubre de 2026 con el método de Hombres de Dios (Sección 4.H) · Actualizado 10 de octubre de 2026 con el podcast y con Oraciones/Novenas (4.E, 4.G, 4.H) · Actualizado 30 de octubre de 2026 con las decisiones de Tiritaito Music y el importador de vídeos de YouTube (4.E, 4.G, pregunta abierta 10)* 
+*Sustituye a `historico/ALCANCE_WEB_NUEVA_v1.md` — reestructuración completa a partir de la sesión con Hna C, 8-9 julio 2026 · Ampliado con criterios de diseño de la sesión de equipo del 14 julio 2026 · Actualizado 26 julio 2026 con la eliminación de "Tip" y el backend de Novedades · Actualizado 17 de septiembre de 2026 con las decisiones de equipo sobre los vídeos de seminarios (Sección 4.C) · Actualizado 3 de octubre de 2026 con el método de Hombres de Dios (Sección 4.H) · Actualizado 10 de octubre de 2026 con el podcast y con Oraciones/Novenas (4.E, 4.G, 4.H) · Actualizado 30 de octubre de 2026 con las decisiones de Tiritaito Music y el importador de vídeos de YouTube (4.E, 4.G, pregunta abierta 10) · Referencias repuntadas a `AVADA_BASE.md`, `AVADA_ELEMENTOS_Y_PATRONES.md`, `SISTEMAS_ACF.md` y `EQUIPO_Y_PROYECTOS_CLAUDE.md` — 29 de noviembre de 2026 (sin cambios de contenido de producto)*
 *Aprobación: Hna C · Redacción: Hno C*
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
@@ -26,9 +26,9 @@ sigue sin decidir?**
 
 | Si necesitas... | Ve a este documento en su lugar |
 |---|---|
-| Dónde y cómo construir en Avada una pieza ya decidida aquí (Global/Guardado/Snippet/ACF) | `METODOLOGIA_CONSTRUCCION.md` |
+| Dónde y cómo construir en Avada una pieza ya decidida aquí (Global/Guardado/Snippet/ACF) | `METODOLOGIA_CONSTRUCCION.md` (pendiente de decidir si se conserva) y `SISTEMAS_ACF.md` |
 | Qué contenido de la web vieja migrar y con qué método | `MIGRACION_CONTENIDO.md` |
-| Cómo funciona Avada/Local mecánicamente, incluyendo altura de sección y previsualización | `GUIA_AVADA_LOCAL.md` |
+| Cómo funciona Avada/Local mecánicamente, incluyendo altura de sección y previsualización | `AVADA_BASE.md` |
 | **Qué construir, dónde vive cada cosa, y en qué orden** | **Este documento** |
 
 ---
@@ -51,9 +51,10 @@ La sesión de equipo del 14 de julio de 2026 añade dos criterios de diseño tra
 decide su forma.
 
 ⚠️ **Actualización del 26 de julio de 2026:** el "Tip del día", que hasta ahora aparecía
-como contenido duplicado a propósito entre Novedades y Conecta cada día, **desaparece como
-concepto independiente** — ese contenido se sube ahora directamente como una Novedad más.
-Ver Secciones 2, 4.B y 4.D.
+como contenido duplicado a propósito entre Novedades y Conecta cada día, **desaparece
+como concepto independiente** — ese contenido se sube ahora directamente como una Novedad
+más. Ver Secciones 2, 4.B y 4.D. *(Matizado el 14 nov 2026: el Tip vuelve, junto con la
+promesa del día, en «Dios te habla»; ver 4.D.)*
 
 ---
 
@@ -96,7 +97,7 @@ PÁGINA DE INICIO
 ├── BIBLIOTECA (página) — 3 apartados, presentación distinta cada uno
 │     ├── Libros      — sistema PWA existente, migra a formato de entrada
 │     ├── Películas   — plantilla compartida con Libros
-│     └── Oraciones   — 7 tipos con portal; novenas (8, cinco formatos) y canales de podcast (Adoraciones, Rosario, Salmos, Novenas). Ver ORACIONES_ESTRUCTURA.md
+│     └── Oraciones   — 7 tipos con portal; novenas (8, cinco formatos) y canales de podcast (Adoraciones, Rosario, Salmos, Novenas). Ver SISTEMAS_ACF.md (ficha de Oraciones y novenas)
 │
 ├── HOMBRES DE DIOS (página) — 9 entradas propias (y llegarán más)
 │     └── CPT hombres_de_dios + campos ACF + Layout único; cada bloque
@@ -150,10 +151,10 @@ cada día — ese contenido se sube ahora directamente aquí, como una Novedad m
 texto, enlace, fecha, activo, titulo, categoria, molde e imagen sin uso) + endpoint propio
 `tiritaito/v1/novedades`, probado de extremo a extremo desde la app (crear, editar,
 ocultar/mostrar, borrar). Falta solo el montaje visual en Avada (Post Cards + Dynamic
-Content) — ver `METODOLOGIA_CONSTRUCCION.md`. Ocultar una novedad desde la app la
+Content) — ver `SISTEMAS_ACF.md` (ficha de Novedades). Ocultar una novedad desde la app la
 pasa a borrador y deja de salir en la web (4 nov 2026, revierte la decisión del 26 julio).
 Cada novedad lleva un molde (diseño) y una categoría; Álvaro y Carlota diseñan los moldes
-(`GUIA_ANADIR_MOLDE_NOVEDADES.md`).
+(ver «Añadir un molde» en `SISTEMAS_ACF.md`).
 
 *Implicación técnica a confirmar con Hno A:* sin URL propia — vive como sección del
 Layout de la home, no como Post/Page independiente, salvo que se decida lo contrario.
@@ -165,7 +166,7 @@ noticia destacada grande + rejilla de tarjetas más pequeñas debajo, solo rejil
 formato) **queda sin cerrar todavía**: la primera captura compartida en la sesión de
 investigación correspondía al hero/slider principal de la web de referencia, no al bloque
 de noticias — no se tomó como válida. Se decide con la referencia correcta, al construir la
-home de verdad (ver también `GUIA_AVADA_LOCAL.md` Sección 8.4-bis).
+home de verdad (ver también `AVADA_BASE.md` §1, criterio de altura de sección).
 
 ### C. Qué hacemos
 
@@ -193,7 +194,7 @@ Tres apartados jerarquizados por importancia:
   decidir) con el catálogo completo de vídeos de todos los seminarios — ver más abajo y
   `METODOLOGIA_CONSTRUCCION.md` Sección 3. El código del antiguo módulo de vídeos de la web
   vieja se ha perdido; el equipo no lo considera necesario recuperar, se construye desde
-  cero. **Actualización (12 noviembre 2026):** los vídeos de Seminarios ya están en WordPress (tipo `video_seminario`, 29 fichas) con el título **«Mes Año»**, porque cada vídeo vive en la categoría de su tipo y repetirlo en el título sería redundante. El tipo de cada vídeo es una categoría (`categoria_seminario`) que asigna el snippet `tt-sem-tipo-automatico.php`; sirve para el panel «Más información» (Post Cards filtrado por tipo, 2 vídeos) y para las pestañas de la página de vídeos. Detalle en `TIRITAITO_MUSIC_WEB_NUEVA.md` Sección 17.
+  cero. **Actualización (12 noviembre 2026):** los vídeos de Seminarios ya están en WordPress (tipo `video_seminario`, 29 fichas) con el título **«Mes Año»**, porque cada vídeo vive en la categoría de su tipo y repetirlo en el título sería redundante. El tipo de cada vídeo es una categoría (`categoria_seminario`) que asigna el snippet `tt-sem-tipo-automatico.php`; sirve para el panel «Más información» (Post Cards filtrado por tipo, 2 vídeos) y para las pestañas de la página de vídeos. Detalle en `TIRITAITO_MUSIC_WEB_NUEVA.md` Sección 17 y `SISTEMAS_ACF.md` (ficha de vídeos).
 - 🔲 **Nueva pieza, sin construir — "Vídeos de los Seminarios" (nombre provisional):**
   entrada que reúne el catálogo completo de vídeos de todos los tipos de seminario.
   Arquitectura decidida: **modelo híbrido** — la app sigue generando `Seminarios.json`
@@ -231,7 +232,7 @@ Rincón de Nico · Charlas de la Biblia · Ejército de Intercesores** (detalle 
 **Principio de unidad de presentación** (aplica igual a Oraciones, Sección G): Rincón de
 Nico y Charlas de la Biblia son ambos podcasts de Tiritaito. Cada uno puede tener su
 propio estilo (Rincón de Nico más colorido y orientado a niños, Charlas de la Biblia más
-sobrio), **pero el formato del reproductor debe ser el mismo**. Esto se resuelve en la web nueva con un sistema común: cada canal tiene su entrada, con un campo de feed; un importador crea las temporadas y los episodios, y todos los canales usan los mismos moldes de tarjeta, la misma página de temporada y la misma ficha de episodio (`PODCAST_ESTRUCTURA.md`). El shortcode `[tt_podcast]` queda solo para la web vieja (V1).
+sobrio), **pero el formato del reproductor debe ser el mismo**. Esto se resuelve en la web nueva con un sistema común: cada canal tiene su entrada, con un campo de feed; un importador crea las temporadas y los episodios, y todos los canales usan los mismos moldes de tarjeta, la misma página de temporada y la misma ficha de episodio (`SISTEMAS_ACF.md`, ficha del podcast). El shortcode `[tt_podcast]` queda solo para la web vieja (V1).
 
 **Nota de arquitectura de información (añadida 14 julio 2026, ver Sección 5.1):**
 Tiritaito es el ejemplo natural del criterio "sección con varias entradas propias" — cada
@@ -269,7 +270,7 @@ Tres apartados, presentación visual distinta cada uno:
 
 **Películas:** CPT propio y molde de Post Card propio (dos moldes distintos, no una plantilla compartida). ✅ Funciona (14 nov 2026).
 
-**Oraciones:** una página-portal que lleva a siete tipos de contenido. Detalle y estado en `ORACIONES_ESTRUCTURA.md`.
+**Oraciones:** una página-portal que lleva a siete tipos de contenido. Detalle y estado en `SISTEMAS_ACF.md` (ficha de Oraciones y novenas).
 
 | Tipo | Cómo se resuelve |
 |---|---|
@@ -290,11 +291,11 @@ Hoy son **9 santos, y llegarán más**. La web vieja tenía 9 entradas (Papa Fra
 
 ✅ **Método técnico decidido el 3 de octubre de 2026 — reemplaza la decisión anterior (Layout + Elementos Guardados):** un tipo de contenido propio (CPT `hombres_de_dios`) con campos ACF y un único Layout de Avada que sirve de plantilla para todos los santos. Cada sección es un bloque del Layout que lee los campos del santo que se esté viendo y desaparece entero si ese campo está vacío (Conditional Rendering Logic) — así cada santo muestra solo las secciones que usa (unos llevan audio, otros discursos, otros solo biografía), y un cambio de diseño en un bloque llega a todos a la vez.
 
-**Esto deja sin efecto la decisión anterior**, que descartaba Dynamic Content por asumir una estructura de campos uniforme: con "mostrar solo si" no hace falta que todos los santos usen las mismas secciones. Un santo nuevo es una entrada nueva, sin tocar la plantilla. Comprobado en Local el 29-30 de septiembre de 2026; en construcción desde el 1 de octubre. Detalle, secciones ya construidas y pendientes: `03-guias-practicas/HOMBRES_DE_DIOS_ESTRUCTURA.md`. El podcast ya es una sección más de la ficha, para los 4 santos que tienen programa (Santa Teresita, Emiliano Tardif, Ana Catalina Emmerick y San Serafín de Sarov): ☑ construido, `PODCAST_ESTRUCTURA.md`.
+**Esto deja sin efecto la decisión anterior**, que descartaba Dynamic Content por asumir una estructura de campos uniforme: con "mostrar solo si" no hace falta que todos los santos usen las mismas secciones. Un santo nuevo es una entrada nueva, sin tocar la plantilla. Comprobado en Local el 29-30 de septiembre de 2026; en construcción desde el 1 de octubre. Detalle, secciones ya construidas y pendientes: `SISTEMAS_ACF.md` (ficha de Hombres de Dios). El podcast ya es una sección más de la ficha, para los 4 santos que tienen programa (Santa Teresita, Emiliano Tardif, Ana Catalina Emmerick y San Serafín de Sarov): ☑ construido, `SISTEMAS_ACF.md` (ficha del podcast).
 
 ### I. Próximos eventos
 
-✅ **Resuelto (11 agosto 2026):** se usa la feature «Eventos» de Avada tal cual (`CATALOGO_ELEMENTOS_AVADA.md` §4). 🔲 Queda decidir si cada tarjeta lleva texto de contexto (*Events Text Display*).
+✅ **Resuelto (11 agosto 2026):** se usa la feature «Eventos» de Avada tal cual (`AVADA_ELEMENTOS_Y_PATRONES.md` §2.6). 🔲 Queda decidir si cada tarjeta lleva texto de contexto (*Events Text Display*).
 
 ---
 
@@ -310,8 +311,8 @@ regla general del proyecto, no solo de esas dos páginas:
 > para que la persona sienta que está dentro de la misma sección aunque el contenido
 > cambie.
 
-Técnicamente es lo que ya resuelve el árbol de decisión de `GUIA_AVADA_LOCAL.md` Sección 8
-(elemento nativo + ACF, shortcode parametrizable, o elemento Guardado, según quién
+Técnicamente es lo que ya resuelve el árbol de decisión de `AVADA_ELEMENTOS_Y_PATRONES.md`
+Sección 1 (elemento nativo + ACF, shortcode parametrizable, o elemento Guardado, según quién
 mantenga el contenido) — no es un principio nuevo, es la razón de negocio detrás de una
 decisión técnica ya tomada.
 
@@ -326,7 +327,7 @@ como aplicable **a toda la web**, no solo a la home:
 > la página se sienta excesivamente larga, sobre todo en móvil, donde cada scroll cuesta
 > más que en escritorio, pero también en el resto de pantallas.
 
-Técnicamente, esto se traduce (ver `GUIA_AVADA_LOCAL.md` Sección 8.4-bis) en evitar
+Técnicamente, esto se traduce (ver `AVADA_BASE.md` §1, punto 3) en evitar
 `min-height: 100vh` como valor por defecto en los Containers de Avada, y en que el
 Proyecto 3 (Hno A) proponga bocetos visuales antes de construir cada sección — para
 decidir la altura con criterio, no por inercia del editor.
@@ -339,8 +340,8 @@ decide cuando se construya la home, no en este documento.
 **Previsualización con bocetos (cambio de responsable, 1 de septiembre de 2026):** antes
 de construir cualquier sección nueva (no solo en la home), Hna C (Carlota) propone 2-3
 opciones visuales en el Proyecto 4 — Diseño, Avada y Bocetos, respetando el ADN de
-Tiritaito. El detalle completo del criterio vive en `INSTRUCCIONES_PROYECTOS_CLAUDE.md`
-Sección 4 y en `GUIA_AVADA_LOCAL.md` Sección 8.4-bis — no se repite aquí para no duplicar
+Tiritaito. El detalle completo del criterio vive en `EQUIPO_Y_PROYECTOS_CLAUDE.md`
+Sección 11.4 y en `AVADA_BASE.md` §1 — no se repite aquí para no duplicar
 mantenimiento.
 
 ---
@@ -368,11 +369,11 @@ día, que ya tienen lo esencial definido):
 | 3 | ~~¿Cómo se integra el sistema de vídeos de seminarios pasados con el nuevo formato de carteles?~~ **Resuelto en parte (17 septiembre 2026)** — ver Sección 4.C: los 2 vídeos del panel de "Más información" ya están decididos. Sigue abierta la arquitectura exacta de la nueva entrada con el catálogo completo (pregunta #10) | C |
 | 4 | ¿"Canción del Ejército" se mantiene? | F |
 | 5 | ~~¿La PWA de libros es Tiritaito for Creators, un módulo suyo, u otra cosa?~~ **Resuelto (14 nov 2026):** Libros y Películas se construyen de forma nativa (un CPT cada uno + Post Card que imita la PWA) y ya funcionan. 🔲 Queda decidir qué pasa con la PWA original al lanzar | H |
-| 6 | ~~¿Oraciones es una entrada única densa o necesita estructura distinta?~~ **Resuelto en parte (10 oct 2026):** es una página-portal con una entrada por tipo; falta decidir si cada tipo es una entrada o un tipo de contenido con plantilla única (`ORACIONES_ESTRUCTURA.md` §2.2) | G |
-| 7 | ~~¿Se usa la feature Eventos de Avada tal cual, o se personaliza?~~ **Resuelto:** tal cual (`CATALOGO` §4); queda el texto de contexto de la tarjeta | I |
+| 6 | ~~¿Oraciones es una entrada única densa o necesita estructura distinta?~~ **Resuelto en parte (10 oct 2026):** es una página-portal con una entrada por tipo; falta decidir si cada tipo es una entrada o un tipo de contenido con plantilla única (`SISTEMAS_ACF.md`, ficha de Oraciones y novenas) | G |
+| 7 | ~~¿Se usa la feature Eventos de Avada tal cual, o se personaliza?~~ **Resuelto:** tal cual (`AVADA_ELEMENTOS_Y_PATRONES.md` §2.6); queda el texto de contexto de la tarjeta | I |
 | 8 | ¿Se fija como regla formal el criterio "sección = 1 página si todo su contenido cabe en un solo lugar y está muy relacionado y dirigido a un mismo público; sección = varias entradas si cada apartado tiene personalidad propia" (ej. Tiritaito y Qué Hacemos ya siguen este patrón de facto)? Carlitos necesita pensarlo con el equipo antes de fijarlo — no aplicar como regla formal todavía | 5.0, E |
 | 9 | ¿Cuál es el patrón visual exacto de Novedades (destacada + rejilla, solo rejilla, u otro)? Pendiente de referencia visual correcta compartida por Carlitos | B, 5.1 |
-| 10 | ~~¿Cuál es la estructura exacta de la nueva entrada "Vídeos de los Seminarios"? ¿El mismo snippet importador puede servir también a Tiritaito Music y a Vía Crucis?~~ **Respondida y construida (12 noviembre 2026):** un mismo importador sirve para Música, Vía Crucis y Seminarios. Seminarios: tipo `video_seminario` (29 fichas, título «Mes Año»), casillas `sem_anio` y `sem_mes`, y el tipo como categoría `categoria_seminario`; ver `TIRITAITO_MUSIC_WEB_NUEVA.md` §17 | C |
+| 10 | ~~¿Cuál es la estructura exacta de la nueva entrada "Vídeos de los Seminarios"? ¿El mismo snippet importador puede servir también a Tiritaito Music y a Vía Crucis?~~ **Respondida y construida (12 noviembre 2026):** un mismo importador sirve para Música, Vía Crucis y Seminarios. Seminarios: tipo `video_seminario` (29 fichas, título «Mes Año»), casillas `sem_anio` y `sem_mes`, y el tipo como categoría `categoria_seminario`; ver `TIRITAITO_MUSIC_WEB_NUEVA.md` §17 y `SISTEMAS_ACF.md` (ficha de vídeos) | C |
 | 11 | ¿Las entradas de Charlas, Rincón y Oraciones son Entradas o Páginas? Decide dónde aparecen las casillas del podcast | G, E |
 
 ---
