@@ -138,7 +138,7 @@ Cada entrada nueva, arriba de las anteriores:
 |---|---|
 | Novedades | ✅ Backend probado en Local (4 nov 2026, Proyecto 3): CPT `novedades` + ACF (10 campos) + endpoint `tiritaito/v1/novedades`. **Ocultar una novedad la pasa a borrador y desaparece de la web** (revierte la decisión del 26 julio). Cada novedad tiene un **molde** (diseño) y una **categoría**, y las opciones de ambos se leen de ACF (ver Sección 6). App v2-07 con desplegables de molde y categoría. ⚠️ **La app v2-07 no se ha visto funcionar en el navegador** (solo verificada por sintaxis y pruebas simuladas), la purga de LiteSpeed no está probada y falta la instalación en producción. Pendiente en Avada: Álvaro y Carlota diseñan los moldes (Post Cards) |
 | Devocional (Virgen, Brisa, Homilía, Lenguas) | 🔄 En migración parcial — 7 de 12 claves antiguas de `wp_options` migradas a ACF Options Page "Devocional — Contenido Diario" (ver Sección 7). Virgen y Brisa ya separan fecha/autor en campos propios en la app (v2-05); `virgen_fecha` es obligatoria antes de publicar. Homilía — texto: según el informe de Proyecto 5 (4 nov 2026), la petición de fecha se retiró en v2-06 (sin verificar contra el HTML) |
-| Tip del día | 🔄 **Reabierto el 14 nov 2026:** vuelve junto con la **promesa del día**; se sube desde la app de Creators y se muestra en la Home («Dios te habla»), junto al generador de citas. Eliminado el 26 julio y retirado de la app en v2-06 (según Proyecto 5, sin verificar contra el HTML). 🔲 Diseño de datos y UI de la app por decidir: no dar nada por construido |
+| Dios te habla (Tip / Promesa del día) | 🔄 Módulo v2-08 construido (según Proyecto 5, sin verificar contra el HTML): sube **un Tip o una Promesa al día** por `GET/POST /tiritaito/v1/datos` con `tt_dgh_tipo`, `tt_dgh_imagen` y `tt_dgh_fecha`, y tiene el botón «Quitar lo de hoy». Servidor: desde el 3 dic 2026 se guarda en casillas de la **página de Inicio** (Sección 7.2). Avada hecho y probado en Local. 🔲 Falta probar el PHP en el Local real y la app v2-08 en el navegador; decisión de producto abierta: qué se ve si hoy no se ha subido nada |
 | Cualquier otro módulo nuevo | 🔲 Sin decidir — no dar nada por hecho hasta que se confirme aquí |
 
 ---
@@ -224,6 +224,24 @@ Tres observaciones al revisar el PHP real y completo (26 julio 2026), comparánd
 | Sin límite de peticiones (rate limit) | El PHP anterior limitaba a 60 peticiones/hora por IP con el token de escritura. El actual no tiene ningún límite | 🔲 Sin confirmar si es una omisión temporal tras la reconstrucción del 26 de julio, o una decisión deliberada |
 | Subida de archivos sin validar tipo ni tamaño | `tt_subir_archivo()` llama directo a `media_handle_upload()`, sin lista de tipos MIME permitidos ni tamaño máximo — el PHP anterior sí los comprobaba antes de subir | 🔲 Igual que arriba, sin confirmar |
 | Sin rastro de Biblioteca (libros) ni de gestión de entradas (`/entradas`) | El PHP anterior tenía un subsistema completo `biblioteca/v1/*` (con `BIBLIOTECA_TOKEN` propio) y rutas `/tiritaito/v1/entradas` para gestionar posts normales desde la app. Ninguno de los dos está en el backend actual | 🔲 No se sabe si es un descarte deliberado o si simplemente no se han reconstruido todavía — relevante para la pregunta abierta #5 de `ALCANCE_WEB_NUEVA.md` sobre la PWA de Biblioteca (resuelta en parte el 14 nov: Libros y Películas se construyen de forma nativa; queda decidir qué pasa con la PWA original al lanzar) |
+
+---
+
+## 7.2 «Dios te habla» — especificación técnica
+
+✅ Revisado contra el snippet PHP real (`apps/v2/snippet-tt-creators-endpoint-central.php`, 3 dic 2026).
+
+| Clave de la app (`/tiritaito/v1/datos`) | Casilla ACF (página de Inicio) | Regla |
+|---|---|---|
+| `tt_dgh_tipo` | `dgh_tipo` | `"tip"`, `"promesa"` o `""`; otro valor → 400 «Tipo no válido: solo «tip», «promesa» o vacío.» |
+| `tt_dgh_imagen` | `dgh_imagen` | URL. Con tipo no vacío es obligatoria (enviada o ya guardada): si no, 400 «Falta la imagen del Tip o de la Promesa.» |
+| `tt_dgh_fecha` | `dgh_fecha` | AAAA-MM-DD. Si la app no la manda con un tipo no vacío, el servidor pone la de hoy |
+
+- **Contrato con la app (no cambia):** misma ruta, mismas claves, GET devuelve siempre las tres claves como texto (vacío si no hay valor), POST solo toca las que se envían y responde `{guardadas:[...], rechazadas:[...]}`. La app identifica los 400 por el **inicio** del texto («Tipo», «Falta la imagen»): no cambiarlos.
+- **Dónde se guarda:** en la página de Inicio, localizada en tiempo de ejecución con *Ajustes → Lectura*. Sin página estática o sin alguna casilla → POST da **500** sin escribir nada (ni siquiera lo del Devocional que viniera en el mismo cuerpo); GET devuelve las tres vacías.
+- **Quitar lo de hoy:** `{tt_dgh_tipo:"", tt_dgh_imagen:""}` guarda ambos vacíos sin pedir imagen.
+- **Cambio del 3 dic 2026:** antes se guardaba en la Options Page (campos con los mismos nombres); ya no se leen ni se escriben allí. Hay que borrarlos del grupo «Devocional — Contenido Diario».
+- **Pruebas:** 44 comprobaciones con un simulador de WordPress y ACF, todas bien (incluidas las nueve de curl del encargo). **Sin probar:** el PHP contra el Local real, `acf_get_field_groups( post_id )` en este ACF y la purga con LiteSpeed.
 
 ---
 
