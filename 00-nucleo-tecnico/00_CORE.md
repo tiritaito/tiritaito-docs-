@@ -1,7 +1,7 @@
 # TIRITAITO.COM — Contexto Maestro
 *Reemplaza: ENTORNO_TÉCNICO · GUÍA_DE_ESTILO_VISUAL · tiritaito-guia-diseno-visual.md · secciones 2,9-14 de protocolo-tiritaito-creators-2.md*
 *Leer siempre junto con: `04_ENTORNO_LOCAL.md` (constantes del entorno Local) · `TIRITAITO_FOR_CREATORS_VERSIONS.md` (si trabajas en la PWA, V1/V2) · `02_REF_PODCAST.md` (solo web vieja, V1) · `AVADA_BASE.md` §5 (si tocas fuentes o tamaños en Avada)*
-*Corregido contra el HTML real de la app (auth, endpoints) y contra el backend reconstruido en Local — 26 julio 2026 · Ampliado con hallazgos de la ronda de Global Options y el catálogo de elementos Avada — 11 agosto 2026 · Ampliado 10 de octubre de 2026 con el mapa de datos del podcast y la convención de las novenas · Ampliado 30 de octubre de 2026 con el importador de vídeos de YouTube · Ampliado 4 de noviembre de 2026 con molde, categoría y ocultar de verdad en Novedades · Referencias repuntadas a los documentos nuevos de Avada (`AVADA_BASE.md`, `AVADA_ELEMENTOS_Y_PATRONES.md`, `SISTEMAS_ACF.md`) — 29 noviembre 2026 · **Actualizado el 2 de diciembre de 2026:** títulos limpios en todas las áreas de vídeo (importador de vídeos v1.3) y en el podcast, sin numeración ni marcas (importador del podcast v1.2)*
+*Corregido contra el HTML real de la app (auth, endpoints) y contra el backend reconstruido en Local — 26 julio 2026 · Ampliado con hallazgos de la ronda de Global Options y el catálogo de elementos Avada — 11 agosto 2026 · Ampliado 10 de octubre de 2026 con el mapa de datos del podcast y la convención de las novenas · Ampliado 30 de octubre de 2026 con el importador de vídeos de YouTube · Ampliado 4 de noviembre de 2026 con molde, categoría y ocultar de verdad en Novedades · Referencias repuntadas a los documentos nuevos de Avada (`AVADA_BASE.md`, `AVADA_ELEMENTOS_Y_PATRONES.md`, `SISTEMAS_ACF.md`) — 29 noviembre 2026 · **Actualizado el 2 de diciembre de 2026:** títulos limpios en todas las áreas de vídeo (importador de vídeos v1.3) y en el podcast, sin numeración ni marcas (importador del podcast v1.2)* *2 diciembre 2026: Novedades pasa al modelo hero (CPT `novedad_hero`, sección 3.3b), archivos estáticos de «Habla por la palabra» y «Elige tu santo» (sección 3.7) y CSS maestro v024*
 
 ---
 
@@ -136,6 +136,8 @@ interno (`options_` + nombre del campo). Confirmado en el piloto del 22-23 julio
 
 ### 3.3 CPT `novedades` — Custom Post Type propio
 
+⚠️ **Cambio del 2 de diciembre de 2026 (decisión de Carlitos):** la home deja de pintar `novedades` con el sistema de moldes y pasa a un CPT nuevo, `novedad_hero` (sección 3.3b). **El CPT `novedades` sigue vinculado a la app V2 hasta que se haga el cambio:** falta desvincularlo y vincular `novedad_hero` al endpoint y a la app (PHP + HTML v2-07). Hasta entonces, lo que se describe en esta sección es el backend de la app, no lo que pinta la home. 🔲 Sin decidir si el CPT `novedades` antiguo se borra o se deja dormido.
+
 Sustituye por completo a la antigua clave `tt_novedades` de `wp_options`. Esquema completo
 en `TIRITAITO_FOR_CREATORS_VERSIONS.md` Sección 6 — no se repite aquí para no duplicar
 mantenimiento. 10 campos ACF por entrada (`tipo`, `media_url`, `texto`, `enlace`, `fecha`,
@@ -172,6 +174,16 @@ constante si es así.
 
 **Header:** `Cache-Control: no-store` · **CORS:** priority 15
 
+### 3.3b CPT `novedad_hero` — Novedades de la home (modelo hero, 2 dic 2026)
+
+Creado por Álvaro desde ACF Pro → Post Types (informe del 2 dic 2026). Independiente de `novedades`. **La app V2 todavía no escribe en él: se rellena desde wp-admin** (el enlace con el endpoint y la app está pendiente, ver 3.3).
+
+- **Registro:** plural «Novedades Hero», `Public` apagado, REST activado, soporta solo título, sin archivo.
+- **Grupo de casillas «TT — Novedad Hero»** (ubicación: tipo de contenido = Novedad Hero): `nvh_imagen_url` (Texto, URL de la foto) · `nvh_titulo` (Texto) · `nvh_texto` (Área de texto) · `nvh_enlace` (URL) · `nvh_boton` (Texto, valor por defecto «Ver más»). Propuesta sin decidir: `nvh_imagen2_url` (segunda imagen, a la derecha).
+- **Piezas de Avada:** molde de Post Card «TT — Novedad Hero — Tarjeta» (Container a 100 % Width, padding 0; columna con la foto como Background Image dinámica «ACF Text» → `nvh_imagen_url`; columna anidada translúcida con Title, Text Block y Button) y Post Cards en layout Carousel (1 columna, flechas, puntos, autoplay) dentro de un Container a 100 % Width.
+- **Estado:** foto, título, texto y botón dinámicos y carrusel de 3 novedades de prueba confirmados en la web pública. Pendiente: altura fija igual en todas las tarjetas, caja translúcida más pequeña, texto blanco, dos columnas y móvil; contrastarlo con un boceto de Carlota (se montó como prueba técnica); probarlo con LiteSpeed.
+- **Sin decidir al diseñar el enlace con la app:** si el hero admite vídeo o solo imagen; si se mantiene ocultar (pasar a borrador); quién fija el orden del carrusel (no hay casilla de fecha); si «Public» debe activarse para que aparezca en «View Dynamic Data As» (sin confirmar).
+
 ### 3.4 CPT `episodio`, `temporada` y taxonomía `canal` (podcast)
 
 El contenido del podcast vive en dos tipos propios y una taxonomía, alimentados por el importador (`apps/v2/tt-podcast-importador.php`, **v1.2**, 2 diciembre 2026). Esquema completo, estado y hallazgos en `SISTEMAS_ACF.md` (ficha del podcast); aquí solo los nombres.
@@ -200,6 +212,17 @@ Una ficha por vídeo, alimentada por el importador de vídeos (`apps/v2/tt-video
 - **Endpoint del semáforo:** `GET /tiritaito/v1/videos/estado` (token `X-TT-Token`).
 
 ⚠️ Igual que en el podcast, el importador escribe con `update_field()` **por clave de campo**.
+
+### 3.7 Archivos estáticos que leen los scripts de Avada
+
+No son datos de ACF ni de `wp_options`: viven en `wp-content/uploads/` y viajan con `wp-content` en el lanzamiento.
+
+| Pieza | Ruta | Detalle |
+|---|---|---|
+| Habla por la palabra | `/wp-content/uploads/citas/citas-biblicas-prueba.json` | 16 citas de prueba. El script (`tt-habla-js`, en un Code Block) lee la ruta de la constante `RUTA_JSON`: **cambiarla en producción** |
+| Elige tu santo | `/wp-content/uploads/santos/santo-001.webp` … `santo-082.webp` | 82 imágenes con numeración correlativa sin saltos; el script lleva `TOTAL = 82`. Para añadir santos: numerar sin saltos y cambiar `TOTAL` |
+
+Ambos scripts deben excluirse de minificar, combinar, aplazar y retrasar JavaScript en LiteSpeed (`AVADA_BASE.md` §6.4); queda por añadir `tt-habla-js` a esa lista.
 
 ---
 
@@ -277,7 +300,7 @@ Local del 26 de julio — preguntar a Hno A antes de asumir cualquiera de las do
 
 ✅ **Resuelto el 24 septiembre 2026:** dentro de Avada (web nueva) la norma de radio es **`--tt-r-web: 15px`** (definida al principio de `avada-custom-css.css`; ver `AVADA_BASE.md` §4, fila «Radios»). No es un cuarto token de los de arriba: `25px / 14px / 8px` (`--tt-r`, `--tt-r-sm`, `--tt-r-xs`) siguen siendo los de la web vieja, los snippets ya construidos y la app. El `10px` de Toggles y Forms está pendiente de alinearse a 15 px (aplicación sin verificar a 14 nov 2026).
 
-⚠️ **Aviso del 28 nov 2026 (`AVADA_BASE.md` §6.3):** en la v022 del CSS maestro las variables propias aparecen escritas con un solo guion (`-tt-r-web`) en vez de dos (`--tt-r-web`); si se confirma en el inspector, es una corrección de Proyecto 11.
+⚠️ **Aviso del 28 nov 2026 (`AVADA_BASE.md` §6.3):** en la v022 del CSS maestro las variables propias aparecen escritas con un solo guion (`-tt-r-web`) en vez de dos (`--tt-r-web`); si se confirma en el inspector, es una corrección de Proyecto 11. La versión vigente del CSS maestro es la **v024** (confirmada el 2 dic 2026): comprobar si el defecto sigue en ella.
 
 ---
 
@@ -367,6 +390,8 @@ if (document.getElementById('mi-modulo-root')) {
 | Regla de los 30 días de la API de YouTube (30 octubre 2026) | Los datos pedidos a la API sin login solo pueden guardarse 30 días naturales sin refrescarlos o borrarlos. Un importador parado más de 30 días, o fichas retiradas que nadie refresca, la incumplen. El importador de vídeos refresca a diario, vacía a los 25 días y avisa a 10 y 20 |
 | Una playlist **privada** no la lee una clave de API (30 octubre 2026) | La fila saldrá en error («privada o no se puede leer»); nunca retira fichas por ello |
 | `is_singular( array() )` es verdadero en cualquier página (30 octubre 2026) | Con un array vacío WordPress no filtra: comprobar que la lista de tipos no está vacía antes de usarlo (el importador de vídeos lo hace) |
+| El Avada Slider (Avada → Sliders) no es dinámico (2 diciembre 2026) | Cada slide es una entrada con campos fijos y la imagen sale de la imagen destacada; no tiene contenido dinámico, así que no se conecta a ACF ni a un CPT. Para un carrusel dinámico: Post Cards en layout Carousel |
+| Tarjetas de Post Cards vacías en la web pública sin causa clara (2 diciembre 2026) | Pasó al montar el hero: el molde salía vacío en la web pública y se arregló sin saber qué lo resolvió (hipótesis: nombre de las casillas, «ACF Text» frente a «Custom Field», entradas sin guardar). Si reaparece, comprobar en este orden: nombre exacto de la casilla, tipo de contenido dinámico, entrada guardada y publicada |
 | Título con numeración o marca copiado tal cual del feed o de YouTube (2 diciembre 2026) | Repetía el número que ya pinta la web («1. Génesis» + `ep_numero`) y mostraba «Tiritaito Music» o la autora en la tarjeta. Resuelto en el importador de vídeos v1.3 y el del podcast v1.2: el título se limpia al importar y el original se conserva (`vid_titulo_yt`). Un título solo se corrige en su origen (YouTube o Spotify); editarlo a mano en WordPress se pierde en la siguiente sincronización que cambie la ficha. «Salmo N» no se toca: el snippet del Salmo del día busca el episodio por ese título |
 
 *Eliminada la fila "Application Password con espacios" — ya no aplica desde que se descartó ese patrón de autenticación.*
