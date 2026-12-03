@@ -207,8 +207,8 @@ adicional confirmada por ahora.
 
 ### D. Dios te habla
 
-1. Generador de citas aleatorias: Concepto de producto ya fijado: pensado para evangelización, fácil de compartir por QR o URL; al compartirse debe verse atractivo
-2. Promesas de Dios/tip: imagen que si pulsas en ella te carga el tip o la promesa del dia dependiendo de si se ha subido ese dia una u otra desde la app V2.
+1. Generador de citas aleatorias: Concepto de producto ya fijado: pensado para evangelización, fácil de compartir por QR o URL; al compartirse debe verse atractivo. ✅ Funcionando desde el 3 dic 2026 (Off-Canvas desde una imagen, cita al azar, PDF A5 y «Compartir» al enlace de la sección; 500 citas).
+2. Promesa / Tip del día: una imagen que, al pulsarla, abre un Off-Canvas con el Tip o con la Promesa **del día**, según cuál se haya subido ese día desde la app V2 (módulo «Dios te habla», v2-08; sube uno de los dos al día). Se guarda en casillas de la página de Inicio (`SISTEMAS_ACF.md` §7b). Avada hecho y probado en Local (3 dic 2026); falta probar el PHP en el Local real. 🔲 Decisión de producto abierta: qué ve el visitante si hoy no se ha subido nada (hoy se queda lo último subido).
 
 ### E. Conecta cada día
 
