@@ -2,7 +2,28 @@
    TT Creators + Biblioteca — Endpoint central
    Entorno: Local (tiritaito-real.local) — NUNCA producción
    Token de escritura: X-TT-Token, comparado contra TT_WRITE_TOKEN
-   Última actualización: 12 noviembre 2026 (Dios te habla — pendiente de v2-08 de la app)
+   Última actualización: 3 diciembre 2026 (Dios te habla — casillas en la página de Inicio)
+   Cambios del 3 diciembre 2026 (Dios te habla pasa de la Options Page a la
+   página de Inicio):
+   - Motivo: las condiciones de Avada (Conditional Rendering) NO leen las
+     Options Pages; sí leen las casillas de una página (prueba de Álvaro, 2 dic)
+   - Las 3 claves (tt_dgh_tipo, tt_dgh_imagen, tt_dgh_fecha) se leen y se
+     escriben ahora en las casillas dgh_tipo, dgh_imagen y dgh_fecha de la
+     PÁGINA DE INICIO. El CONTRATO CON LA APP NO CAMBIA: misma ruta
+     (/datos), mismas claves, mismos 400 y mismos mensajes
+   - La página de Inicio se resuelve EN TIEMPO DE EJECUCIÓN con
+     show_on_front + page_on_front (su ID cambia entre Local y producción).
+     Si no hay página de Inicio estática, o falta alguna casilla, POST
+     responde 500 con un mensaje claro y NO escribe nada. GET no falla:
+     devuelve las 3 claves vacías
+   - La CLAVE de campo (field_...) se busca por nombre entre los grupos de
+     ESA página (nunca entre los de la Options Page, que aún puede tener
+     campos con el mismo nombre) y se guarda con update_field(clave, valor, id)
+   - Las 3 claves ya no están en tt_mapa_campos_devocional(): Devocional
+     vuelve a ser solo 7 claves en la Options Page
+   - ⚠️ En ACF hay que BORRAR dgh_tipo, dgh_imagen y dgh_fecha del grupo de la
+     Options Page «Devocional — Contenido Diario»: el PHP ya no los lee ni los
+     escribe y, si alguien los rellena allí, no se verá nada
    Cambios del 12 noviembre 2026 (Dios te habla, columna Tip / Promesa):
    - 3 claves nuevas en ACF Options Page: tt_dgh_tipo ('tip' | 'promesa' | ''),
      tt_dgh_imagen (URL) y tt_dgh_fecha (YYYY-MM-DD). Un solo «interruptor»
@@ -196,17 +217,24 @@ function tt_mapa_campos_devocional() {
         'tt_homilia_audio' => 'homilia_audio',
         'tt_homilia_texto' => 'homilia_texto',
         'tt_lenguas_url'   => 'lenguas_url',
-        // Dios te habla — columna derecha (Tip / Promesa), 12 nov 2026
-        'tt_dgh_tipo'      => 'dgh_tipo',
-        'tt_dgh_imagen'    => 'dgh_imagen',
-        'tt_dgh_fecha'     => 'dgh_fecha',
+    ];
+}
+
+// Dios te habla — columna derecha (Tip / Promesa). Desde el 3 dic 2026 viven en
+// casillas de la PÁGINA DE INICIO, no en la Options Page.
+// Clave de la app => nombre de la casilla ACF.
+function tt_dgh_mapa() {
+    return [
+        'tt_dgh_tipo'   => 'dgh_tipo',
+        'tt_dgh_imagen' => 'dgh_imagen',
+        'tt_dgh_fecha'  => 'dgh_fecha',
     ];
 }
 
 // Los 3 campos de «Dios te habla». Se tratan aparte (validación, guardado por
 // clave y purga de caché).
 function tt_dgh_campos() {
-    return ['dgh_tipo', 'dgh_imagen', 'dgh_fecha'];
+    return array_values(tt_dgh_mapa());
 }
 
 // Valores permitidos de dgh_tipo. '' = «hoy no hay nada» (se ocultan los dos bloques).
@@ -214,12 +242,66 @@ function tt_dgh_tipos_validos() {
     return ['', 'tip', 'promesa'];
 }
 
-// Guarda un campo de la Options Page usando su CLAVE (field_...), buscada por
-// nombre en el momento. Así ACF guarda también la referencia interna y Avada
-// Dynamic Content / Conditional Rendering pueden leerlo. Respaldo: el nombre.
-function tt_dgh_guardar_campo($nombre, $valor) {
-    $campo = function_exists('acf_get_field') ? acf_get_field($nombre) : null;
-    update_field(($campo && !empty($campo['key'])) ? $campo['key'] : $nombre, $valor, 'option');
+// ID de la página de Inicio, resuelto EN TIEMPO DE EJECUCIÓN: cambia entre
+// Local y producción, así que nunca se escribe a mano. Devuelve 0 si Ajustes →
+// Lectura no tiene una página estática de inicio o si esa página no existe.
+function tt_dgh_pagina_inicio() {
+    if (get_option('show_on_front') !== 'page') return 0;
+    $id = (int) get_option('page_on_front');
+    if ($id <= 0) return 0;
+    $p = get_post($id);
+    return ($p && $p->post_type === 'page' && $p->post_status !== 'trash') ? $id : 0;
+}
+
+// Definición de una casilla ACF de «Dios te habla», buscada POR NOMBRE entre los
+// grupos que se aplican a la página de Inicio (sin claves field_... escritas a
+// mano: cambian entre Local y producción). Solo mira los grupos de ESA página:
+// la Options Page puede tener (hasta que se borren) campos con el mismo nombre.
+function tt_dgh_campo_acf($nombre, $id_home) {
+    static $cache = [];
+    $k = $id_home . ':' . $nombre;
+    if (array_key_exists($k, $cache)) return $cache[$k];
+
+    $encontrado = null;
+    if (function_exists('acf_get_field_groups') && function_exists('acf_get_fields')) {
+        foreach (acf_get_field_groups(['post_id' => $id_home]) as $grupo) {
+            $campos = acf_get_fields($grupo['key']);
+            if (!is_array($campos)) continue;
+            foreach ($campos as $campo) {
+                if (isset($campo['name']) && $campo['name'] === $nombre) {
+                    $encontrado = $campo;
+                    break 2;
+                }
+            }
+        }
+    }
+
+    // Respaldo: pedirlo a través de la propia página (solo funciona si la casilla
+    // ya se guardó alguna vez en ella y existe su referencia interna).
+    if (!$encontrado && function_exists('get_field_object')) {
+        $obj = get_field_object($nombre, $id_home);
+        if (is_array($obj) && !empty($obj['key'])) $encontrado = $obj;
+    }
+
+    $cache[$k] = $encontrado;
+    return $encontrado;
+}
+
+// Guarda una casilla de la página de Inicio usando su CLAVE (field_...), buscada
+// por nombre en el momento. Así ACF guarda también la referencia interna y Avada
+// Dynamic Content / Conditional Rendering pueden leerla. Devuelve false si no
+// encuentra la casilla (tt_datos_guardar lo comprueba ANTES de escribir nada).
+function tt_dgh_guardar_campo($nombre, $valor, $id_home) {
+    $campo = tt_dgh_campo_acf($nombre, $id_home);
+    if (!$campo || empty($campo['key'])) return false;
+    update_field($campo['key'], $valor, $id_home);
+    return true;
+}
+
+// Texto de un valor que llega del cuerpo JSON; null si no es un escalar
+// (un array o un objeto no se convierten a texto: darían un aviso de PHP).
+function tt_dgh_texto($valor) {
+    return is_scalar($valor) ? (string) $valor : null;
 }
 
 // Las claves que HOY se quedan en wp_options plano, sin tocar —
@@ -277,6 +359,19 @@ function tt_datos_leer($request) {
         $resultado[$clave_app] = is_scalar($v) ? (string) $v : '';
     }
 
+    // Dios te habla — de la PÁGINA DE INICIO. Las 3 claves salen siempre, como
+    // texto (vacío si no hay valor). Si no hay página de Inicio estática, GET no
+    // falla (rompería también el Devocional): devuelve las 3 vacías.
+    $id_home = tt_dgh_pagina_inicio();
+    foreach (tt_dgh_mapa() as $clave_app => $campo_acf) {
+        $v = $id_home ? get_field($campo_acf, $id_home) : '';
+        // Select de ACF con retorno «Matriz»: se normaliza al valor
+        if (is_array($v)) {
+            $v = isset($v['value']) ? $v['value'] : (reset($v) ?: '');
+        }
+        $resultado[$clave_app] = is_scalar($v) ? (string) $v : '';
+    }
+
     // Recursos — de wp_options plano, sin cambios
     foreach (tt_opciones_wp_pendientes() as $clave) {
         $resultado[$clave] = get_option($clave, '');
@@ -289,22 +384,48 @@ function tt_datos_guardar($request) {
     $body       = $request->get_json_params();
     if (!is_array($body)) $body = []; // cuerpo no JSON: no avisos de PHP
     $mapa_acf   = tt_mapa_campos_devocional();
+    $mapa_dgh   = tt_dgh_mapa();
     $pendientes = tt_opciones_wp_pendientes();
     $guardadas  = [];
     $rechazadas = [];
     $dgh_tocado = false;
+    $id_home    = 0;
 
-    // ---- Dios te habla: validar ANTES de escribir nada (un 400 no deja nada a medias) ----
-    if (array_key_exists('tt_dgh_tipo', $body)) {
-        $tipo_nuevo = sanitize_text_field((string) $body['tt_dgh_tipo']);
-        if (!in_array($tipo_nuevo, tt_dgh_tipos_validos(), true)) {
-            return new WP_REST_Response(['error' => 'Tipo no válido: solo «tip», «promesa» o vacío.'], 400);
+    // ---- Dios te habla: validar y comprobar TODO antes de escribir nada
+    //      (un 400 o un 500 no dejan nada a medias, ni siquiera lo del Devocional
+    //       que viniera en el mismo cuerpo) ----
+    if (array_intersect_key($body, $mapa_dgh)) {
+
+        // 1) Tipo: solo «tip», «promesa» o vacío (no necesita la página de Inicio)
+        $tipo_nuevo = null;
+        if (array_key_exists('tt_dgh_tipo', $body)) {
+            $tipo_nuevo = tt_dgh_texto($body['tt_dgh_tipo']);
+            $tipo_nuevo = ($tipo_nuevo === null) ? null : sanitize_text_field($tipo_nuevo);
+            if ($tipo_nuevo === null || !in_array($tipo_nuevo, tt_dgh_tipos_validos(), true)) {
+                return new WP_REST_Response(['error' => 'Tipo no válido: solo «tip», «promesa» o vacío.'], 400);
+            }
         }
-        if ($tipo_nuevo !== '') {
+
+        // 2) Página de Inicio y sus 3 casillas: si falta algo, 500 claro y NO se escribe nada
+        $id_home = tt_dgh_pagina_inicio();
+        if (!$id_home) {
+            return new WP_REST_Response(['error' => 'No hay página de Inicio configurada (Ajustes → Lectura → «Una página estática»): no se guardó nada.'], 500);
+        }
+        foreach ($mapa_dgh as $campo_acf) {
+            if (!tt_dgh_campo_acf($campo_acf, $id_home)) {
+                return new WP_REST_Response(['error' => 'No encuentro la casilla «' . $campo_acf . '» en la página de Inicio: ¿existe el grupo «Dios te habla — Hoy» con ubicación en esa página? No se guardó nada.'], 500);
+            }
+        }
+
+        // 3) Un tipo no vacío necesita imagen y fecha
+        if ($tipo_nuevo !== null && $tipo_nuevo !== '') {
             // No se publica un Tip/Promesa sin imagen: saldría un panel vacío
-            $imagen_nueva = array_key_exists('tt_dgh_imagen', $body)
-                ? esc_url_raw((string) $body['tt_dgh_imagen'])
-                : (string) get_field('dgh_imagen', 'option');
+            if (array_key_exists('tt_dgh_imagen', $body)) {
+                $imagen_nueva = esc_url_raw((string) tt_dgh_texto($body['tt_dgh_imagen']));
+            } else {
+                $guardada = get_field('dgh_imagen', $id_home);
+                $imagen_nueva = is_scalar($guardada) ? (string) $guardada : '';
+            }
             if ($imagen_nueva === '') {
                 return new WP_REST_Response(['error' => 'Falta la imagen del Tip o de la Promesa.'], 400);
             }
@@ -317,16 +438,21 @@ function tt_datos_guardar($request) {
 
     foreach ($body as $clave_app => $valor) {
 
+        // Caso 0: «Dios te habla» → casillas de la página de Inicio
+        if (isset($mapa_dgh[$clave_app])) {
+            $campo_acf    = $mapa_dgh[$clave_app];
+            $valor_limpio = tt_sanitizar_campo_devocional($campo_acf, (string) tt_dgh_texto($valor));
+            tt_dgh_guardar_campo($campo_acf, $valor_limpio, $id_home); // por clave
+            $dgh_tocado   = true;
+            $guardadas[]  = $clave_app;
+            continue;
+        }
+
         // Caso 1: es una de las 7 claves de Devocional → ACF Options Page
         if (isset($mapa_acf[$clave_app])) {
             $campo_acf    = $mapa_acf[$clave_app];
             $valor_limpio = tt_sanitizar_campo_devocional($campo_acf, $valor);
-            if (in_array($campo_acf, tt_dgh_campos(), true)) {
-                tt_dgh_guardar_campo($campo_acf, $valor_limpio); // por clave
-                $dgh_tocado = true;
-            } else {
-                update_field($campo_acf, $valor_limpio, 'option');
-            }
+            update_field($campo_acf, $valor_limpio, 'option');
             $guardadas[] = $clave_app;
             continue;
         }
