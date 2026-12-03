@@ -1,6 +1,7 @@
 # TIRITAITO.COM — Lanzamiento de la Web Nueva (Local → Raiola)
 **Plan oficial: cómo se pasa la web nueva de Local a producción en una sola jornada, con qué decisiones, qué comprobar antes, el día D, la vuelta atrás y lo que se vigila después**
 *Documento oficial nuevo · versión 1 · 1 de diciembre de 2026 · Recoge toda la investigación de `02-metodologia/investigaciones/INVESTIGACION_MIGRACION_LANZAMIENTO.md` (20 nov, revisada con búsqueda web; plan cerrado el 26 nov) y las respuestas de Carlitos · **Borrador pendiente de aprobación de Carlitos***
+*Desde el 2 de diciembre de 2026 absorbe también la decisión de contenido de `MIGRACION_CONTENIDO.md` (Sección 4.15), que desaparece como documento.*
 *Carpeta: `02-metodologia/`. El informe de investigación se queda en `investigaciones/` como constancia de cómo se llegó a las decisiones; **este documento es el que se edita y se sigue.***
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
@@ -14,7 +15,7 @@
 | Si necesitas… | Abre… |
 |---|---|
 | **El plan del lanzamiento, sus decisiones y su checklist** | **Este documento** |
-| Qué contenido de la web vieja se migra (alcance y SEO) | `MIGRACION_CONTENIDO.md` |
+| Qué contenido de la web vieja se migra | Este documento, Sección 4.15 |
 | URLs, constantes y diferencias Local / producción | `04_ENTORNO_LOCAL.md` |
 | Licencia de Avada, Code Blocks, caché y LiteSpeed (lo que toca a Avada) | `AVADA_BASE.md` §6 y §7 |
 | Casillas, importadores y tareas programadas de cada sistema | `SISTEMAS_ACF.md` (§8 recoge lo que cruza sistemas antes de lanzar) |
@@ -111,7 +112,7 @@ DESPUÉS: vigilar primer día y noche · V1 retirada · copias de la vieja 45 d�
 | D6 | **Token y PIN:** token de escritura **nuevo**; **PIN sin cambios** (es una barrera de pantalla, no seguridad real: la protección real es el token); token de lectura **sin renovar** (los datos que da son públicos y renovarlo no añade seguridad) | ✅ |
 | D7 | **Congelación de contenido:** toda la jornada, con los editores avisados con antelación | ✅ |
 | D8 | **Periodo de seguridad de la web vieja:** 45 días con la copia fuera del servidor (copia propia en dos sitios más JetBackup mientras exista); el Proyecto 1 se archiva o elimina con ella | ✅ |
-| D9 | **Medios de la web vieja:** no se migra su biblioteca (asunción de `MIGRACION_CONTENIDO.md`, sin confirmar); al salir del servidor dejan de estar disponibles | ⚠️ |
+| D9 | **Medios de la web vieja:** no se migra su biblioteca (asunción heredada de la decisión de contenido de julio 2026, Sección 4.15; sin confirmar); al salir del servidor dejan de estar disponibles | ⚠️ |
 | D10 | **Qué significa «listo»:** lanzar cuando se cumplan los requisitos de la Sección 5, sin fecha obligatoria | ✅ criterio propuesto |
 | D11 | **Search Console:** crearla **después** de lanzar, con el archivo HTML | ✅ |
 | D12 | **¿Subir de plan a uno con SSH (Hosting Elástico)?** No por ahora: con el método A (SQL ya preparado desde Local) no hace falta SSH. Reconsiderar solo si importar por phpMyAdmin resulta inviable | ✅ |
@@ -189,7 +190,7 @@ La raíz es solo una redirección, Search Console no tiene datos que conservar y
 | Tema | Hallazgo |
 |---|---|
 | **Inventario de URLs viejas** | Sin Search Console no hay lista de páginas que posicionan. Se parte de un rastreo con **Screaming Frog** (pestaña *Internal* → filtro *HTML* → *Export*; límite gratuito de 500 URLs, ⚠️) y del mapa de la web vieja (`…/blog/wp-sitemap.xml` y `…/blog/sitemap.xml`, ⚠️). Con la opción B todas las direcciones `/blog/…` cambian de prefijo: una regla general `/blog/algo` → `/algo` cubre las que mantengan su nombre; las demás se escriben una a una |
-| **Qué se redirige** | Solo lo que cambie de dirección y tenga valor (posiciona o tiene enlaces) ✅ (`MIGRACION_CONTENIDO.md` §2.A) |
+| **Qué se redirige** | Solo lo que cambie de dirección y tenga valor (posiciona o tiene enlaces) ✅ (decisión de contenido, Sección 4.15) |
 | **Método** | Plugin «Redirection» (importa CSV, registra los 404, admite patrón) si hay más de ~30 URLs; snippet PHP si son pocas; `.htaccess` es rápido pero un error afecta a toda la web. Se prueba en la fase B antes de decidir (⚠️) |
 | **Duración** | Mantenerlas **al menos un año** y evitar cadenas A→B→C (✅ guía de Google «mover un sitio con cambios de URL»); el plugin (o las líneas de `.htaccess`) se queda ese tiempo |
 | **Enlaces `?mp_play=` de Tiritaito Music** | Desaparecen (se sustituyen por la dirección de cada ficha). Los enlaces o QR repartidos, si los hubiera, llevarían a la portada de Música, no a la canción. Carlitos dice que los enlaces antiguos no importan |
@@ -297,6 +298,21 @@ Snippets sueltos: Code Snippets exporta en **JSON** o **PHP** (⚠️ verificar 
 | X8 | 🟨 Contenido de prueba y archivos sobrantes de Local | Limpiar Local antes de exportar |
 | X9 | 🟨 Bloqueo de `/wp-admin/` y firewall | Si el bloqueo está en el `.htaccess` de la web vieja, una carpeta nueva **no lo tendrá** (el panel quedaría abierto): copiar la regla al `.htaccess` nuevo, **sin bloquear `admin-ajax.php`** y con tu IP permitida (Sección 10, fila 12). Imunify360 puede bloquear tu IP; Raiola tiene guía para desbloquearla |
 | X10 | 🟨 JetBackup | Incremental diaria; retención sin confirmar (una reseña antigua habla de 15 copias). Se puede restaurar solo la base de datos, pero sobrescribe y no restaura los usuarios de la base de datos. No fiarse solo de ellas |
+
+### 4.15 Qué contenido se migra y qué se recrea — 🟥
+*(Absorbe la decisión de contenido de `MIGRACION_CONTENIDO.md` (julio 2026), que desaparece como documento el 2 de diciembre de 2026.)*
+
+| Qué | Decisión | Estado |
+|---|---|---|
+| **La web nueva (contenido, diseño y ajustes)** | Viaja entera desde Local: base de datos (con los dos SQL) y `wp-content`. Nada de la web vieja se copia a la nueva: todo lo que hace falta se recreó en Local | ✅ |
+| **Redirecciones 301** | Solo lo que cambia de dirección y tiene valor (posiciona o tiene enlaces); ver 4.6 | ✅ |
+| **Conexión de Tiritaito for Creators** | V2 con token y `WP_BASE` nuevos; V1 se retira el mismo día; ver 4.9 y 4.12 | ✅ |
+| **Biblioteca de medios de la web vieja** | No se migra; al salir del servidor dejan de estar disponibles (D9) | ⚠️ sin confirmar |
+| **Datos del día de producción** (Virgen, Brisa, Homilía, Lenguas) | No viajan; los editores recargan el contenido del día desde V2 tras el lanzamiento; ver 4.9 | ✅ |
+| **Usuarios y roles de la web vieja** | Se anotan antes de retirarla y se recrean (basta una cuenta de administración con contraseña nueva); ver 4.2 y 4.14 (X1) | ✅ |
+| **PWA original de Libros** | Qué pasa con ella al lanzar sigue sin decidirse (`ALCANCE_WEB_NUEVA.md` §4.H) | 🔲 |
+
+⚠️ **Lo que no he podido comprobar:** no tengo a mano el contenido completo de `MIGRACION_CONTENIDO.md`. Esta tabla recoge solo lo que otros documentos citan de él. Si tenía algo más (checklist por sección, otras decisiones), hay que traerlo aquí **antes** de moverlo a `historico/`.
 
 ---
 
@@ -480,7 +496,7 @@ La restauración completa **no se puede ensayar** sin retirar la web vieja. Lo q
 | 2 | Carlitos | Hacer la copia propia de la web vieja, abrirla en Local y **cronometrar la descarga** |
 | 3 | Carlitos | Decidir Jetpack (Newsletter, Formularios, Verificación de sitio) y Adapta RGPD |
 | 4 | Álvaro | Preparar Local con `PREPARAR_MIGRACION_LOCAL.md`, pasar la auditoría, medir el tamaño de la web nueva y generar los dos SQL |
-| 5 | Álvaro | Resolver los problemas del CSS maestro v022 (`AVADA_BASE.md` §6.3) antes de exportar |
+| 5 | Álvaro | Resolver los problemas del CSS maestro (vigente: v024; los hallazgos de `AVADA_BASE.md` §6.3 son de la v022 y hay que comprobar cuáles siguen) antes de exportar |
 | 6 | Equipo | Cuando se cumpla la Sección 5, elegir el día |
 
 **Preguntas abiertas:**

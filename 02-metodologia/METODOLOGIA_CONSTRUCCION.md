@@ -1,7 +1,6 @@
 # TIRITAITO.COM — Metodología de Construcción
-**Diagnóstico heredado, inventario de consolidación y aplicación práctica a cada sección real de la web nueva**
-*Actualizado tras la sesión de alcance de julio 2026 (`ALCANCE_WEB_NUEVA.md`) — sustituye la aplicación práctica sección-por-sección y la decisión de Hombres de Dios de la versión anterior · Actualizado 26 julio 2026 con la migración de Novedades y Devocional a ACF · Actualizado 11 agosto 2026 con la referencia a `CATALOGO_ELEMENTOS_AVADA.md` · Actualizado 17 de septiembre de 2026 con las decisiones de vídeos de Seminarios y el cierre de la evaluación de Tiritaito Music · Actualizado 3 de octubre de 2026 con la nueva decisión de Hombres de Dios (Sección 4) · Actualizado 10 de octubre de 2026 con el sistema del podcast y con las novenas · Actualizado 30 de octubre de 2026 con la decisión de Tiritaito Music y el importador de vídeos de YouTube*
-*Actualizado 14 de noviembre de 2026: Tip reabierto, Habla por la palabra en la home, Libros y Películas nativos, Ejército y Misa en estudio*
+**Diagnóstico heredado, inventario de consolidación y dónde se construye cada sección real de la web nueva**
+*Actualizado tras la sesión de alcance de julio 2026 (`ALCANCE_WEB_NUEVA.md`) · 26 julio 2026 (Novedades y Devocional a ACF) · 11 agosto 2026 (catálogo de elementos) · 17 septiembre 2026 (vídeos de Seminarios y Tiritaito Music) · 3 octubre 2026 (Hombres de Dios) · 10 octubre 2026 (podcast y novenas) · 30 octubre 2026 (Tiritaito Music e importador de vídeos) · 14 noviembre 2026 (Tip reabierto, Habla por la palabra, Libros y Películas nativos) · **1 diciembre 2026: estado actualizado, referencias repuntadas a `AVADA_BASE.md`, `AVADA_ELEMENTOS_Y_PATRONES.md` y `SISTEMAS_ACF.md`, y enlace al plan de lanzamiento***
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
 
@@ -9,49 +8,37 @@
 
 ## 0. Qué es este documento
 
-Responde una pregunta muy concreta, sección por sección: **"tengo esta pieza de contenido
-decidida en `ALCANCE_WEB_NUEVA.md` — ¿dónde y cómo la construyo?"**
+Responde una pregunta muy concreta, sección por sección: **"tengo esta pieza de contenido decidida en `ALCANCE_WEB_NUEVA.md` — ¿dónde y cómo la construyo?"**
 
 | Si necesitas... | Ve a este documento en su lugar |
 |---|---|
-| Cómo funciona Avada mecánicamente (Header Builder, Layouts, Global vs Guardado) | `GUIA_AVADA_LOCAL.md` — **este documento no repite ese árbol de decisión, lo aplica** |
-| Qué elemento concreto de Avada resuelve una necesidad de contenido, con su nivel de certeza | `CATALOGO_ELEMENTOS_AVADA.md` — **este documento tampoco repite esa información; dice dónde vive cada pieza ya decidida, no qué elemento usar para construirla en general** |
+| Cómo funciona Avada mecánicamente (Layouts, Global Options, tipografía, CSS maestro, Local) | `AVADA_BASE.md` — **este documento no repite ese árbol, lo aplica** |
+| Qué elemento concreto de Avada resuelve una necesidad, con su nivel de certeza | `AVADA_ELEMENTOS_Y_PATRONES.md` (el árbol de decisión está en su Sección 1) |
+| El nombre exacto de una casilla o cómo está montado un sistema ya construido | `SISTEMAS_ACF.md` |
 | Qué secciones tiene la web y con qué prioridad | `ALCANCE_WEB_NUEVA.md` |
-| Qué contenido de la web vieja migrar, y cómo | `MIGRACION_CONTENIDO.md` |
+| Qué contenido de la web vieja migrar y cómo se pasa la web nueva de Local a producción | `LANZAMIENTO_WEB_NUEVA.md` (Sección 4.15 para el contenido) |
 | **Para una sección concreta ya decidida: dónde construirla y con qué patrón** | **Este documento** |
 
-**Regla de uso:** antes de construir cualquier pieza nueva, aplica primero el árbol de
-decisión completo de `GUIA_AVADA_LOCAL.md` Sección 8 — que empieza siempre preguntando si
-un elemento nativo de Avada, solo o combinado con ACF, ya resuelve la necesidad, antes de
-pasar a código. Para identificar ese elemento nativo, consulta `CATALOGO_ELEMENTOS_AVADA.md`
-antes de decidir de memoria. Este documento asume ese árbol ya conocido y solo lo aplica
-caso por caso.
+**Qué ha cambiado en este documento el 1 de diciembre de 2026:** desde la unificación del 29 de noviembre, la parte de Avada de este documento vive en `AVADA_BASE.md` y la de sistemas construidos en `SISTEMAS_ACF.md`. Aquí se quedan tres cosas: el diagnóstico heredado (Secciones 1 y 2), el **mapa de «dónde vive cada pieza»** (Sección 3, con su estado actual) y los checklists (Sección 5). ⚠️ La Sección 3 duplica en parte a `SISTEMAS_ACF.md` y a `AVADA_ELEMENTOS_Y_PATRONES.md` y hay que mantenerla en dos sitios: mi recomendación sigue siendo, cuando Carlitos lo decida, **archivar el diagnóstico en `historico/` y retirar este documento**; hasta entonces se mantiene al día.
+
+**Regla de uso:** antes de construir cualquier pieza nueva, aplica primero el árbol de decisión de `AVADA_ELEMENTOS_Y_PATRONES.md` Sección 1 — que empieza siempre preguntando si un elemento nativo de Avada, solo o combinado con ACF, ya resuelve la necesidad, antes de pasar a código. Este documento asume ese árbol ya conocido y solo lo aplica caso por caso.
 
 ---
 
 ## ✅ Nota resuelta — el diagnóstico original v1 ya apareció
 
-El diagnóstico original de Hno C (`Diagnóstico original v1.md`) se localizó y se ha
-cruzado línea por línea contra el resumen que `METODOLOGIA_WEB_NUEVA_v2` hacía de él.
-**Sin contradicciones** — v2 lo resumió con fidelidad. De lo que aportaba de nuevo, esto
-es lo que queda tras confirmarlo con el equipo:
+El diagnóstico original de Hno C (`Diagnóstico original v1.md`) se localizó y se cruzó línea por línea contra el resumen que `METODOLOGIA_WEB_NUEVA_v2` hacía de él. **Sin contradicciones.** De lo que aportaba de nuevo:
 
-1. **Incorporado** — evidencia técnica del Patrón C: el `<head>` actual ya carga
-   `avada-swiper-md-css` condicionalmente (Sección 1.2).
-2. **Resuelto — el teaser de "Ejército de Intercesores" en portada carga, pero lento.**
-   No está roto; es un problema de rendimiento/optimización de imagen, no de código roto.
-3. **Resuelto — el "Footer oficial" es un Global Layout heredado por todas las páginas**,
-   sin duplicación. Sin riesgo, cerrado.
-4. **Descartado a propósito** — la fuente "Inter" es un detalle menor; por decisión de
-   Carlitos no se actualiza ningún documento solo por eso.
+1. **Incorporado** — evidencia técnica del Patrón C: el `<head>` actual ya carga `avada-swiper-md-css` condicionalmente (Sección 1.2).
+2. **Resuelto — el teaser de "Ejército de Intercesores" en portada carga, pero lento.** No está roto; es un problema de rendimiento/optimización de imagen.
+3. **Resuelto — el "Footer oficial" es un Global Layout heredado por todas las páginas**, sin duplicación.
+4. **Descartado a propósito** — la fuente "Inter" es un detalle menor; no se actualiza ningún documento solo por eso.
 
 ---
 
 ## 1. Diagnóstico heredado — resumen
 
-*(Metodología original: 2 auditorías Lighthouse/PageSpeed + código fuente completo de la
-página `ejercito-de-intercesores` + revisión estructural de `home`, `san-juan-pablo-ii`,
-`rincon-de-nico`.)*
+*(Metodología original: 2 auditorías Lighthouse/PageSpeed + código fuente completo de la página `ejercito-de-intercesores` + revisión estructural de `home`, `san-juan-pablo-ii`, `rincon-de-nico`.)*
 
 ### 1.1 Lo que funciona bien — no reinventar
 
@@ -60,7 +47,7 @@ página `ejercito-de-intercesores` + revisión estructural de `home`, `san-juan-
 | Rendimiento real de usuario (datos de campo) | LCP 2,4s · CLS 0,09 · TTFB 0,6s — bueno |
 | Sistema de variables CSS `--tt-*` | Bien diseñado; el problema es que no siempre se usa |
 | `fetch_feed()` server-side para el podcast | Sólido, sin proxies externos |
-| Shortcode `[tt_podcast]` | Confirmado funcionando correctamente |
+| Shortcode `[tt_podcast]` | Confirmado funcionando correctamente (solo web vieja, V1) |
 | Caché LiteSpeed + exclusión de `/wp-json/tiritaito/` | Correcta |
 
 ### 1.2 Los tres patrones de deuda técnica
@@ -71,13 +58,7 @@ página `ejercito-de-intercesores` + revisión estructural de `home`, `san-juan-
 | **B — CSS/JS global cargándose donde no se usa** | Marcado "Run everywhere" por comodidad, no por necesidad real | `.tiritaito-santo` (~700 líneas) y `.tiritaito-libros` (~500 líneas) se cargan en páginas que no usan esas clases |
 | **C — Funcionalidad nativa de Avada sustituida por código custom** | Se reinventó en JS/CSS lo que Avada ya resolvía nativamente | Menú flyout nativo forzado a `display:none` y sustituido por un hamburguesa a mano; Swiper.js cargado desde `unpkg.com` en cada página en vez del carrusel nativo. **Evidencia concreta:** el `<head>` actual ya carga `avada-swiper-md-css` condicionalmente |
 
-**Causa raíz común:** todo el contenido se pegó directamente en el `post_content` de cada
-página, reinventando CSS/JS cada vez, en vez de construir snippets globales reutilizables
-o usar los elementos nativos de Fusion Builder. No es un problema de Avada — es un
-problema de disciplina de componentización. **El mismo patrón C es el motivo por el que,
-desde el 26 de julio de 2026, el equipo prioriza explícitamente ACF + elementos nativos de
-Avada sobre código nuevo — ver `GUIA_AVADA_LOCAL.md` Sección 8, y `CATALOGO_ELEMENTOS_AVADA.md`
-para identificar rápido qué elemento nativo aplica en cada caso.**
+**Causa raíz común:** todo el contenido se pegó directamente en el `post_content` de cada página, reinventando CSS/JS cada vez, en vez de construir snippets globales reutilizables o usar los elementos nativos de Fusion Builder. No es un problema de Avada — es un problema de disciplina de componentización. **El mismo patrón C es el motivo por el que, desde el 26 de julio de 2026, el equipo prioriza explícitamente ACF + elementos nativos de Avada sobre código nuevo — ver `AVADA_BASE.md` §1 (principio de mínimo código) y `AVADA_ELEMENTOS_Y_PATRONES.md` para identificar rápido qué elemento nativo aplica en cada caso.**
 
 ---
 
@@ -85,127 +66,110 @@ para identificar rápido qué elemento nativo aplica en cada caso.**
 
 | Componente actual | Prefijo | Dónde se ha visto (web vieja) | Acción propuesta |
 |---|---|---|---|
-| Reproductor de podcast (RSS) | `.pp-*` | Global, `[tt_podcast]` | **Solo web vieja (V1).** En la web nueva se sustituye por el sistema de `PODCAST_ESTRUCTURA.md` (tipos propios + importador + elemento Audio de Avada). No se migra `[tt_podcast]` |
-| "Tiritaito Music" (con cola) | `.mp-*` | Ejército de Intercesores | ✅ **Evaluación resuelta (16 sept 2026):** `[tt_podcast]` NO cubre el caso. ✅ **Decisión (22-28 oct 2026): A y luego D** — una ficha por canción en WordPress, escaparate nativo de Avada primero y reproductor con cola después (el módulo `.mp-*` solo sobrevive, saneado, si se llega a D). Las fichas las crea un importador de servidor desde la API de YouTube (`apps/v2/tt-video-importador.php` v1.2, probado en Local el 6 nov). ✅ **Construido en Avada (11 nov 2026):** portada, «Todas las canciones», páginas de lista, ficha de canción y panel de compartir. Ver `02-metodologia/investigaciones/TIRITAITO_MUSIC_WEB_NUEVA.md` §6.8 y §17 |
+| Reproductor de podcast (RSS) | `.pp-*` | Global, `[tt_podcast]` | **Solo web vieja (V1).** En la web nueva se sustituye por el sistema de `SISTEMAS_ACF.md` (ficha del podcast: tipos propios + importador + elemento Audio de Avada). No se migra `[tt_podcast]` |
+| "Tiritaito Music" (con cola) | `.mp-*` | Ejército de Intercesores | ✅ **Evaluación resuelta (16 sept 2026):** `[tt_podcast]` NO cubre el caso. ✅ **Decisión (22-28 oct 2026): A y luego D** — una ficha por canción, escaparate nativo de Avada primero y reproductor con cola después (el módulo `.mp-*` solo sobrevive, saneado, si se llega a D). Las fichas las crea un importador de servidor desde la API de YouTube (`apps/v2/tt-video-importador.php` v1.2). ✅ **Construido en Avada (11 nov 2026):** portada, «Todas las canciones», páginas de lista, ficha de canción y panel de compartir. Ver `TIRITAITO_MUSIC_WEB_NUEVA.md` §6.8 y §17 y `SISTEMAS_ACF.md` (ficha de vídeos) |
 | Mini reproductor de un track | `.hmds-*` | Ejército de Intercesores | **Eliminar.** Si el contenido es un episodio de un feed, entra por el importador |
-| Accordion "¿Qué es X?" + vídeo | `toggle-ios` | Ejército de Intercesores, Rincón de Nico | **Guardado (no-global)** o `[tt_accordion]`, **nunca Global** (`GUIA_AVADA_LOCAL.md` Sección 8) — en la web nueva aplica a la "Introducción" del Ejército (Sección 3) |
-| Menú hamburguesa custom | (sin prefijo `tt-`) | Al menos Ejército de Intercesores | Sustituir por Off Canvas Builder nativo (`GUIA_AVADA_LOCAL.md` Sección 9.1, `CATALOGO_ELEMENTOS_AVADA.md` Sección 3) |
-| Sistema de Santos | `.tiritaito-santo` | Global, Hombres de Dios | Mantener el CSS, pero cargarlo solo donde se usa — nunca "Run everywhere". ⚠️ Sin decidir si sigue haciendo falta: la ficha de Hombres de Dios se construye ahora con Layout + ACF y elementos nativos de Avada (Sección 4) — confirmar si este CSS se sigue usando |
-| Sistema de Biblioteca | `.tiritaito-libros` | Global, sin páginas reales en la web vieja | ⚠️ **Actualizado:** en la web nueva, Biblioteca (Libros/Películas/Oraciones) ya es prioridad de v1 (`ALCANCE_WEB_NUEVA.md`) — este CSS deja de ser hipotético. Sigue aplicando la regla de cargarlo solo donde se usa |
-| Carrusel Swiper (`unpkg.com`) | — | Varias páginas | Sustituir por Image Carousel / Avada Slider nativo |
-| "Grupo de alabanza" | Sin confirmar | Home (web vieja) | ⚠️ **Actualizado:** en la web nueva ya no es widget de home — pasa a ser un apartado informativo dentro de **Qué hacemos** (`ALCANCE_WEB_NUEVA.md` Sección 4.C). Sigue sin auditar a nivel de código |
-| Teaser de "Ejército de Intercesores" | — | Home (web vieja) | 🔲 **Revisar con Hna C:** la home nueva ya no tiene necesariamente un teaser propio de Ejército de Intercesores — ahora vive dentro del acceso general a la página **Tiritaito**. Confirmar si el teaser individual se mantiene o desaparece |
+| Accordion "¿Qué es X?" + vídeo | `toggle-ios` | Ejército de Intercesores, Rincón de Nico | **Guardado (no-global)** o `[tt_accordion]`, **nunca Global** (`AVADA_ELEMENTOS_Y_PATRONES.md` §1) — en la web nueva aplica a la "Introducción" del Ejército (Sección 3). La mejora de CSS «Toggle de introducción» existe en el CSS maestro (`AVADA_BASE.md` §6.2), aún con gancho por ID heredado |
+| Menú hamburguesa custom | (sin prefijo `tt-`) | Al menos Ejército de Intercesores | Sustituir por Off Canvas Builder nativo (`AVADA_ELEMENTOS_Y_PATRONES.md` §4.3) |
+| Sistema de Santos | `.tiritaito-santo` | Global, Hombres de Dios | Mantener el CSS, pero cargarlo solo donde se usa — nunca "Run everywhere". ⚠️ Sin decidir si sigue haciendo falta: la ficha de Hombres de Dios se construye ahora con Layout + ACF y elementos nativos (Sección 4) — confirmar si este CSS se sigue usando |
+| Sistema de Biblioteca | `.tiritaito-libros` | Global, sin páginas reales en la web vieja | ⚠️ En la web nueva, Biblioteca (Libros/Películas/Oraciones) es prioridad de v1 (`ALCANCE_WEB_NUEVA.md`): este CSS deja de ser hipotético. Libros y Películas ya funcionan de forma nativa (14 nov 2026). Sigue la regla de cargarlo solo donde se usa |
+| Carrusel Swiper (`unpkg.com`) | — | Varias páginas | Sustituir por Image Carousel / Avada Slider nativo (o Post Cards en layout Carousel) |
+| "Grupo de alabanza" | Sin confirmar | Home (web vieja) | ⚠️ En la web nueva pasa a ser un apartado informativo dentro de **Qué hacemos**. Sigue sin auditar a nivel de código |
+| Teaser de "Ejército de Intercesores" | — | Home (web vieja) | 🔲 **Revisar con Hna C:** la home nueva ya no tiene necesariamente un teaser propio de Ejército — vive dentro del acceso general a **Tiritaito**. Confirmar si el teaser individual se mantiene o desaparece |
 | "Tip del día" | `tt_tip_1` / `tt_tip_2` en `wp_options` | Devocional (web vieja y primera versión de la web nueva) | 🔄 **Reabierto el 14 nov 2026** junto con la promesa del día: se sube desde la app y va en «Dios te habla» (home). 🔲 Diseño de datos y UI de la app por decidir (`ALCANCE_WEB_NUEVA.md` §4.D) |
 
 ---
 
-## 3. Aplicación práctica — sección por sección
+## 3. Dónde vive cada pieza — sección por sección
 
-Cruce entre el árbol de decisión de `GUIA_AVADA_LOCAL.md` y la nueva estructura de
-`ALCANCE_WEB_NUEVA.md`. Responde "¿y esto en concreto dónde lo construyo?" para cada pieza
-ya decidida.
+Cruce entre el árbol de decisión de `AVADA_ELEMENTOS_Y_PATRONES.md` y la estructura de `ALCANCE_WEB_NUEVA.md`. **El detalle de casillas, trampas y estado de cada sistema está en `SISTEMAS_ACF.md`**; aquí solo dónde vive y qué falta.
 
 ### Página de inicio y Novedades
 
 | Pieza | Dónde vive | Nota |
 |---|---|---|
 | Página de inicio — estructura | Fusion Builder puro | Accesos a las cinco páginas contenedoras + apartado Novedades arriba de todo |
-| Novedades | CPT `novedades` + ACF (10 campos, incluidos `categoria` y `molde`) + Post Cards de Avada con Dynamic Content — backend confirmado y probado de extremo a extremo (26 julio 2026), falta el montaje visual en Avada | No es página ni entrada aparte (`ALCANCE_WEB_NUEVA.md` Sección 4.B) — vive dentro del Layout de la home. Ocultar una novedad la pasa a borrador y deja de salir (4 nov 2026, revierte la decisión del 26 julio); cada novedad lleva un molde y la tarjeta tiene un bloque por molde (`GUIA_ANADIR_MOLDE_NOVEDADES.md`). El snippet PHP antiguo `[tt_novedades]` que se llegó a construir por error se descartó, no llegó a activarse. El Tip del día se reabrió el 14 nov 2026 y va en «Dios te habla», no aquí|
+| Novedades | **Decidido el 2 dic 2026 — modelo hero:** CPT `novedad_hero` (casillas `nvh_imagen_url`, `nvh_titulo`, `nvh_texto`, `nvh_enlace`, `nvh_boton`) + molde de Post Card «TT — Novedad Hero — Tarjeta» + Post Cards en carrusel a ancho completo (Container a 100 % Width, padding 0). Sustituye al sistema de moldes de `novedades` | Montado por Álvaro como prueba técnica, sin boceto de Carlota: funciona en lo básico (foto, título, texto y botón dinámicos, carrusel de 3 novedades). Pendiente: altura fija, caja translúcida más pequeña, dos columnas, texto blanco y móvil. **El CPT `novedades` antiguo sigue vinculado a la app V2: falta desvincularlo y vincular `novedad_hero` al endpoint y a la app** (PHP + HTML de la app). El Avada Slider **no** es dinámico: la vía es Post Cards en Carousel. ⚠️ `SISTEMAS_ACF.md` §2 sigue describiendo el sistema de moldes |
+
+### Dios te habla (home)
+
+| Pieza | Dónde vive | Nota |
+|---|---|---|
+| Habla por la palabra (generador de citas) | Off-Canvas «TT — Habla por la palabra» (tipo Popup) abierto desde una Image + elementos nativos (Title, 2 Text Block, 3 Button) + un Code Block con el script `tt-habla-js`; citas desde un JSON en `uploads/citas/` (16 de prueba) | **Decisión de Carlitos (2 dic 2026), sustituye a la Opción C del 5 nov:** «Pide una palabra» (cita al azar), «Guarda tu palabra» (PDF A5) y «Compartir» (enlace a «Dios te habla», sin cita; no hay `?cita=ID` ni QR por cita). Pendiente: ancla `dios-te-habla` en la home, pruebas en móvil real, `RUTA_JSON` y exclusión de LiteSpeed en producción. El PDF es una imagen (no accesible) |
+| Promesa / Tip del día | 🔲 Por decidir (reabierto el 14 nov 2026) | Se sube desde la app. Carlitos trae el informe el 3 dic: falta decidir dónde se guarda, en qué formato y qué se ve si ese día no se subió nada |
+| Elige tu santo | Off-Canvas tipo Popup «Elige tu santo» en una página de prueba; Image (`tt-santo-imagen`), botón «Guardar imagen» (`tt-santo-guardar`) y un Code Block con el script; 82 imágenes `santo-001.webp`… (`TOTAL = 82` en el script) | 🔲 **La ubicación sigue sin decidirse.** Incidencia del 28 nov: el CSS dejó de aplicarse hasta repegar el archivo completo y vaciar la caché (causa sin confirmar) |
 
 ### Qué hacemos
 
 | Pieza | Dónde vive | Nota |
 |---|---|---|
-| Seminarios — próximos + panel "Más información" | Página Avada estática (Fusion Builder) — boceto vigente "Boceto J — Seminarios v5" | 🔲 Pendiente el rediseño de carteles (más visual) y si se unifican con las fechas. **Panel de "Más información" de cada uno de los 5 bloques: elemento Modal de Avada** (decisión de equipo, 17 sept 2026 — preferido sobre Off-Canvas porque no respetaba el diseño). ⚠️ Nota de construcción: el Modal de Avada cubre el viewport completo y centrado — no replica exactamente el "velo solo sobre el bloque" que dibuja el boceto; el equipo aceptó esa adaptación al elegir Modal |
-| Seminarios — 2 vídeos más recientes (dentro del Modal) | Post Cards (u otro elemento equivalente) leyendo del CPT del modelo híbrido de la fila de abajo, filtrado por tipo de seminario, límite 2, orden por fecha descendente. Cada miniatura abre el vídeo en **Lightbox**, siempre alojado en YouTube (Columna con `Link Target = Lightbox`, o Lightbox Element de tipo Vídeo) | ✅ Decidido (17 sept 2026): 2 vídeos más recientes por defecto — abierto a sustituir uno por un vídeo elegido a mano como "el más evangelizador" (requeriría un futuro campo ACF tipo "destacado", sin construir todavía). Los 5 bloques, también en móvil, llevan esta sección. **Si el seminario no tiene vídeos, la sección se oculta entera** — no un hueco vacío — vía Conditional Rendering Logic (nativo en la pestaña Extras de varios elementos de Avada, ver `CATALOGO_ELEMENTOS_AVADA.md` Sección 5). 🔲 Pendiente probar en Local que el Lightbox funciona anidado dentro de un Modal |
-| Seminarios — "Vídeos de los Seminarios" (nueva entrada, catálogo completo) | **Datos listos, página sin construir.** El importador (`tt-video-importador.php` v1.2) lee la playlist de Seminarios de la API de YouTube y crea una ficha por vídeo en el tipo `video_seminario` (29 fichas, título «Mes Año»); el tipo de cada vídeo es una categoría de `categoria_seminario`, asignada por `tt-sem-tipo-automatico.php`. Desde ahí Avada pinta todo de forma nativa: Post Cards con *Show Filters* sobre `categoria_seminario` para la página, y Post Cards filtrado por un tipo (2 vídeos, Menu Order ascendente) para el panel «Más información» | ✅ Decisión de arquitectura (17 sept 2026) — ✅ El mismo importador sirve a Música, Vía Crucis y Seminarios (decidido 22-30 oct) — ✅ Datos en Local (6-12 nov). 🔲 Falta probar el Lightbox dentro de un Modal y construir la página con el diseño de Carlota (`TIRITAITO_MUSIC_WEB_NUEVA.md` §17). El código del módulo de vídeos de la web vieja se ha perdido; no se considera necesario recuperarlo |
+| Seminarios — próximos + panel "Más información" | Página Avada estática (Fusion Builder) — boceto "Boceto J — Seminarios v5". **Panel de cada uno de los 5 bloques: elemento Modal** | 🔲 Pendiente el rediseño de carteles. ⚠️ El Modal cubre todo el viewport: no replica el «velo solo sobre el bloque» del boceto (el equipo lo aceptó) |
+| Seminarios — 2 vídeos más recientes (dentro del Modal) | Post Cards sobre el tipo `video_seminario`, filtrado por tipo de seminario (`categoria_seminario`), límite 2, *Order By* = Menu Order. Cada miniatura abre el vídeo en **Lightbox** (Columna con *Link Target = Lightbox*) | ✅ Datos listos en Local (29 fichas, título «Mes Año»). Si el seminario no tiene vídeos, la sección se oculta entera (Conditional Rendering). 🔲 **Pantalla sin construir y pendiente probar el Lightbox anidado dentro de un Modal** (bloquea Seminarios) |
+| Seminarios — "Vídeos de los Seminarios" (catálogo completo) | Post Cards con *Show Filters* sobre `categoria_seminario` (*Number of Posts* = `-1`, sin paginación) | ✅ El mismo importador sirve a Música, Vía Crucis y Seminarios. 🔲 Falta construir la página con el diseño de Carlota. El código del módulo de vídeos de la web vieja se perdió y no se recupera |
 | Grupo de alabanza | Fusion Builder puro | Contenido informativo, sin snippets |
-| Día de familias | Fusion Builder puro | Contenido informativo, sin snippets — sección nueva, sin precedente técnico en la web vieja |
-| Habla por la palabra | Snippet PHP nuevo de Carlitos (generador de citas bíblicas con compartir) | Opción C (5 nov 2026): vista previa genérica + compartir como imagen, con enlace propio por cita y QR. Carlitos infraestructura, Carlota diseña libre, Álvaro construye |
-| Promesa / Tip del día | 🔲 Por decidir (reabierto el 14 nov 2026) | Se sube desde la app de Creators. Falta decidir dónde se guarda, en qué formato y qué se ve si ese día no se subió nada |
+| Día de familias | Fusion Builder puro | Contenido informativo — sección nueva, sin precedente técnico |
 
 ### Conecta cada día
 
+*Seis secciones, siempre en este orden: Ejército · Hora de la brisa · Mensaje de la Virgen · Misa · Salmo del día · Lenguas. Selector de **6 botones + 6 bloques + un script pequeño** (sustituyó a Tabs, que rompía el diseño con bloques grandes). Detalle: `SISTEMAS_ACF.md` §7.*
+
 | Pieza | Dónde vive | Nota |
 |---|---|---|
-| Hora de la brisa, Mensaje de la Virgen, Lenguas | ACF Options Page "Devocional — Contenido Diario" + Dynamic Content en Avada (26 julio 2026, reemplaza al snippet/shortcode) | Backend confirmado; falta montar visualmente con Dynamic Content en Fusion Builder. Virgen y Brisa ahora tienen fecha/autor en campos propios (`virgen_fecha`, `brisa_autor`) — separados del texto, para poder darles estilo distinto en Avada. `virgen_fecha` es obligatoria en la app desde v2-05 |
-| Misa | Hoy: snippet de lecturas con DOCX semanal. En estudio (nov 2026): automatizar las lecturas cada día, quizá con Evangelizo, y subir la homilía (audio y texto, sin fecha) desde la app | 🔲 Pendiente de la explicación de Carlitos y del estudio aparte. El Salmo del día **no** va dentro de Misa |
-| Salmo del día | Sección propia de Conecta cada día: título que cambia solo cada día y reproductor; imagen única de Carlota; automatizado | Fuente de datos: Evangelizo (validada el 12 nov 2026). 🔲 Falta decidir si el audio sale del canal de podcast Salmos (importador) o del vídeo de YouTube |
-| ~~Habla por la palabra~~ | Pasa a la home («Dios te habla»), ver más arriba | — |
-| Elige tu santo | — | 🔲 Sin ubicación decidida |
-
-**🔄 Tip — reabierto (14 nov 2026).** Eliminado el 26 de julio, vuelve junto con la promesa del día en «Dios te habla» (home), no en Conecta cada día.
+| Hora de la brisa, Mensaje de la Virgen, Lenguas | ACF Options Page "Devocional — Contenido Diario" + Dynamic Content en Avada | La app los sube a diario; si un día no se sube nada, se queda lo del día anterior. `virgen_fecha` obligatoria en la app (v2-05) |
+| Misa — lecturas | **Automáticas:** `tt-misa-lecturas.php` (v1.1) las trae de Evangelizo cada hora (todo-o-nada) y las guarda en la entrada «Conecta cada Día» (grupo «Misa — Lecturas») | Crédito «Lecturas: Evangelizo.org» con enlace; `misa_fuente` guarda el pie de fuente. 🔲 Álvaro monta y prueba en Local la casilla `misa_fuente` y el crédito |
+| Misa — homilía | Texto y audio subidos desde la app a la Options Page «Devocional»; copiados a la entrada («Conecta — Homilía») porque las condiciones de Avada no leen Options Pages. Sin fecha; **se vacía sola a las 48 h** | — |
+| Salmo del día | Sección propia: Evangelizo da el número y el audio es el episodio «Salmo N» del canal de podcast **Salmos** (150 episodios). `tt-salmo-del-dia.php` → Options Page «Salmo del día». Totalmente automatizado, imagen única de Carlota | ⚠️ El audio no sonaba en Safari de Mac (sí en Chrome): probar en iPhone real antes de lanzar |
+| Ejército | Options Page «Ejército — Contenido semanal» (28 casillas: título, intenciones, vídeo e imagen × 7 días) + siete columnas y un script que enseña solo la de hoy (hora de Madrid) | Se rellena una vez al año. Sustituye al CPT del Ejército (las fichas y el grupo `ejercito_dia` antiguos siguen sin borrar). **Necesita datos reales** (los de Local son de prueba) |
+| Elige tu santo | Ver «Dios te habla» | 🔲 Sin ubicación decidida |
 
 ### Tiritaito
 
 | Pieza | Dónde vive | Nota |
 |---|---|---|
-| Tiritaito Music | Fichas de canciones (`cancion`) + importador de vídeos + Post Cards, Layout y Off-Canvas de Avada | Construido en Local el 11 nov 2026 (`TIRITAITO_MUSIC_WEB_NUEVA.md` §17.4). El módulo `.mp-*` solo se conserva, saneado, si se hace la fase D (reproductor con cola) |
-| Rincón de Nico | Entrada propia con la casilla `pod_feed`; episodios por importador; bloque «Podcast» (Post Cards) + accordion «¿Qué es…?» | Ver `PODCAST_ESTRUCTURA.md` |
-| Charlas de la Biblia | Entrada propia con la casilla `pod_feed` (feed de 3 temporadas y ~70 episodios); episodios por importador | **Vive en Tiritaito, no en Biblioteca.** Ver `PODCAST_ESTRUCTURA.md` §14 |
-| Ejército de Intercesores — Introducción | **Guardado (no-global)** o `[tt_accordion]` | Mismo patrón que el resto de accordions "¿Qué es X?" |
-| Ejército de Intercesores — Batalla de cada día (vídeo + intenciones + lenguas) | 🔲 Candidato a snippet PHP nuevo con lógica de fecha, similar al patrón de `wp_options` de Conecta cada día — o, siguiendo el principio de mínimo código (`GUIA_AVADA_LOCAL.md` Sección 8), evaluar primero si un CPT + ACF con Dynamic Content resuelve lo mismo sin lógica de servidor nueva | El contenido cambia a diario — probablemente necesita clave(s) nueva(s) en `wp_options` o un CPT propio, según se resuelva. **Requiere coordinación previa** (`ORGANIZACION_EQUIPO_Y_HERRAMIENTAS.md` Sección 6) antes de tocar el contrato de datos de la PWA Creators |
-| Ejército de Intercesores — Batalla de la semana | 🔲 Igual que arriba, con periodicidad semanal | Misma nota sobre coordinación previa |
-| Ejército de Intercesores — Formulario de inscripción | Avada Forms (nativo) | Confirmado en `INFORME_ESTRATEGICO_2026_1.md` Sección 2.1.G |
-| Ejército de Intercesores — Claves de intercesión | Fusion Builder puro | Contenido estático |
-| Ejército de Intercesores — Testimonios | 🔲 Post Cards si son muchos, contenido estático si son pocos | Volumen sin confirmar |
+| Tiritaito Music | Fichas `cancion` + importador de vídeos + Post Cards, Layout y Off-Canvas de Avada | Construido en Local el 11 nov 2026. ⚠️ El importador avisó «frenado: iba a retirar 22 de 64 fichas» (sin causa conocida: no pulsar «Aplicar de todos modos» hasta entenderlo) |
+| Rincón de Nico | Entrada propia con la casilla `pod_feed`; episodios por importador; bloque «Podcast» (Post Cards) + accordion «¿Qué es…?» | `SISTEMAS_ACF.md` §4 |
+| Charlas de la Biblia | Entrada propia con `pod_feed` (feed de 3 temporadas y ~70 episodios) | **Vive en Tiritaito, no en Biblioteca** |
+| Ejército de Intercesores — página | 🔲 **Necesita un estudio nuevo antes de construirse (14 nov 2026).** Partes: Introducción (Guardado no-global o `[tt_accordion]`), batalla de cada día y de la semana, formulario de inscripción (Avada Forms), claves de intercesión (Fusion Builder puro), testimonios (Post Cards si son muchos, estático si son pocos) | La «batalla de cada día» se resuelve ya en Conecta cada día (fila Ejército). Antes de tocar el contrato de datos de la app: coordinación previa (`EQUIPO_Y_PROYECTOS_CLAUDE.md` §4) |
 
-🔲 **14 nov 2026:** la página del Ejército de Intercesores necesita un estudio nuevo antes de construirse. Las filas «Ejército de Intercesores» de la tabla de arriba son ideas previas, no decisiones.
+**Principio de unidad de podcast** (`ALCANCE_WEB_NUEVA.md` §5): Rincón de Nico y Charlas de la Biblia pueden tener tono y estilo propios, pero usan los mismos moldes y el mismo patrón (`SISTEMAS_ACF.md` §4).
 
-**Principio de unidad de podcast** (`ALCANCE_WEB_NUEVA.md` Sección 5): Rincón de Nico y Charlas de la Biblia pueden tener tono y estilo propios, pero usan los mismos moldes y el mismo patrón (`PODCAST_ESTRUCTURA.md`). El `[tt_podcast]` queda solo para la web vieja (V1).
-
-🔲 **Nota añadida 11 agosto 2026:** para "rotar entre los santos" (sección de Hombres de
-Dios, más abajo) y para cualquier necesidad futura de rotar entre varias entradas distintas
-(no confundir con varias imágenes dentro de una misma entrada), el elemento identificado es
-**Post Slider**, no "Slideshows" — ver `CATALOGO_ELEMENTOS_AVADA.md` Sección 4 y
-`GUIA_AVADA_LOCAL.md` Sección 9 para el detalle completo de esta distinción.
+**Rotar entre varias entradas distintas** (portada de santos, etc.): **Post Cards, no Post Slider** (Post Slider no lee CPT) y no confundir con *Slideshows* (`AVADA_ELEMENTOS_Y_PATRONES.md` §2.3).
 
 ### Biblioteca
 
 | Pieza | Dónde vive | Nota |
 |---|---|---|
-| Libros | CPT propio + Post Card que imita el diseño de la PWA original, con filtros por categoría (*Show Filters*) | ✅ Funciona (14 nov 2026). 🔲 Falta registrar los campos y cómo se cargan los libros |
-| Películas | CPT propio y molde de Post Card propio (dos moldes distintos, no una plantilla compartida) | ✅ Funciona (14 nov 2026) |
-| Oraciones | Página-portal con siete tipos: Adoraciones, Rosario, Salmos y Novenas llevan podcast; Lenguas y Vía Crucis dependen de Tiritaito Music; Posesión mariana es una entrada sencilla | Ver `ORACIONES_ESTRUCTURA.md`. Sin decidir: arquitectura (entrada por tipo o tipo único) y portal | 
-| Novenas | Ocho, en cinco formatos: **días de texto** (tipo de contenido propio + grupo de casillas + molde de tarjeta + página portada con Post Cards en carrusel), **oración única** (página normal), **podcast** (temporada de un canal), **lista de YouTube** y **vídeo** | Ver `ORACIONES_ESTRUCTURA.md` §3. ☑ construidas; pendientes de resultados y de tres fichas |
+| Libros | CPT propio + Post Card que imita la PWA original, con filtros por categoría (*Show Filters*, *Number of Posts* = `-1`) | ✅ Funciona (14 nov 2026). 🔲 Falta registrar los campos y cómo se cargan los libros |
+| Películas | CPT propio y molde de Post Card propio | ✅ Funciona (14 nov 2026) |
+| Oraciones | Página-portal con siete tipos: Adoraciones, Rosario, Salmos y Novenas llevan podcast; Lenguas y Vía Crucis dependen del importador de vídeos; Posesión mariana es una entrada sencilla | Sin decidir: arquitectura (entrada por tipo o tipo único) y diseño del portal. `SISTEMAS_ACF.md` §6 |
+| Novenas | Ocho, en cinco formatos: **días de texto** (tipo propio + grupo de casillas + molde + portada con Post Cards en carrusel), **oración única**, **podcast**, **vídeo** (y lista de YouTube, descartada para la Inmaculada) | Declaradas construidas, pero **sin resultados de pruebas** (fichas con «[RELLENAR]»): tratarlas como no probadas. `SISTEMAS_ACF.md` §6 |
 
-### Menú y Próximos eventos
+### Menú, Próximos eventos y Lanzamiento
 
 | Pieza | Dónde vive | Nota |
 |---|---|---|
-| Menú / header | Off Canvas Builder nativo (`GUIA_AVADA_LOCAL.md` Sección 9.1, `CATALOGO_ELEMENTOS_AVADA.md` Sección 3) | Pendiente confirmar si hay submenús. ⚠️ Existe ya un Off-Canvas "Menu Movil" creado en Local, pero registrado con Conditions desactivadas — sin confirmar todavía si está diseñado y probado por dentro |
-| Próximos eventos | ✅ Resuelto (11 agosto 2026) — la feature "Eventos" de Avada es perfectamente utilizable tal cual, sin construir nada desde cero (ver `CATALOGO_ELEMENTOS_AVADA.md` Sección 5) | Ya activada en el Setup Wizard (`GUIA_AVADA_LOCAL.md` Sección 4.0.1). Pendiente de montaje real, no de decisión de elemento |
+| Menú / header | Off Canvas Builder nativo (`AVADA_ELEMENTOS_Y_PATRONES.md` §4.3) | ⚠️ Existe un Off-Canvas «Menu Movil» en Local con Conditions desactivadas: sin confirmar si está diseñado y probado por dentro. Pendiente confirmar si hay submenús |
+| Próximos eventos | ✅ Feature «Eventos» de Avada tal cual (`AVADA_ELEMENTOS_Y_PATRONES.md` §2.6) | Pendiente de montaje real y de decidir si la tarjeta lleva texto de contexto |
+| **Paso de Local a producción** | `LANZAMIENTO_WEB_NUEVA.md` | Jornada única: retirada de la web vieja, ensayo en `staging.` y promoción el mismo día si sale bien |
 
 ---
 
 ## 4. Hombres de Dios — Layout único + CPT + ACF (con "mostrar solo si" en cada bloque)
 
-*Reescrita el 3 de octubre de 2026: sustituye a la decisión anterior (Layout + Elementos Guardados, con Dynamic Content descartado). El detalle vivo — fichas de cada sección, nombres exactos de las casillas, hallazgos y pendientes — está en `03-guias-practicas/HOMBRES_DE_DIOS_ESTRUCTURA.md`; aquí queda solo la decisión y su porqué.*
+*El detalle vivo — secciones, nombres exactos de las casillas, trampas y pendientes — está en `SISTEMAS_ACF.md` §3; aquí solo la decisión y su porqué.*
 
-Un **tipo de contenido propio** (CPT `hombres_de_dios`) con **campos ACF**, y **un único Layout** de Avada que sirve de plantilla para todos los santos (hoy 12, y llegarán más). El Layout tiene un bloque (Container) por sección; cada bloque lee con Dynamic Content los campos del santo que se esté viendo y lleva un interruptor de **Conditional Rendering Logic** ("mostrar solo si"): si el campo está vacío, el bloque entero desaparece, sin hueco ni título.
+Un **tipo de contenido propio** (CPT `hombres_de_dios`) con **campos ACF** (prefijo `hdd_`) y **un único Layout** de Avada que sirve de plantilla para todos los santos (hoy 12, y llegarán más). El Layout tiene un bloque (Container) por sección; cada bloque lee con Dynamic Content los campos del santo que se esté viendo y lleva **Conditional Rendering Logic**: si el campo está vacío, el bloque entero desaparece, sin hueco ni título.
 
-**La razón del cambio:** el objetivo es diseñar cada sección una vez, que un cambio de diseño llegue a todos los santos a la vez y que cada santo cargue su propio contenido. Un elemento Global sincroniza también el contenido, y uno Guardado no sincroniza el diseño (`GUIA_AVADA_LOCAL.md` Sección 8.1): ninguno cumple las dos cosas. Layout + Dynamic Content sí. La objeción de la versión anterior — que no todos los santos usan las mismas secciones — queda resuelta con el interruptor "mostrar solo si": cada santo rellena solo sus campos y los bloques sin contenido desaparecen. Comprobado en Local el 29-30 de septiembre de 2026 (el bloque vacío no deja rastro en el código de la página).
-
-### 4.1 El método confirmado
+**La razón:** diseñar cada sección una vez, que un cambio de diseño llegue a todos los santos a la vez y que cada santo cargue su propio contenido. Un elemento Global sincroniza también el contenido y uno Guardado no sincroniza el diseño: ninguno cumple las dos cosas. Layout + Dynamic Content sí. Comprobado en Local el 29-30 de septiembre de 2026 (el bloque vacío no deja rastro en el código de la página).
 
 | Aspecto | Antes (Layout + Guardados) | Ahora (Layout único + ACF) |
 |---|---|---|
-| Consistencia de campos | Cada santo combina módulos distintos | Mismos campos para todos; cada santo rellena los suyos y los vacíos se ocultan |
-| Mantenimiento | Manual — cada instancia se edita por separado | Automático — cambiar el diseño de un bloque en el Layout cambia todos los santos a la vez |
-| Valor de un CPT + ACF | Bajo | Alto — es la base del sistema |
+| Consistencia de campos | Cada santo combina módulos distintos | Mismos campos para todos; los vacíos se ocultan |
+| Mantenimiento | Manual: cada instancia por separado | Cambiar un bloque cambia todos los santos |
 | Añadir un santo | Montar su ficha a mano | Crear una entrada y rellenar sus casillas; la plantilla no se toca |
-| Añadir una sección nueva | Preparar un Guardado y repetirlo | Crear sus casillas y añadir un bloque al Layout (3 pasos, `HOMBRES_DE_DIOS_ESTRUCTURA.md` Sección 9) |
+| Añadir una sección nueva | Preparar un Guardado y repetirlo | Crear sus casillas y añadir un bloque al Layout |
 
-### 4.2 Estado y lo que sigue pendiente
-
-| Pieza | Estado |
-|---|---|
-| Mecanismo (Layout compartido, Dynamic Content, Post Cards sobre un Repetidor, bloque vacío que desaparece) | ✅ Comprobado en Local, 29-30 sept 2026 |
-| Base construida: CPT `hombres_de_dios`, Layout "TT — HdD — Ficha del santo", grupo ACF con prefijo `hdd_`, santos de prueba | ⚠️ Según Álvaro (1 oct 2026), sin captura revisada |
-| Secciones construidas: Su vida, Discursos, Sus palabras, Vídeos | ⚠️ Según Álvaro (1-3 oct 2026); detalle y diferencias con el boceto en `HOMBRES_DE_DIOS_ESTRUCTURA.md` Sección 4 |
-| Resto de secciones del boceto de Carlota | 🔲 Sin ficha todavía — se registran según se cierren |
-| Podcast como una sección más de la ficha | ☑ Construido por Álvaro (9 oct 2026) como bloque de la ficha; pendiente de pruebas (`PODCAST_ESTRUCTURA.md` §4 y §12) |
-| ¿Post Slider / Post Cards para la portada o el listado que rota entre los santos? | 🔲 Identificado como el elemento correcto (ver Sección 3 y `CATALOGO_ELEMENTOS_AVADA.md` Sección 4) — sin configurar ni probar todavía |
+**Estado:** mecanismo ✅ comprobado en Local. Secciones construidas (según Álvaro, sin captura revisada): Su vida, Discursos, Sus palabras, Vídeos y Podcast (este último declarado construido el 9 oct, pendiente de pruebas). 🔲 Resto de secciones del boceto de Carlota, confirmar Header y Footer del Layout y «Show in Nav Menus» del tipo, decidir la barra de título de la ficha, cargar los 12 santos reales y la portada o rotación entre santos (con Post Cards).
 
 ---
 
@@ -213,17 +177,18 @@ Un **tipo de contenido propio** (CPT `hombres_de_dios`) con **campos ACF**, y **
 
 ### Antes de crear un módulo nuevo
 
-- [ ] ¿Ya existe un elemento nativo de Fusion Builder (solo o con ACF) que resuelva esto? (`GUIA_AVADA_LOCAL.md` Sección 9, `CATALOGO_ELEMENTOS_AVADA.md`) — pregunta siempre primero, es la opción de mínimo código
+- [ ] ¿Ya existe un elemento nativo de Fusion Builder (solo o con ACF) que resuelva esto? (`AVADA_ELEMENTOS_Y_PATRONES.md` §1) — pregunta siempre primero, es la opción de mínimo código
 - [ ] ¿Ya existe un snippet global de Tiritaito con funcionalidad equivalente? (Sección 2 de este documento)
 - [ ] Si se construye desde cero: ¿está pensado para reutilizarse — parámetros, no contenido fijo?
-- [ ] Si es candidato a Avada Library: ¿Guardado o Global? (`GUIA_AVADA_LOCAL.md` Sección 8 — no son intercambiables)
-- [ ] Si es candidato a ACF: ¿Options Page, CPT+ACF por entrada, o campos en Página/Entrada normal? (`ORGANIZACION_EQUIPO_Y_HERRAMIENTAS.md` Sección 3, Proyecto 3, punto 0.3)
+- [ ] Si es candidato a Avada Library: ¿Guardado o Global? (`AVADA_ELEMENTOS_Y_PATRONES.md` §1 — no son intercambiables)
+- [ ] Si es candidato a ACF: ¿Options Page, CPT+ACF por entrada, o campos en Página/Entrada normal? (`SISTEMAS_ACF.md` §1 y `00_CORE.md` §3). Si un bloque debe desaparecer según un dato de una Options Page, copiar ese dato a una casilla de una entrada (las condiciones de Avada no leen Options Pages)
 - [ ] ¿El JS sigue el patrón condicional + IIFE? (`00_CORE.md`)
 - [ ] ¿Usa `var(--tt-*)` en vez de hex sueltos?
 - [ ] ¿Se ha probado en consola del navegador que no hay errores de elementos inexistentes?
-- [ ] Si toca `wp_options`, ACF o el contrato de datos de la PWA Creators: ¿se ha coordinado con el equipo antes? (`ORGANIZACION_EQUIPO_Y_HERRAMIENTAS.md` Sección 6)
+- [ ] Si toca `wp_options`, ACF o el contrato de datos de la app de editores: ¿se ha coordinado con el equipo antes? (`EQUIPO_Y_PROYECTOS_CLAUDE.md` §4)
 - [ ] Si el contenido lo va a gestionar el equipo desde Tiritaito for Creators: ¿se preparó el prompt completo para el Proyecto 5?
-- [ ] **¿Esto lo va a necesitar también la app (WPMobile.app) algún día? (añadido 11 agosto 2026)** — si es probable, cuanto más estructurado esté ahora (Posts, CPT) más fácil será que aparezca bien en la app más adelante (`ORGANIZACION_EQUIPO_Y_HERRAMIENTAS.md` Sección 7.2) (`GUIA_AVADA_LOCAL.md` Sección 8 y `00_CORE.md` Sección 3)
+- [ ] **¿Esto lo va a necesitar también la app (WPMobile.app) algún día?** Cuanto más estructurado esté ahora (Posts, CPT), más fácil será que aparezca bien en la app (`EQUIPO_Y_PROYECTOS_CLAUDE.md` §8)
+- [ ] **¿Lleva script y se va a servir con LiteSpeed?** Hay que excluirlo de minificar, combinar, aplazar y retrasar JavaScript (`AVADA_BASE.md` §6.4)
 
 ### Antes de marcar un snippet "Run everywhere"
 
@@ -236,47 +201,27 @@ Un **tipo de contenido propio** (CPT `hombres_de_dios`) con **campos ACF**, y **
 ## 6. Próximos pasos y preguntas abiertas
 
 **Próximos pasos:**
-1. Hno A: validar en Local, en este orden — Off Canvas Builder (menú) → Toggles (Introducción del Ejército) → Layout único + ACF para Hombres de Dios (en construcción, ver `HOMBRES_DE_DIOS_ESTRUCTURA.md`) → Dynamic Content para Novedades y Devocional → Post Slider para Hombres de Dios y Novedades (nuevo, 11 agosto) → snippets nuevos de "Batalla de cada día/semana" del Ejército de Intercesores (evaluando primero si ACF+nativo lo resuelve, ver Sección 3)
-2. Coordinar con el equipo antes de crear las claves nuevas de `wp_options` o campos ACF que probablemente necesite la Batalla de cada día/semana del Ejército de Intercesores
-3. ~~Proyecto 5: retirar la UI de «Tip del día»~~ **Cancelado:** el Tip vuelve (14 nov 2026); falta decidir su diseño de datos (`ALCANCE_WEB_NUEVA.md` §4.D)
-4. Cuando se resuelvan las preguntas abiertas de `ALCANCE_WEB_NUEVA.md` sobre Biblioteca (PWA de libros, estructura de Oraciones), completar las filas correspondientes de la Sección 3 de este documento
-5. Confirmar en Local si el Off-Canvas "Menu Movil" ya existente está diseñado y probado por dentro, o solo registrado como borrador (Sección 3, "Menú y Próximos eventos")
-6. Probar en Local si el Lightbox de Avada funciona anidado dentro de un Modal (necesario para el panel de "Más información" de Seminarios, Sección 3) y definir la estructura (CPT, campos ACF) de la nueva entrada "Vídeos de los Seminarios"
-7. Podcast: instalar el importador v1.1, ejecutar el plan de pruebas y montar Charlas de la Biblia (`PODCAST_ESTRUCTURA.md` §9)
-8. Novenas: sellar las fichas que faltan y recoger los resultados de Álvaro (`ORACIONES_ESTRUCTURA.md` §1 y §4)
+1. Hno A, en Local: probar el **Lightbox anidado dentro de un Modal** (desbloquea Seminarios) y construir las pantallas de Seminarios y Vía Crucis (los datos ya están).
+2. Hno A: montar Dynamic Content de Devocional (Virgen, Brisa, Lenguas) y la casilla `misa_fuente` con su crédito; acabar el hero de Novedades. **Novedades:** desvincular el CPT `novedades` de la app V2 y vincular `novedad_hero` al endpoint y a la app (PHP y HTML v2-07).
+3. Confirmar si el Off-Canvas «Menu Movil» está diseñado y probado por dentro.
+4. Carlitos: decidir el estudio de la página del Ejército de Intercesores, el diseño de datos de Tip y Promesa (informe el 3 dic) y dónde va «Elige tu santo».
+5. Cuando se resuelvan las preguntas abiertas de `ALCANCE_WEB_NUEVA.md` sobre Oraciones, completar las filas correspondientes de la Sección 3.
+6. Podcast: ejecutar el plan de pruebas del importador y montar Charlas de la Biblia; Novenas: sellar las fichas que faltan y recoger resultados de Álvaro (`SISTEMAS_ACF.md` §4 y §6).
+7. **Preparar el lanzamiento** siguiendo `LANZAMIENTO_WEB_NUEVA.md` (requisitos en su Sección 5).
+8. Carlitos: decidir si este documento se archiva en `historico/` (recomendado) y se retira.
 
 **Preguntas abiertas propias de este documento:**
 
 | # | Pregunta | Por qué importa |
 |---|---|---|
 | 1 | ¿Se mantiene el teaser individual de "Ejército de Intercesores" en la home, o desaparece al agruparse bajo Tiritaito? | Sección 2 |
-| 2 | ~~¿Qué elementos Guardados conviene preparar de antemano para Hombres de Dios (biografía, audio, discursos...)?~~ **Resuelto 3 de octubre de 2026** — ya no se usan Guardados: cada sección es un bloque del Layout único, descrito con una ficha | `HOMBRES_DE_DIOS_ESTRUCTURA.md` |
-| 3 | ¿Testimonios de intercesión: volumen aproximado, para decidir Post Cards vs contenido estático? | Sección 3, Tiritaito |
-| 4 | ~~¿Estructura exacta de la nueva entrada "Vídeos de los Seminarios"? ¿El mismo snippet importador sirve también a Tiritaito Music y Vía Crucis?~~ **Respondida (12 nov 2026):** sí, un mismo importador sirve a los tres. Seminarios: tipo `video_seminario`, casillas `sem_anio` y `sem_mes`, y categoría `categoria_seminario` para el tipo | Sección 3, Qué hacemos |
+| 2 | ¿Testimonios de intercesión: volumen aproximado, para decidir Post Cards frente a contenido estático? | Sección 3, Tiritaito |
+| 3 | ¿Sigue haciendo falta el CSS `.tiritaito-santo` de la web vieja? | Sección 2 |
+| 4 | ¿Se archiva este documento? | Duplica en parte a `SISTEMAS_ACF.md` |
 
-**Heredadas de `ALCANCE_WEB_NUEVA.md` (no se repiten aquí en detalle, solo se enlazan):** siguen abiertas la ubicación de «Elige tu santo», «Canción del Ejército» y la estructura de Oraciones (una entrada por tipo o un tipo único). Resueltas: Salmo del día (sección propia), Habla por la palabra (home, «Dios te habla») y la PWA de libros (CPT nativos).
+**Cerradas desde la versión anterior:** Elementos Guardados para Hombres de Dios (ya no se usan; cada sección es un bloque del Layout único) · estructura de «Vídeos de los Seminarios» y si el mismo importador sirve a Música y Vía Crucis (sí, un solo importador) · Feature Eventos de Avada (tal cual) · Libros y Películas (CPT nativos con Post Card) · Salmo del día (sección propia, automatizado) · Misa (lecturas automáticas desde Evangelizo) · Habla por la palabra (home, «Dios te habla»; la Opción C se sustituyó el 2 dic por el Off-Canvas con PDF).
 
-**Resuelto en esta revisión (26 julio 2026):** Novedades migrado a CPT+ACF, backend
-confirmado y probado · Devocional migrado parcialmente a ACF Options Page · Tip eliminado
-por decisión (pendiente solo de aplicarse en la app) · principio de mínimo código
-reforzado en toda la sección 3 y en los checklists.
-
-**Resuelto en esta revisión (11 agosto 2026):** feature Eventos de Avada confirmada usable
-tal cual para "Próximos eventos", sin construir nada desde cero · elemento correcto para
-rotar entre los 9 santos y otras entradas distintas identificado (Post Slider, no
-Slideshows) · `CATALOGO_ELEMENTOS_AVADA.md` incorporado como referencia complementaria en
-toda la Sección 3 y en el checklist de la Sección 5.
-
-**Resuelto en esta revisión (17 de septiembre de 2026):** decisiones de equipo sobre los
-vídeos de seminarios — panel de "Más información" con Modal de Avada, 2 vídeos más
-recientes por defecto vía Lightbox (siempre YouTube), ocultar la sección si no hay vídeos,
-y arquitectura híbrida (JSON → CPT) para la nueva entrada con el catálogo completo · fila de
-"Tiritaito Music" cerrada respecto a si `[tt_podcast]` la cubre (no la cubre; arquitectura de
-construcción sigue pendiente, se decide al construir esa entrada).
-
-**Resuelto en esta revisión (30 de octubre de 2026):** arquitectura de Tiritaito Music — una ficha por canción, presentación A y luego D, datos desde un importador de servidor que lee la API de YouTube (sustituye al JSON → CPT que se planteó el 17 septiembre para Seminarios); importador escrito, sin probar en Local · registro en `02-metodologia/investigaciones/TIRITAITO_MUSIC_WEB_NUEVA.md` Sección 6.8.
-
-**Resuelto en esta revisión (3 de octubre de 2026):** decisión de arquitectura de Hombres de Dios — pasa de "Layout + Elementos Guardados" a Layout único + CPT `hombres_de_dios` + campos ACF + "mostrar solo si" en cada bloque, comprobada en Local (29-30 septiembre) y en construcción (Su vida, Discursos, Sus palabras, Vídeos) · son 12 santos y llegarán más · registro vivo en `03-guias-practicas/HOMBRES_DE_DIOS_ESTRUCTURA.md` · el podcast entrará como una sección más de la ficha, diseñada aparte.
+**Heredadas de `ALCANCE_WEB_NUEVA.md` (solo se enlazan):** siguen abiertas la ubicación de «Elige tu santo», «Canción del Ejército» y la estructura de Oraciones.
 
 ---
 
