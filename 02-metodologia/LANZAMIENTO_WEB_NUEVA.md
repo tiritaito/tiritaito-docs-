@@ -229,7 +229,7 @@ La raíz es solo una redirección, Search Console no tiene datos que conservar y
 | **`WP_BASE` de la app V2** | Pasa de `https://tiritaito-real.local/wp-json` a `https://www.tiritaito.com/wp-json` (raíz). Se escribe en el HTML antes de repartirlo ✅ |
 | **Token de lectura (GET)** | Sin renovar (D6) |
 | **App V1** | Si la web nueva se pone en la misma dirección, V1 hablaría con el backend nuevo (Novedades ya es CPT, Devocional vive en ACF) y puede escribir en claves antiguas o fallar: **V1 deja de usarse el mismo día del cambio** ⚠️ |
-| **CORS** | El snippet central envía cabeceras CORS con prioridad 15. Si la app se sirve desde otro sitio que la web, el origen debe estar permitido. 🔲 No se ha revisado qué orígenes permite el PHP |
+| **CORS** | ✅ Revisado el 3 dic en el PHP: el snippet central envía `Access-Control-Allow-Origin: *` (cualquier origen), con `Content-Type` y `X-TT-Token` permitidos; la protección es el token, no el origen |
 | **Semáforo** | `GET /tiritaito/v1/videos/estado` usa `TT_WRITE_TOKEN` si existe como constante; 🔲 no verificado contra el snippet central |
 | **Datos del día** | Lo de hoy en producción (virgen, brisa, homilía, lenguas) **desaparece** al retirar la web vieja y no viaja: tras el lanzamiento los editores cargan el contenido del día desde V2; avisar de la hora para minimizar el hueco |
 
@@ -254,11 +254,11 @@ Los importadores **no crean** tipos de contenido, taxonomías ni casillas. En un
 | 1 | Con el sitio **sin activar los importadores**: comprobar que existen los tipos, taxonomías, grupos de casillas y Options Pages de ACF | Si falta algo, mejor verlo antes |
 | 2 | Poner en `wp-config.php` la clave de YouTube de producción (`TT_YT_API_KEY`) | Los importadores la necesitan al arrancar |
 | 3 | **Sustituir el token** en el snippet del endpoint central y activarlo | La app depende de él |
-| 4 | Probar el endpoint con la app V2 (lectura y una escritura de prueba) | Antes de dejar que nada más escriba |
+| 4 | Probar el endpoint con la app V2 (lectura y una escritura de prueba, incluida una de «Dios te habla»: se guarda en la página de Inicio, así que antes hay que comprobar que *Ajustes → Lectura* tiene una página estática) | Antes de dejar que nada más escriba |
 | 5 | Activar el importador del **podcast**, «Simular»; después «Sincronizar solo este» (un canal) | Es el que ya funciona; sirve de termómetro |
 | 6 | Activar el importador de **vídeos**, «Simular», luego sincronizar; revisar el Estado (semáforo) | Depende de la clave |
 | 7 | Activar el snippet de **tipos de seminario** y ejecutar el relleno una vez (`tt_sem_tipo_relleno=1`) | Necesita que las fichas de Seminarios existan |
-| 8 | Activar **`tt-misa-lecturas.php`** y **`tt-salmo-del-dia.php`**. Con migración entera el número de la entrada «Conecta cada Día» (3572 en Local) **se conserva**; comprobar `tt_conecta_page_id` y que «Misa — Lecturas» y «Conecta — Homilía» siguen asignados a esa entrada | Dependen de esa entrada y de que el podcast **Salmos** ya esté importado |
+| 8 | Activar **`tt-misa-lecturas.php`** y **`tt-salmo-del-dia.php`**. Con migración entera el número de la entrada «Conecta cada Día» (**5514 en Local**; la 3572 de antes ya no existe) **se conserva**; comprobar `tt_conecta_page_id` y que «Misa — Lecturas» y «Conecta — Homilía» siguen asignados a esa entrada | Dependen de esa entrada y de que el podcast **Salmos** ya esté importado |
 | 9 | Pasar `tt-salmo-verificar-episodios.php` (solo lectura: falta o sobra algún «Salmo N» del 1 al 150) y probar a mano `?tt_misa_ahora=1` y `/wp-json/tiritaito/v1/salmo/sync` | Antes de dejar actuar a las tareas programadas |
 | 10 | Solo entonces, comprobar el programador (próximas sincronizaciones) | Que no se ejecute antes de tiempo |
 
@@ -320,6 +320,7 @@ Snippets sueltos: Code Snippets exporta en **JSON** o **PHP** (⚠️ verificar 
 
 - [ ] **Copias de la web vieja:** JetBackup con copia reciente; copia propia (archivos y base de datos) en dos sitios y **abierta con éxito en Local**; descarga cronometrada
 - [ ] Rastreo de Screaming Frog hecho y tabla de 301 preparada
+- [ ] **`tt_conecta_page_id` apunta a una entrada que existe** (5514 en Local) y *Ajustes → Lectura* tiene una página estática de Inicio (de ellas dependen Misa y «Dios te habla»); comprobado el valor de «Disable Code Block Encoding» (Misa, «Habla por la palabra», «Elige tu santo» y el selector de Conecta van en Code Block)
 - [ ] Local limpio; auditoría de Code Blocks sin `LOCAL !!`; plugins sobrantes fuera; contraseña de administrador cambiada; sincronización manual de importadores en los días previos
 - [ ] **Los dos SQL (`staging.` y `www.`) generados**, con 0 coincidencias del dominio de Local, y `wp-content` empaquetado
 - [ ] **Espacio:** medido el tamaño de la web nueva; tras retirar la vieja debe haber sitio para el zip y los archivos descomprimidos (el doble del tamaño de la web nueva)
@@ -508,7 +509,7 @@ La restauración completa **no se puede ensayar** sin retirar la web vieja. Lo q
 | 3 | ¿Algún Code Block lleva el dominio de Local dentro? ¿Cuál es hoy el valor de «Disable Code Block Encoding»? | Sección 4.4 |
 | 4 | ¿Cuánto pesa la web nueva y cuánto tarda restaurar la vieja? | Los tiempos del día D y la hora límite |
 | 5 | ¿La licencia de Avada distingue la ruta (`/blog/`) o solo el dominio? | Sección 4.7 (en el peor caso, se reactiva en My Avada) |
-| 6 | ¿Qué orígenes permite el CORS del snippet central? ¿Usa el semáforo `TT_WRITE_TOKEN` como constante? | Pruebas de V2 en el ensayo |
+| 6 | ¿Usa el semáforo del importador de vídeos `TT_WRITE_TOKEN` como constante? (el CORS ya está revisado: `*`) | Pruebas de V2 en el ensayo |
 | 7 | ¿Dónde viven `PREPARAR_MIGRACION_LOCAL.md` y `audit-code-blocks.php`? No constan en el árbol del README | Que el equipo los encuentre el día de preparar Local |
 | 8 | ¿Se lanza con Adapta RGPD, con otro aviso o sin ninguno? ¿Qué se queda de Jetpack? | Requisitos de la Sección 5 |
 | 9 | ¿Raiola permite editar `wp-config.php` para poner la clave de YouTube? | Importadores |
