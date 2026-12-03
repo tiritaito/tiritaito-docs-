@@ -2,7 +2,7 @@
 **Repositorio de documentación técnica y de producto para la reconstrucción de Tiritaito.com**
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
-*Actualizado el 1 de diciembre de 2026: documentación de Avada unificada en tres documentos (29 nov), equipo y Proyectos de Claude unificados en uno, nuevo documento de lanzamiento y 13 documentos movidos a `historico/`.*
+*Actualizado el 2 de diciembre de 2026: documentación de Avada unificada en tres documentos (29 nov), equipo y Proyectos de Claude unificados en uno, nuevo documento de lanzamiento (que absorbe `MIGRACION_CONTENIDO.md`) y 14 documentos movidos a `historico/`.*
 
 ---
 
@@ -30,9 +30,9 @@ tiritaito-docs/
 │   └── ALCANCE_WEB_NUEVA.md
 ├── 02-metodologia/
 │   ├── METODOLOGIA_CONSTRUCCION.md
-│   ├── MIGRACION_CONTENIDO.md
 │   ├── LANZAMIENTO_WEB_NUEVA.md             ← nuevo, 1 diciembre 2026 — plan oficial del lanzamiento
 │   │                                            (jornada única), recoge toda la investigación de migración
+│   │                                            y, desde el 2 dic, la decisión de contenido (§4.15)
 │   └── investigaciones/                     ← informes de investigación previos a una decisión de
 │       ├── TIRITAITO_MUSIC_WEB_NUEVA.md         arquitectura, no documentos de referencia viva —
 │       ├── SEMINARIOS_VIDEOS_WEB_NUEVA.md       se consultan, no se editan
@@ -50,8 +50,8 @@ tiritaito-docs/
 │   ├── CHULETA_ALVARO.md                    ← base de Proyecto 3, 7 y 9
 │   ├── CHULETA_CARLOTA.md                   ← base de Proyecto 4 y 6
 │   ├── CHULETA_CODIGO_AVADA.md              ← base de Proyecto 11
-│   ├── avada-custom-css.css                 ← archivo MAESTRO del CSS de mejoras de Avada (v022, 28 nov
-│   │                                            2026); manda sobre lo pegado en Avada → Options → Custom CSS
+│   ├── avada-custom-css.css                 ← archivo MAESTRO del CSS de mejoras de Avada (v024, confirmada el
+│   │                                            2 dic 2026); manda sobre lo pegado en Avada → Options → Custom CSS
 │   └── exports/
 │       ├── avada-global-options.json        (export saneado, sin credenciales — no incluye el CSS de mejoras)
 │       ├── claves_conocidas.json            (línea base de claves para detectar drift)
@@ -86,6 +86,7 @@ tiritaito-docs/
     ├── CONFIGURACION_PROYECTOS_CLAUDE_Y_GITHUB.md
     ├── ALCANCE_WEB_NUEVA_v1.md
     │   ── movidos el 29/11/2026 (sustituidos por los tres documentos de Avada y por el de equipo) ──
+    │   ── y el 2/12/2026: MIGRACION_CONTENIDO.md (sustituido por LANZAMIENTO_WEB_NUEVA.md §4.15) ──
     ├── GUIA_AVADA_LOCAL.md · TIPOGRAFIA_AVADA.md · CATALOGO_ELEMENTOS_AVADA.md · CUADERNO_DEL_CONSTRUCTOR.md
     ├── GUIA_ANADIR_MOLDE_NOVEDADES.md · HOMBRES_DE_DIOS_ESTRUCTURA.md · PODCAST_ESTRUCTURA.md
     ├── VIDEOS_ESTRUCTURA.md · ORACIONES_ESTRUCTURA.md · conecta_estructura.md
@@ -104,8 +105,7 @@ tiritaito-docs/
 | `TIRITAITO_FOR_CREATORS_VERSIONS.md` | `00-nucleo-tecnico/` | Qué es y cómo funciona la PWA de editores, V1 vs V2, dónde vive cada archivo en GitHub, formato de changelog, alcance confirmado por versión, especificación técnica de cada módulo | Hno A | Hno A | Media — cada versión nueva de la app |
 | `ALCANCE_WEB_NUEVA.md` | `01-producto/` | Qué secciones tiene la web nueva y con qué prioridad | Hna C | Hna C | Alta mientras se decide el alcance |
 | `METODOLOGIA_CONSTRUCCION.md` | `02-metodologia/` | Diagnóstico técnico heredado + dónde vive cada pieza de contenido ya decidida y su estado. ⚠️ Duplica en parte a `SISTEMAS_ACF.md`: pendiente decidir si se archiva | Hno A, Hna C | Hno C (investigación) | Media |
-| `MIGRACION_CONTENIDO.md` | `02-metodologia/` | Qué contenido de la web vieja migrar, cuál recrear, plan de SEO. ⚠️ Pendiente: sustituir su aviso del 14/11 por una referencia a `LANZAMIENTO_WEB_NUEVA.md` | Hna C, Hno A, Carlitos | Hno C (investigación) | Media |
-| `LANZAMIENTO_WEB_NUEVA.md` | `02-metodologia/` | **Nuevo, 1/12/2026.** Cómo se pasa la web nueva de Local a producción en una jornada: decisiones, hallazgos, requisitos, día D (retirada, ensayo, GO/NO-GO, promoción), vuelta atrás, qué mirar en cPanel y qué se vigila después | Carlitos, Hno A, Hna C | Hno C (investigación) | Alta hasta el lanzamiento; después pasa a constancia |
+| `LANZAMIENTO_WEB_NUEVA.md` | `02-metodologia/` | **Nuevo, 1/12/2026.** Qué contenido se migra (Sección 4.15, absorbe `MIGRACION_CONTENIDO.md`) y cómo se pasa la web nueva de Local a producción en una jornada: decisiones, hallazgos, requisitos, día D (retirada, ensayo, GO/NO-GO, promoción), vuelta atrás, qué mirar en cPanel y qué se vigila después | Carlitos, Hno A, Hna C | Hno C (investigación) | Alta hasta el lanzamiento; después pasa a constancia |
 | `AVADA_BASE.md` | `03-guias-practicas/` | **Nuevo, 29/11/2026.** Cómo funciona Avada en nuestro entorno: principios de trabajo, Local y licencia, dos ordenadores, Layouts, decisiones de Global Options, tipografía, reglas y estado del CSS maestro, y lo que toca a Avada al pasar a producción | Hno A | Hno C (investigación) | Media — cuando una configuración global cambia o madura |
 | `AVADA_ELEMENTOS_Y_PATRONES.md` | `03-guias-practicas/` | **Nuevo, 29/11/2026.** «Tengo esta necesidad: ¿qué elemento de Avada la resuelve, cómo se configura y qué trampas hay?» — organizado por necesidad, con tres niveles de certeza (✅ 🔲 ❌). Su Sección 12 es el Cuaderno donde Álvaro anota hallazgos | Hno A (lo consulta antes de recomendar), Hna C (referencia opcional) | Hno A escribe, Hno C reconcilia | Media — crece según se prueban elementos |
 | `SISTEMAS_ACF.md` | `03-guias-practicas/` | **Nuevo, 29/11/2026.** Mapa de lo ya construido: Novedades, Hombres de Dios, podcast, vídeos de YouTube, Oraciones y novenas y Conecta cada día — con el nombre exacto de cada casilla, las piezas de Avada y las trampas ya pisadas | Hno A, Hna C | Hno C (investigación), a partir de lo que devuelvan las cuentas | Alta mientras se construye |
@@ -139,7 +139,7 @@ tiritaito-docs/
 | Hno A, sesión del podcast, de vídeos, de una novena o de Conecta cada día | `SISTEMAS_ACF.md` (ficha correspondiente) + `AVADA_ELEMENTOS_Y_PATRONES.md` |
 | Hna C, boceto de una sección nueva | Dibuja libre; `AVADA_ELEMENTOS_Y_PATRONES.md` Sección 6 es una referencia opcional, no un paso obligatorio. Para el boceto de una sección con sistema ya construido, la ficha de `SISTEMAS_ACF.md` explica qué hay |
 | Hna C, decisión de producto | `ALCANCE_WEB_NUEVA.md` |
-| Hna C, revisando qué migrar | `MIGRACION_CONTENIDO.md` |
+| Hna C, revisando qué migrar | `LANZAMIENTO_WEB_NUEVA.md` Sección 4.15 |
 | Hna C, avisos a los editores del día del lanzamiento | `LANZAMIENTO_WEB_NUEVA.md` (Secciones 6 a 8) |
 | Carlitos, coordinación | `EQUIPO_Y_PROYECTOS_CLAUDE.md` |
 | Carlitos, lanzamiento | `LANZAMIENTO_WEB_NUEVA.md` (Secciones 1, 5, 7 y 10) |
@@ -155,14 +155,14 @@ tiritaito-docs/
 
 | Pendiente | Dónde se resuelve | Bloquea a |
 |---|---|---|
-| **Subir a GitHub los documentos nuevos y mover a `historico/` los 13 sustituidos** (con `git mv`, y en el mismo commit sustituir este README) | Este README, estructura | Que el repositorio refleje la documentación vigente |
 | **Repegar en claude.ai las instrucciones de los Proyectos afectados, reconectar el GitHub de cada Proyecto y pulsar «Sync now»** (subir a GitHub no actualiza las instrucciones personalizadas) | `EQUIPO_Y_PROYECTOS_CLAUDE.md` Sección 12 | Que las cuentas trabajen con los documentos nuevos y no con los antiguos |
 | Confirmar que existen y están configurados el Proyecto 9 (cuenta de repuesto de construcción) y el Proyecto 11 (Código en Avada) con su bloque | `EQUIPO_Y_PROYECTOS_CLAUDE.md` Secciones 11.9 y 11.11 | Que el sistema de código en Avada funcione de verdad |
-| `MIGRACION_CONTENIDO.md`: sustituir su aviso del 14/11 por una referencia a `LANZAMIENTO_WEB_NUEVA.md` (no se ha actualizado en esta ronda) | `MIGRACION_CONTENIDO.md` | Que no quede un aviso anticuado sobre un plan de despliegue ya hecho |
+| Comprobar que `MIGRACION_CONTENIDO.md` (ya en `historico/`) no contenía nada que no esté en `LANZAMIENTO_WEB_NUEVA.md` Sección 4.15 (no tengo su contenido completo); repuntar las citas que le queden en las chuletas y en `EQUIPO_Y_PROYECTOS_CLAUDE.md` | `LANZAMIENTO_WEB_NUEVA.md` Sección 4.15 | Que no se pierda ninguna decisión de contenido |
 | Decidir si `METODOLOGIA_CONSTRUCCION.md` se archiva (duplica en parte a `SISTEMAS_ACF.md` y `AVADA_ELEMENTOS_Y_PATRONES.md`; hay que mantenerlo en dos sitios) | `METODOLOGIA_CONSTRUCCION.md` Sección 6 | Evitar mantenimiento doble |
 | Ubicar `PREPARAR_MIGRACION_LOCAL.md` y `audit-code-blocks.php` (los citan `LANZAMIENTO_WEB_NUEVA.md` y `AVADA_BASE.md`, pero no constan en el árbol de este README) | `LANZAMIENTO_WEB_NUEVA.md` Sección 11 | La preparación de Local para el lanzamiento |
 | Confirmar que `tt-salmo-del-dia.php` y `tt-salmo-verificar-episodios.php` están subidos a `apps/v2/` | `SISTEMAS_ACF.md` Sección 7 | Que el repositorio sea la copia de referencia de los snippets |
 | Confirmar si `01_CREATORS_APP.md` tenía contenido real en GitHub que no llegara a este Proyecto antes de darlo por eliminado | `TIRITAITO_FOR_CREATORS_VERSIONS.md` Sección 0 | Eliminación definitiva de ese archivo |
+| Actualizar `CHULETA_ALVARO.md`: sigue con Helvetica Neue en el cuerpo (la decisión del 23/10 es Poppins) y remite los widgets propios a un Code Snippet, mientras «Habla por la palabra» y «Elige tu santo» se montaron en un Code Block; decidir cuál es el criterio | `CHULETA_ALVARO.md` · `EQUIPO_Y_PROYECTOS_CLAUDE.md` Sección 11 | Que las cuentas de construcción no trabajen con criterios caducados |
 
 ### Lanzamiento
 
@@ -183,7 +183,7 @@ tiritaito-docs/
 
 | Pendiente | Dónde se resuelve | Bloquea a |
 |---|---|---|
-| **CSS maestro v022 — hallazgos sin resolver:** variables propias escritas con un solo guion (`-tt-r-web`, `-tt-chip-*`); el CSS y el script del selector de Conecta no están en el archivo (al migrar viaja lo pegado en Avada, no el maestro); dos mejoras con ID heredado (`#tt-conecta-tabs`, `#tt-toggle-intro`); archivo de 1207 líneas, 64 `!important` y rutas con dominio de Local | `AVADA_BASE.md` Sección 6.3 | Exportar para el lanzamiento con las dos copias idénticas |
+| **CSS maestro — hallazgos de la v022 a comprobar en la v024 (la vigente, confirmada el 2/12):** variables propias escritas con un solo guion (`-tt-r-web`, `-tt-chip-*`); el CSS y el script del selector de Conecta no están en el archivo (al migrar viaja lo pegado en Avada, no el maestro); dos mejoras con ID heredado (`#tt-conecta-tabs`, `#tt-toggle-intro`); archivo muy por encima del aviso de ~600 líneas (1207 en la v022, unas 1.600 según Álvaro en la v024), 64 `!important` y rutas con dominio de Local. Confirmar además que lo pegado en Avada y el archivo son idénticos (ya falló una vez en «Elige tu santo») y que el archivo v024 está subido a GitHub | `AVADA_BASE.md` Sección 6.3 | Exportar para el lanzamiento con las dos copias idénticas |
 | Aplicar la norma de 15 px (`--tt-r-web`) en Toggles, Forms y el botón, que siguen en 10 px | `AVADA_BASE.md` Sección 4 | Bordes coherentes en elementos nuevos |
 | **Tipografía:** ✅ hecho (6 sets, Poppins subida, escala v1.5). Pendiente sin urgencia: reparar 24 variables con nombre en español (`--awb-tipografía…`), márgenes de H1–H6 con coma decimal, acordeón en Helvetica, 9 H1 en el carrusel de santos, comprobar que ya no se pide Google Fonts; avisar a Carlota (Poppins, 4 niveles de texto); mirar la home en un móvil real | `AVADA_BASE.md` Secciones 5.7 | Cerrar la tipografía de la web nueva |
 | Saneador: añadir el vaciado del campo `custom_css` del export | `AVADA_BASE.md` Sección 2.4 | Un export que no arrastre el CSS entero |
@@ -197,16 +197,16 @@ tiritaito-docs/
 
 | Pendiente | Dónde se resuelve | Bloquea a |
 |---|---|---|
-| Revisión final de `ALCANCE_WEB_NUEVA.md` con Hna C | `ALCANCE_WEB_NUEVA.md` | Fase 2 de `ARQUITECTURA_Y_ROADMAP.md`; método definitivo de `MIGRACION_CONTENIDO.md` |
+| Revisión final de `ALCANCE_WEB_NUEVA.md` con Hna C | `ALCANCE_WEB_NUEVA.md` | Fase 2 de `ARQUITECTURA_Y_ROADMAP.md` |
 | Alcance completo de V2 de Tiritaito for Creators (solo Novedades y Devocional parcial confirmados) | `TIRITAITO_FOR_CREATORS_VERSIONS.md` Sección 5 | Construcción de cualquier módulo nuevo |
-| **Tip y Promesa del día:** reabierto el 14/11 — decidir diseño de datos (dónde se guarda, formato, qué se ve si ese día no se subió nada) y reponer la UI en la app | `ALCANCE_WEB_NUEVA.md` §4.D · `00_CORE.md` §3.1 | «Dios te habla» en la home |
-| **Habla por la palabra:** Opción C decidida (vista previa genérica + compartir como imagen, enlace propio por cita y QR); Carlitos infraestructura, Carlota diseña, Álvaro construye | `METODOLOGIA_CONSTRUCCION.md` Sección 3 | «Dios te habla» |
-| **Novedades con molde y ocultar real:** API probada en Local (4/11). Pendiente: probar la app v2-07 en el navegador; comprobar la purga de LiteSpeed; subir v2-07 a GitHub (HTML + PHP + changelog) y «Sync now»; instalar en producción (crear `molde` y `categoria` en ACF, snippet, backfill, `WP_BASE`, token); Álvaro y Carlota diseñan los moldes | `TIRITAITO_FOR_CREATORS_VERSIONS.md` §6 · `SISTEMAS_ACF.md` §2 | Que Novedades se vea en la web pública con sus moldes |
+| **Tip y Promesa del día:** reabierto el 14/11. Carlitos trae su informe el 3/12; hasta entonces decidir diseño de datos (dónde se guarda, formato, qué se ve si ese día no se subió nada) y reponer la UI en la app | `ALCANCE_WEB_NUEVA.md` §4.D · `00_CORE.md` §3.1 | «Dios te habla» en la home |
+| **Habla por la palabra (fase 1):** decisión de Carlitos (2/12): Off-Canvas «TT — Habla por la palabra» que se abre desde una imagen, cita al azar, «Guardar» (PDF A5) y «Compartir» que lleva a «Dios te habla» sin cita; sustituye a la Opción C del 5/11 (enlace por cita y QR). Falta: ancla `dios-te-habla` en la home; pruebas de compartir, móvil real y reabrir; excluir `tt-habla-js` de LiteSpeed y cambiar `RUTA_JSON` en producción; comprobar que las clases llevan prefijo `tt-`; revisar las citas 3, 4 y 10; el PDF es una imagen (no accesible); falta su ficha en `SISTEMAS_ACF.md` | Informe de Proyecto 3 (1/12) · `METODOLOGIA_CONSTRUCCION.md` Sección 3 | «Dios te habla» |
+| **Novedades — modelo hero (decidido el 2/12, sustituye al sistema de moldes):** CPT `novedad_hero` (casillas `nvh_*`) con Post Cards en carrusel a ancho completo, montado por Álvaro como prueba técnica. **Falta desvincular el CPT `novedades` antiguo de la app V2 y vincular `novedad_hero` al endpoint y a la app** (cambio de PHP y de app: hacen falta el snippet central y el HTML v2-07 actuales); decidir si el CPT antiguo se borra o queda dormido; acabar altura fija, caja translúcida, dos columnas y móvil; contrastar con un boceto de Carlota; probar con LiteSpeed. **Decisiones antes de tocar el PHP:** si el hero admite vídeo o solo imagen, si se mantiene ocultar (pasar a borrador), quién fija el orden del carrusel (no hay casilla de fecha) y si «Public» debe activarse para «View Dynamic Data As». `TIRITAITO_FOR_CREATORS_VERSIONS.md` §5-6, `SISTEMAS_ACF.md` §2 y `00_CORE.md` §3.3 siguen describiendo el sistema de moldes y hay que actualizarlos | Informe de Álvaro (2/12) · `TIRITAITO_FOR_CREATORS_VERSIONS.md` §6 · `SISTEMAS_ACF.md` §2 | Que los editores publiquen novedades desde la app y que se vean en la home |
 | Confirmar con Hno A tres avisos del PHP real: sin límite de peticiones, sin validación de tipo/tamaño en subidas, sin Biblioteca ni gestión de entradas | `TIRITAITO_FOR_CREATORS_VERSIONS.md` Sección 7.1 | Decidir si se restauran o si el sistema se queda así a propósito |
 | Montar Dynamic Content de **Devocional** (Virgen, Brisa, Lenguas) en Avada (backend ACF confirmado) | `SISTEMAS_ACF.md` Sección 7 | Que Conecta cada día se vea en la web pública |
 | **Hombres de Dios:** borrar en ACF las dos subcasillas sin uso de Discursos, confirmar Header y Footer del Layout y «Show in Nav Menus», decidir la barra de título, cargar los 12 santos reales y construir la portada o rotación (con Post Cards: Post Slider no lee CPT) | `SISTEMAS_ACF.md` Sección 3 | Cierre de la ficha y carga de contenido real |
 | **Ejército de Intercesores (página):** necesita un estudio nuevo antes de construirse (14/11). La tarjeta diaria ya vive en Conecta cada día | `ALCANCE_WEB_NUEVA.md` §4.G | Página del Ejército |
-| **Elige tu santo:** la mejora existe en el CSS maestro (82 imágenes correlativas), pero sigue sin decidirse dónde vive | `ALCANCE_WEB_NUEVA.md` §4.E | Montaje en una página |
+| **Elige tu santo:** montado como Off-Canvas tipo Popup en una página de prueba (28/11), con 82 imágenes; la ubicación sigue sin decidirse; falta su ficha en `SISTEMAS_ACF.md`. Incidencia del 28/11: el CSS dejó de aplicarse hasta repegarlo (causa sin confirmar) | Informe de Álvaro (28/11) · `ALCANCE_WEB_NUEVA.md` §4.E | Montaje en una página |
 | **Libros:** registrar los campos y cómo se cargan los libros; decidir qué pasa con la PWA original al lanzar | `ALCANCE_WEB_NUEVA.md` §4.H | Mantenimiento de Libros |
 | **Vídeos de Seminarios:** datos listos (29 fichas); falta construir el panel «Más información» (Modal con 2 vídeos) y la entrada «Vídeos de los Seminarios», con el diseño de Carlota | `SISTEMAS_ACF.md` Sección 5 · `METODOLOGIA_CONSTRUCCION.md` Sección 3 | Boceto J v5 y la nueva entrada |
 | **Tiritaito Music / vídeos:** explicar el aviso «frenado: iba a retirar 22 de 64 fichas» (no pulsar «Aplicar de todos modos» antes de entenderlo ni de exportar); por qué YouTube tiene 70 vídeos y la web carga 64; vista previa real al compartir (solo en producción); semáforo en la app (Proyecto 5); retirar los generadores antiguos de YouTube de la app al migrar; área de Lenguas sin crear | `SISTEMAS_ACF.md` Sección 5 · `TIRITAITO_FOR_CREATORS_VERSIONS.md` §8 | Lanzamiento de Música y de la página de vídeos de Seminarios |
@@ -227,6 +227,7 @@ tiritaito-docs/
 | Post Cards filtra por valor de casilla | ✅ Funciona (26-27/10/2026) |
 | Plan de despliegue Local → producción | ✅ Documentado: jornada única (`LANZAMIENTO_WEB_NUEVA.md`) |
 | Unificación de la documentación de Avada y del equipo | ✅ 29/11/2026 (tres documentos de Avada y `EQUIPO_Y_PROYECTOS_CLAUDE.md`) |
+| Documentos nuevos subidos a GitHub y 14 sustituidos movidos a `historico/` (incluido `MIGRACION_CONTENIDO.md`) | ✅ 2/12/2026 |
 
 ---
 
