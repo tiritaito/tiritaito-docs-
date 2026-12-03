@@ -122,7 +122,25 @@ interno (`options_` + nombre del campo). Confirmado en el piloto del 22-23 julio
 🔲 Pendiente sin decidir: si conviene desactivar el autoload de los campos de texto largo
 (`virgen`, `brisa`, `homilia_texto`) — no verificado, sin datos reales que lo justifiquen.
 
-**`tt_tip_1` / `tt_tip_2` — reabierto el 14 noviembre 2026.** El «Tip del día» se había eliminado el 26 julio 2026; Carlitos lo reabre ahora **junto con la promesa del día**: se sube desde la app de Creators y se muestra en la Home («Dios te habla»), junto al generador de citas bíblicas (`ALCANCE_WEB_NUEVA.md` §4.D). 🔲 Diseño de datos sin decidir (dónde se guarda, en qué formato, qué se ve si ese día no se subió nada) y UI de la app por reponer: hasta entonces no dar nada por construido (Proyecto 5 la retiró en v2-06, sin verificar contra el HTML).
+**«Dios te habla» (Tip / Promesa) — resuelto el 3 diciembre 2026.** Lo que se reabrió el 14 noviembre (`tt_tip_1` / `tt_tip_2`) ya no existe: ahora es un módulo de la app (v2-08) que sube **un Tip o una Promesa al día** con las claves `tt_dgh_tipo`, `tt_dgh_imagen` y `tt_dgh_fecha`. **No viven en la Options Page** (las condiciones de Avada no leen Options Pages): viven en casillas de la página de Inicio, ver 3.1b.
+
+### 3.1b «Dios te habla» — Tip / Promesa del día (página de Inicio)
+
+| Casilla ACF (en la página de Inicio) | Tipo | Clave que usa la app (`/tiritaito/v1/datos`) |
+|---|---|---|
+| `dgh_tipo` | Select (`tip` / `promesa`), retorno Valor, sin valor por defecto (conviene «Permitir nulo») | `tt_dgh_tipo` (`"tip"`, `"promesa"` o `""`) |
+| `dgh_imagen` | Texto (URL de la imagen) | `tt_dgh_imagen` |
+| `dgh_fecha` | Texto (AAAA-MM-DD, no tipo Fecha) | `tt_dgh_fecha` |
+
+- **Grupo ACF:** «Dios te habla — Hoy», con regla de ubicación Page = Inicio.
+- **Por qué en la página y no en la Options Page:** las condiciones de Avada (Conditional Rendering) no leen las casillas de una Options Page; sí las de una página (comprobado por Álvaro el 2-3 dic).
+- **Cómo localiza el PHP la página de Inicio:** en tiempo de ejecución, con *Ajustes → Lectura* (`show_on_front` + `page_on_front`); su ID cambia entre Local y producción y no se escribe a mano. Si no hay página estática de inicio, o falta alguna de las tres casillas, POST responde **500** con un mensaje claro y no escribe nada; GET no falla (devuelve las tres claves vacías).
+- **Escritura:** `update_field()` por clave de campo (`field_…`) buscada por nombre entre los grupos de esa página, nunca entre los de la Options Page.
+- **Reglas del servidor (no cambian):** tipo fuera de «tip» / «promesa» / vacío → 400 «Tipo no válido…»; tipo no vacío sin imagen → 400 «Falta la imagen del Tip o de la Promesa.»; tipo no vacío sin fecha → fecha de hoy; «Quitar lo de hoy» manda `{tt_dgh_tipo:"", tt_dgh_imagen:""}`. Tras guardar se purga la caché.
+- ⚠️ **Hay que borrar** `dgh_tipo`, `dgh_imagen` y `dgh_fecha` del grupo de la Options Page «Devocional — Contenido Diario»: el PHP ya no los lee ni los escribe.
+- 🔲 **Sin decidir (producto):** qué ve el visitante si hoy no se ha subido nada; hoy se queda lo último subido, sea de la fecha que sea.
+- 🔲 **Sin probar:** el PHP contra el Local real (solo con un simulador), el comportamiento de `acf_get_field_groups( post_id )` en este ACF y la purga con LiteSpeed.
+
 
 ### 3.2 wp_options — lo que se queda igual
 
@@ -219,7 +237,7 @@ No son datos de ACF ni de `wp_options`: viven en `wp-content/uploads/` y viajan 
 
 | Pieza | Ruta | Detalle |
 |---|---|---|
-| Habla por la palabra | `/wp-content/uploads/citas/citas-biblicas-prueba.json` | 16 citas de prueba. El script (`tt-habla-js`, en un Code Block) lee la ruta de la constante `RUTA_JSON`: **cambiarla en producción** |
+| Habla por la palabra | `/wp-content/uploads/citas/citas-biblicas-cee.json` | 500 citas (ids 1 a 500). El `id` ya es opcional: si falta, el script usa la posición en el archivo. El script (`tt-habla-js`, en un Code Block) lee la ruta de la constante `RUTA_JSON`: **cambiarla en producción**. Sin comprobar: la licencia y el crédito del texto («cee») |
 | Elige tu santo | `/wp-content/uploads/santos/santo-001.webp` … `santo-082.webp` | 82 imágenes con numeración correlativa sin saltos; el script lleva `TOTAL = 82`. Para añadir santos: numerar sin saltos y cambiar `TOTAL` |
 
 Ambos scripts deben excluirse de minificar, combinar, aplazar y retrasar JavaScript en LiteSpeed (`AVADA_BASE.md` §6.4); queda por añadir `tt-habla-js` a esa lista.
@@ -244,7 +262,8 @@ Ambos scripts deben excluirse de minificar, combinar, aplazar y retrasar JavaScr
 | POST | `/tiritaito/v1/novedades` | `X-TT-Token` | Crea una novedad — el `id` lo asigna el servidor |
 | PUT | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Edita una novedad. `molde`, `categoria` y `activo` solo se tocan si se mandan; los demás campos, si no se mandan, se borran |
 | DELETE | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Elimina una novedad |
-| GET | `/tiritaito/v1/videos/estado` | `X-TT-Token` | Semáforo del importador de vídeos (color, días, filas, frenos, última ejecución). Snippet propio `apps/v2/tt-video-importador.php`, no el central. El semáforo se probó en la pantalla de Estado el 6 de noviembre (11 días = amarillo, 21 = rojo). 🔲 Pendiente que Proyecto 5 lo pinte en la app; usa `TT_WRITE_TOKEN` si está definida como constante — **verificar contra el snippet central** |
+GET:  Lee Devocional (ACF Options Page) + «Dios te habla» (casillas de la página de Inicio) + resto de wp_options (modo híbrido, ver Sección 3)
+POST: Guarda Devocional (ACF) + «Dios te habla» (página de Inicio, por clave de campo; 400/500 si no es válido) + resto de wp_options (modo híbrido)
 
 ⚠️ **Confirmado que ya NO existen en el backend actual (26 julio 2026):** las rutas
 `/tiritaito/v1/entradas` y `/tiritaito/v1/entrada/{id}` (gestión de posts normales desde la
