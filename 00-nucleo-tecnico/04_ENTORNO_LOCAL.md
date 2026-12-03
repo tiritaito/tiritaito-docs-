@@ -94,7 +94,9 @@ Esta tabla es el punto de partida del plan de lanzamiento (detalle en `INVESTIGA
 - [ ] Si el código incluye una URL o credencial, viene de aquí, no de `00_CORE.md`
 - [ ] Si el Local se ha recreado: el snippet del endpoint, los CPT (`novedades`, `episodio`, `temporada`, vídeos) y las Options Pages de ACF siguen existiendo — no darlos por hechos
 - [ ] Si la sesión usa dos ordenadores: seguir `AVADA_BASE.md` §2.3
-
+- [ ] `tt_conecta_page_id` apunta a una entrada que existe (5514 en Local): `wp option get tt_conecta_page_id`
+- [ ] *Ajustes → Lectura* tiene «Una página estática» con la página de Inicio (de ella depende «Dios te habla»)
+- [ ] Valor actual de «Disable Code Block Encoding» (*Avada → Opciones → Avanzado → Características*): debe estar sin marcar
 ---
 
 ## 7. Próximos pasos y preguntas abiertas
