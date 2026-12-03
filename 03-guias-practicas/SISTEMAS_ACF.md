@@ -270,15 +270,19 @@ Tabs rompía el diseño con bloques grandes. Ahora: **6 botones + 6 bloques norm
 |---|---|---|---|
 | **Ejército** | Options Page «Ejército — Contenido semanal» (grupo «TT — Ejército — Semana», 28 casillas: título, intenciones, vídeo e imagen × 7 días) | Siete columnas (lunes a domingo); un script enseña solo la de hoy (hora de Madrid). Vídeo como `https://www.youtube.com/watch?v=…` (no `youtu.be`), en ventana flotante | Se rellena una vez al año |
 | **Brisa, Virgen, Lenguas** | Options Page «Devocional — Contenido Diario» | `virgen`, `virgen_fecha` (obligatoria), `brisa`, `brisa_autor`, `lenguas_url` (en la API van con prefijo `tt_`) | La app, a diario. Si no se sube nada, se queda lo del día anterior |
-| **Misa — lecturas** | Evangelizo, automático | `tt-misa-lecturas.php` (v1.1, cada hora, todo-o-nada) → entrada «Conecta cada Día», grupo «Misa — Lecturas»: `misa_fecha`, `misa_primera`, `misa_primera_cita`, `misa_salmo`, `misa_salmo_cita`, `misa_segunda`, `misa_segunda_cita`, `misa_evangelio`, `misa_evangelio_cita`, `misa_fuente` (opcional) | Nadie |
+| **Misa — lecturas** | Evangelizo, automático | `tt-misa-lecturas.php` (**v1.2**, cada hora, todo-o-nada) → entrada «Conecta cada Día» (**ID 5514 en Local**), grupo «Misa — Lecturas»: `misa_fecha`, `misa_primera`, `misa_primera_cita`, `misa_salmo`, `misa_salmo_cita`, `misa_segunda`, `misa_segunda_cita`, `misa_evangelio`, `misa_evangelio_cita`, `misa_fuente` (opcional) y, nuevas en la v1.2 y opcionales, los títulos litúrgicos `misa_primera_titulo`, `misa_salmo_titulo`, `misa_segunda_titulo`, `misa_evangelio_titulo` | Nadie |
 | **Misa — homilía** | Options Page «Devocional» | `homilia_texto`, `homilia_audio`, copiadas a la entrada («Conecta — Homilía»: `cd_homilia_texto`, `cd_homilia_audio`) porque las condiciones no leen Options Pages. **Se vacía sola a las 48 h** sin renovar; sin fecha | La app |
 | **Salmo del día** | Evangelizo da el número; el audio es el episodio «Salmo N» del podcast Salmos | `tt-salmo-del-dia.php` → Options Page «Salmo del día»: `salmo_hoy_numero`, `salmo_hoy_titulo`, `salmo_hoy_audio_url`, `salmo_hoy_fecha` · endpoints `/tiritaito/v1/salmo/hoy` y `/salmo/sync` · guarda 7 días de adelanto | Nadie |
+
+**Misa v1.2 (3 dic 2026):** el título litúrgico («Lectura del libro de Isaías») se construye con la tabla `tt_misa_libros()` a partir del nombre del libro que da Evangelizo; si un libro no está en la tabla, **no inventa**: guarda el nombre tal cual y deja un `AVISO` en el registro. Si Evangelizo y la referencia discrepan en el número de una carta, manda la referencia. **El salmo se muestra como «Salmo responsorial» más las estrofas, sin la respuesta repetida** (Evangelizo no la incluye; decisión del 3 dic). Los textos fijos («Palabra de Dios», «Te alabamos, Señor», «Palabra del Señor», «Gloria a ti, Señor Jesús») no los guarda el snippet: son texto fijo en Avada. Si `tt_conecta_page_id` apunta a una entrada que no existe, el snippet escribe `ERROR` en el registro y no guarda en el vacío. ⚠️ La tabla de fórmulas está escrita de memoria: faltan por revisar profetas menores, Eclesiástico y Lamentaciones; la tiene que revisar alguien que conozca el leccionario español. Auditor sin escribir nada: `wp eval "echo tt_misa_auditar( 30 );"`.
+
+**Diagnóstico si falla (Site Shell de Local):** `wp option get tt_conecta_page_id` (debe devolver 5514) · `wp post meta get 5514 misa_fecha` (la fecha de hoy) · `wp option get tt_misa_log` · `wp cron event list` (debe salir `tt_misa_tick` cada hora) · `wp eval "echo tt_misa_sincronizar() ? 'OK' : 'FALLO';"` para forzarlo.
 
 **Salmo del día y los títulos del podcast (2 dic):** el snippet busca el episodio por una expresión que exige que el título **empiece por «Salmo N»**. La limpieza de títulos del importador del podcast (v1.2) no toca ese formato, y si Spotify trajera «23. Salmo 23» lo dejaría en «Salmo 23», que es el que el snippet encuentra. No cambies a mano esos títulos. Comprobación: `/wp-json/tiritaito/v1/salmo/sync` (`numero_hoy` coincide con el salmo de hoy; sin «AVISO: no hay episodio publicado» en el log) y `tt-salmo-verificar-episodios.php`.
 
 **Crédito en la web:** bajo las lecturas, «Lecturas: Evangelizo.org» con enlace, y debajo un texto que lee `misa_fuente` (oculto si está vacío). Permiso de Evangelizo: decidido el 25 nov que no hace falta pedirlo.
 
-**Datos de Local en producción:** la migración se hace importando la base de datos de Local, así que **la entrada «Conecta cada Día» conserva su ID (3572)** y también los grupos y las asignaciones. Solo hay que **verificar** que la opción `tt_conecta_page_id` apunta a ese ID y que «Misa — Lecturas» y «Conecta — Homilía» siguen asignados a esa entrada (en una revisión estaba asignado a otra y el editor mostraba las casillas vacías). Habría que indicar un ID nuevo solo en un WordPress limpio.
+**Datos de Local en producción:** la migración se hace importando la base de datos de Local, así que **la entrada «Conecta cada Día» conserva su ID (5514 en Local; la 3572 de antes ya no existe)** y también los grupos y las asignaciones. Solo hay que **verificar** que la opción `tt_conecta_page_id` coincide con el ID de la entrada **importada** y que «Misa — Lecturas» y «Conecta — Homilía» siguen asignados a esa entrada (en una revisión estaba asignado a otra y el editor mostraba las casillas vacías). Habría que indicar un ID nuevo solo en un WordPress limpio.
 
 **Trampas:**
 - Un **mismo identificador repetido** en varias columnas rompe el selector (pasó al duplicar columnas: siempre se veía el lunes). Al duplicar, cambia el ID.
@@ -288,6 +292,36 @@ Tabs rompía el diseño con bloques grandes. Ahora: **6 botones + 6 bloques norm
 - El aviso `ultimo_error` del Salmo sigue mostrando el error viejo tras recuperarse (cosmético). Los días sin salmo en el Reader (p. ej. un cántico) dejan las casillas vacías.
 - **El audio del Salmo no sonaba en Safari de Mac** (sí en Chrome), sin causa conocida. Probar en iPhone real antes de lanzar.
 - Quedan en la base el tipo de contenido y el grupo antiguos del Ejército (`ejercito_dia`): se borran cuando se dé por bueno el sistema nuevo. Quitar también el relleno grande (150/210 px) de columnas de las pruebas del Ejército.
+
+---
+
+## 7b. «Dios te habla» (home): Tip / Promesa, Habla por la palabra y Elige tu santo
+
+### Tip / Promesa del día
+| | |
+|---|---|
+| **App** | Módulo «Dios te habla» de la app V2 (v2-08): sube un Tip o una Promesa al día por `/tiritaito/v1/datos` (`TIRITAITO_FOR_CREATORS_VERSIONS.md` §7.2) |
+| **Casillas ACF** | Grupo «Dios te habla — Hoy», ubicación Page = Inicio: `dgh_tipo` (Select `tip` / `promesa`, retorno Valor, sin valor por defecto; conviene «Permitir nulo» para que guardar la página a mano en wp-admin no fuerce «tip»), `dgh_imagen` (Texto, URL), `dgh_fecha` (Texto AAAA-MM-DD) |
+| **Avada** | Dos Off-Canvas, «TT — DGH — Tip» y «TT — DGH — Promesa» (Display on Entire Site), cada uno con la imagen leída de `dgh_imagen`. En la columna derecha de «Dios te habla» hay dos imágenes; cada una lleva la condición `dgh_tipo` (tip / promesa) **puesta en la propia imagen, no en la columna**: solo se ve la que toca y la otra no deja hueco |
+| **Trampa** | Las condiciones de Avada **no leen las Options Pages**. Álvaro lo comprobó con la condición correcta y las casillas rellenas; con las casillas en la página de Inicio funciona. Por eso no viven en la Options Page |
+| **Pendiente** | Probar el PHP en el Local real; borrar `dgh_*` de la Options Page «Devocional»; decidir qué se ve si hoy no se ha subido nada (hoy se queda lo último subido; `dgh_fecha` existe para eso, pero Avada no la usa todavía); purga con LiteSpeed |
+
+### Habla por la palabra
+| | |
+|---|---|
+| **Piezas** | Off-Canvas «TT — Habla por la palabra» (tipo Popup, todo el sitio) abierto desde una Image; Title, 2 Text Block (cita y referencia), 3 Button y un Code Block con el script `tt-habla-js`. Citas: `/wp-content/uploads/citas/citas-biblicas-cee.json` (500) |
+| **Qué hace** | «Pide una palabra» (cita al azar distinta de la anterior), «Guarda tu palabra» (PDF A5) y «Compartir» (enlace a «Dios te habla», sin cita). Decisión de Carlitos del 2 dic; sustituye a la Opción C (enlace por cita y QR) |
+| **Ganchos CSS** | `tt-habla-abrir` (Image), `tt-habla-invitacion` (Title), `tt-habla-cita` y `tt-habla-referencia` (Text Blocks), `tt-habla-pedir`, `tt-habla-guardar` y `tt-habla-compartir` (Buttons). Los da Proyecto 11 |
+| **Trampa (3 dic)** | **Al sustituir o duplicar un elemento en Avada se pierde su Clase CSS.** Se perdieron las clases `tt-habla-*`, los botones quedaron como enlaces vacíos que suben al inicio de la página y el script no encontraba nada. El script ahora dice en la consola **cuál** falta. Si una pieza con script deja de actuar sin error, mirar primero la consola y las clases |
+| **Pendiente** | Ancla `dios-te-habla` en la home; pruebas en móvil real, tablet y menú de compartir; `RUTA_JSON` y exclusión de `tt-habla-js` de LiteSpeed en producción; el PDF es una imagen (no accesible); revisar las 500 citas contra la Biblia; licencia y crédito del texto («cee») |
+
+### Elige tu santo
+| | |
+|---|---|
+| **Piezas** | Off-Canvas tipo Popup «Elige tu santo» (página de prueba «Prueba — Elige tu santo»): Image con la clase `tt-santo-imagen` (sin enlace ni Lightbox), botón «Guardar imagen» con `tt-santo-guardar` (Button URL `#`) y un Code Block con el script. Imágenes: `/wp-content/uploads/santos/santo-001.webp` … `santo-082.webp`; en el script `TOTAL = 82` |
+| **Qué hace** | Al abrir sale un santo al azar; al pulsar la imagen (o Intro / Espacio) sale otro, sin repetir el anterior; «Guardar imagen» descarga el que se ve; si una imagen no carga, sale un mensaje y el botón se apaga |
+| **Incidencia (28 nov)** | Dejaron de aplicarse el centrado, el ancho y el redondeo: la clase estaba puesta pero no cargaba ninguna regla `tt-santo` en la web. Se resolvió **volviendo a pegar el CSS completo y vaciando la caché**. Causa sin confirmar (¿pegado incompleto o caché?) |
+| **Pendiente** | La ubicación sigue sin decidirse |
 
 ---
 
