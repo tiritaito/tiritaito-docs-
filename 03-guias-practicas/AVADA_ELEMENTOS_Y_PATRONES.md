@@ -305,6 +305,9 @@ Lo que ya está decidido y no cambia:
 | 4 | Lightbox dentro de un Modal | 🔲 Bloquea la construcción de Seminarios |
 | 5 | Soporte de **vídeo** en Novedades (la subida de una novedad `tipo=video` falló en septiembre; sin diagnosticar) | 🔲 No darlo por confirmado |
 | 6 | El elemento Video reapareció solo en una novedad tras devolverla a «Estándar» | ⚠️ Causa sin aclarar |
+| 7 | **Al sustituir o duplicar un elemento se pierde su Clase CSS.** Los scripts y estilos con ganchos `tt-` dejan de actuar sin avisar (en «Habla por la palabra» los botones quedaron como enlaces vacíos). Mirar primero la consola y comprobar las clases | ✅ Resuelto el 3 dic 2026 restaurando las clases `tt-habla-*`; queda como aviso general |
+| 8 | **Conditional Rendering puesto en la propia Imagen** (no en la columna) con un campo de la página de Inicio (`dgh_tipo`): solo se ve la que toca y la otra no deja hueco. Con casillas de una Options Page, la misma condición no funciona (ya figura en 2.4) | ✅ Probado en Local (Álvaro, 3 dic 2026); no resuelve la pregunta 3 (Columna entera) |
+| 9 | CSS de «Elige tu santo» que dejó de aplicarse hasta volver a pegar el archivo completo y vaciar la caché | ⚠️ Causa sin confirmar (¿pegado incompleto o caché?); refuerza que lo pegado en Avada y el archivo maestro deben ser idénticos |
 
 *Las entradas ya resueltas y trasladadas están en las Secciones 2–9 de este documento.*
 
