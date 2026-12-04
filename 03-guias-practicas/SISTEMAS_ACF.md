@@ -40,30 +40,30 @@
 
 ---
 
-## 2. Novedades (home)
+## 2. Novedades (home) — modelo hero
 
 | | |
 |---|---|
-| **Tipo de contenido** | `novedades` · `public => false` · `show_ui => true` · `show_in_rest => true` · `show_in_nav_menus => true` (sin esto no sale en los selectores de Avada) |
-| **Casillas (10)** | `tipo` (Texto: `imagen` / `video`) · `media_url` (**Texto**, no Imagen) · `texto` · `enlace` · `fecha` (Ymd) · `activo` (Verdadero/Falso) · `titulo` · `categoria` (Select, retorno Valor) · `molde` (Select, retorno Valor, **defecto `estandar`**) · `imagen` (sin uso) |
-| **Escribe** | La app Tiritaito for Creators, por `tiritaito/v1/novedades` (nunca por `/wp/v2/posts`) |
-| **Lee Avada** | **Un solo Post Card** («novedades movil») con un bloque por molde |
+| **Tipo de contenido** | `novedad_hero` · creado desde ACF Pro (no lo registra el snippet) · `Public` apagado · REST activado · soporta solo título · sin archivo. Sustituye al tipo `novedades` y a su sistema de moldes (retirado el 3 dic 2026) |
+| **Casillas (5)** | `nvh_imagen_url` (Texto, URL) · `nvh_titulo` (Texto) · `nvh_texto` (Área de texto) · `nvh_enlace` (URL) · `nvh_boton` (Texto, «Ver más») |
+| **Escribe** | La app Tiritaito for Creators por `tiritaito/v1/novedades` (nunca por `/wp/v2/posts`) |
+| **Lee Avada** | Post Cards en layout Carousel con el molde «TT — Novedad Hero — Tarjeta»; **ordenado por fecha descendente** |
 
-**Cómo funcionan los moldes:** cada bloque lleva Conditional Rendering *ACF Field `molde` igual a …*. Un molde que ninguna novedad usa no se pinta ni deja hueco. Los rótulos fijos («Nuevo seminario») pertenecen al molde; la novedad solo aporta foto, título, texto, enlace y categoría.
+**Orden y visibilidad:** la `fecha` de la app es la fecha de publicación de la entrada y ordena el carrusel (la más reciente primero). Ocultar = pasar a borrador (Post Cards solo pinta publicadas; si algo oculto sigue saliendo, es caché).
 
-**Añadir un molde (Álvaro):**
-1. ACF → Novedades — Campos → `molde` → Opciones: una línea `valor : Etiqueta` (minúsculas, sin espacios ni tildes, guion bajo). Guardar.
-2. Post Card de la home → añadir un bloque con el diseño, conectar cada pieza a su casilla y poner la condición `molde` = ese valor.
-3. Probar con una novedad de prueba, **Avada → Options → Performance → Reset Avada Caches**, abrir en incógnito en las tres pantallas y comprobar que al cambiar de molde el bloque desaparece sin hueco.
+**Molde de la tarjeta (Álvaro, 2 dic):** Container a 100 % Width, padding 0; columna grande con la foto como Background Image dinámica («ACF Text» → `nvh_imagen_url`, Cover y Center); dentro, columna anidada con fondo translúcido y padding 30 px con Title (`nvh_titulo`), Text Block (`nvh_texto`) y Button (`nvh_enlace`, texto `nvh_boton`).
 
 **Trampas:**
-- Nunca cambies ni borres el valor de un molde que ya use una novedad: la tarjeta sale en blanco.
-- Una novedad sin molde sale en blanco: por eso `molde` tiene valor por defecto en ACF y en el PHP.
-- **Ocultar = pasar a borrador** (`activo = false`). No hace falta filtro ni hook: Post Cards solo pinta publicadas. Si algo oculto sigue saliendo, es caché.
-- El `PUT` borra los campos que la app no manda (salvo `molde`, `categoria`, `activo`): la app debe mandar el objeto completo.
-- El elemento Video reapareció solo en una novedad tras devolverla a «Estándar» (causa sin aclarar; no afecta a la prueba).
+- El **Avada Slider no es dinámico**: no se conecta a ACF ni a un CPT. La vía nativa es Post Cards en Carousel (el Post Slider tampoco lee CPT).
+- Al montar el molde, la web pública salió con las tarjetas **vacías** y se arregló sin saber qué lo resolvió. Si reaparece: nombre exacto de la casilla, tipo de contenido dinámico (¿«ACF Text» o «Custom Field»?) y entrada guardada y publicada.
+- «Minimum Height» no aparece en la pestaña Design de la columna; sí en el Container: la altura fija de la tarjeta se pone ahí.
+- Nunca se guarda una casilla por nombre en una entrada nueva: usar la clave de campo (el PHP lo hace).
 
-**Sin confirmar:** si una **Columna o Nested Columns entera** admite Conditional Rendering (decide si basta un bloque por molde o hay que poner la condición en cada elemento; el primer molde real de Álvaro lo decide) · cuatro moldes o más en el mismo Post Card · rendimiento con muchos moldes · la app v2-07 en el navegador · la purga de LiteSpeed.
+**Qué desaparece:** molde, categoría y vídeo. El grupo ACF «Novedades — Campos» (molde, categoría…) queda huérfano y se borra a mano; las entradas del tipo viejo quedan en la base de datos hasta que se borren.
+
+**Puente temporal para la app v2-08:** `GET /novedades/opciones` devuelve un único molde «hero» y ninguna categoría; POST/PUT ignoran `molde` y `categoria`. Se quita con la app v2-09.
+
+**Sin confirmar:** si `Public` apagado impide que `novedad_hero` salga en «View Dynamic Data As» · si una **Columna entera** admite Conditional Rendering · segunda imagen a la derecha (`nvh_imagen2_url`, sin decidir) · dos columnas dentro de una columna con fondo (plan B: un Container con dos columnas y la foto de fondo en el Container) · altura fija, caja translúcida, texto blanco y móvil · degradado y ángulo por breakpoint (requisito del 17 sept, sin ajuste nativo: traspaso a Proyecto 11) · LiteSpeed.
 
 ---
 
