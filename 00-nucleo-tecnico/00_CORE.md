@@ -221,10 +221,11 @@ Ambos scripts deben excluirse de minificar, combinar, aplazar y retrasar JavaScr
 | POST | `/tiritaito/v1/subir` | `X-TT-Token` | Sube archivo a la Biblioteca de Medios — ⚠️ sin validación de tipo MIME ni tamaño máximo en el propio endpoint (ver aviso más abajo) |
 | GET | `/tiritaito/v1/medios` | `X-TT-Token` | Lista Biblioteca de Medios — a diferencia de `/datos`, esta ruta pide token incluso para leer |
 | DELETE | `/tiritaito/v1/medio/{id}` | `X-TT-Token` | Elimina archivo permanente |
-| GET | `/tiritaito/v1/novedades` | Pública (con o sin token) | Sin token: solo las publicadas. Con `X-TT-Token`: publicadas y ocultas. Incluye `categoria` y `molde` |
-| GET | `/tiritaito/v1/novedades/opciones` | Pública | Opciones de molde y categoría leídas de ACF, y `molde_defecto` |
-| POST | `/tiritaito/v1/novedades` | `X-TT-Token` | Crea una novedad — el `id` lo asigna el servidor |
-| PUT | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Edita una novedad. `molde`, `categoria` y `activo` solo se tocan si se mandan; los demás campos, si no se mandan, se borran |
+GET /novedades:        Sin token: solo las publicadas. Con X-TT-Token: publicadas y ocultas. De la más reciente a la más antigua. Lee `novedad_hero`
+GET /novedades/opciones: PUENTE temporal para la app v2-08: un único molde «hero» y ninguna categoría. Se quitará con la app v2-09
+POST /novedades:       Crea una novedad (`novedad_hero`) — el id lo asigna el servidor. Solo imagen, fecha no futura; `molde` y `categoria` se ignoran
+PUT /novedades/{id}:   Edita una novedad. Objeto completo (imagen obligatoria); `boton` y `activo` solo se tocan si se mandan
+DELETE /novedades/{id}: Elimina una novedad
 | DELETE | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Elimina una novedad |
 GET:  Lee Devocional (ACF Options Page) + «Dios te habla» (casillas de la página de Inicio) + resto de wp_options (modo híbrido, ver Sección 3)
 POST: Guarda Devocional (ACF) + «Dios te habla» (página de Inicio, por clave de campo; 400/500 si no es válido) + resto de wp_options (modo híbrido)
