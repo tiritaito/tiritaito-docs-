@@ -154,53 +154,17 @@ interno (`options_` + nombre del campo). Confirmado en el piloto del 22-23 julio
 
 ### 3.3 CPT `novedades` — Custom Post Type propio
 
-⚠️ **Cambio del 2 de diciembre de 2026 (decisión de Carlitos):** la home deja de pintar `novedades` con el sistema de moldes y pasa a un CPT nuevo, `novedad_hero` (sección 3.3b). **El CPT `novedades` sigue vinculado a la app V2 hasta que se haga el cambio:** falta desvincularlo y vincular `novedad_hero` al endpoint y a la app (PHP + HTML v2-07). Hasta entonces, lo que se describe en esta sección es el backend de la app, no lo que pinta la home. 🔲 Sin decidir si el CPT `novedades` antiguo se borra o se deja dormido.
+### 3.3 CPT `novedad_hero` — Novedades de la home (modelo hero, 3 dic 2026)
 
-Sustituye por completo a la antigua clave `tt_novedades` de `wp_options`. Esquema completo
-en `TIRITAITO_FOR_CREATORS_VERSIONS.md` Sección 6 — no se repite aquí para no duplicar
-mantenimiento. 10 campos ACF por entrada (`tipo`, `media_url`, `texto`, `enlace`, `fecha`,
-`activo`, `titulo`, `categoria`, `molde` e `imagen`, esta última sin uso: la foto sale de `media_url`), gestionados vía endpoint propio `tiritaito/v1/novedades` (Sección 4),
-nunca vía `/wp/v2/posts`.
+Sustituye por completo al CPT `novedades` y a su sistema de moldes (retirado el 3 dic 2026: el PHP ya no lo registra). Esquema completo y contrato con la app en `TIRITAITO_FOR_CREATORS_VERSIONS.md` Sección 6.
 
-✅ **Registro del CPT, confirmado contra el PHP real (26 julio 2026):** `public => false`
-(no genera páginas propias públicas), `show_ui => true` (visible en wp-admin para revisar
-a mano), `show_in_rest => true` (necesario para que ACF y REST lo vean), `supports =>
-['title']`.
-
-**El campo `activo` oculta de verdad (desde el 4 de noviembre de 2026)** — revierte la
-decisión del 26 julio. `activo = false` pasa la entrada a **borrador** y deja de salir en la
-web (Post Cards solo pinta publicadas); `true` la devuelve a publicada. El endpoint lee el
-estado real de la entrada, no solo el campo. Las novedades ocultas solo se devuelven a quien
-manda `X-TT-Token`.
-
-**Campos `molde` y `categoria` (Select de ACF, retorno Valor):** sus opciones se leen de ACF,
-no están escritas en el PHP ni en la app. Añadir un molde nuevo = añadir una línea a las
-opciones del campo. `molde` debe tener valor por defecto (`estandar`): una novedad sin molde
-sale en blanco. Las claves `field_…` no se escriben en el PHP: se buscan por nombre en tiempo
-de ejecución, porque cambian entre Local y producción. Guía de construcción: `SISTEMAS_ACF.md` (ficha de Novedades).
-
-**Sanitizado por campo (confirmado 26 julio 2026):** cada campo de Devocional se limpia
-según lo que realmente contiene (texto largo, URL, o fecha con patrón `YYYY-MM-DD`
-validado por expresión regular) — a propósito, para evitar que `esc_url_raw()` se aplique
-a un nombre de persona o a una fecha y corrompa acentos (ej. "José María"). El mismo
-principio aplica a los campos de Novedades.
-
-**Endpoint GET (público) de lectura:** token GET `ttcr2026sanjoseyvirgenmaria` —
-🔲 probablemente sea el `TT_READ_TOKEN` mencionado en la investigación de integración
-Avada+Creators, sin nombre formal asignado en este documento; confirmar y renombrar la
-constante si es así.
-
-**Header:** `Cache-Control: no-store` · **CORS:** priority 15
-
-### 3.3b CPT `novedad_hero` — Novedades de la home (modelo hero, 2 dic 2026)
-
-Creado por Álvaro desde ACF Pro → Post Types (informe del 2 dic 2026). Independiente de `novedades`. **La app V2 todavía no escribe en él: se rellena desde wp-admin** (el enlace con el endpoint y la app está pendiente, ver 3.3).
-
-- **Registro:** plural «Novedades Hero», `Public` apagado, REST activado, soporta solo título, sin archivo.
-- **Grupo de casillas «TT — Novedad Hero»** (ubicación: tipo de contenido = Novedad Hero): `nvh_imagen_url` (Texto, URL de la foto) · `nvh_titulo` (Texto) · `nvh_texto` (Área de texto) · `nvh_enlace` (URL) · `nvh_boton` (Texto, valor por defecto «Ver más»). Propuesta sin decidir: `nvh_imagen2_url` (segunda imagen, a la derecha).
-- **Piezas de Avada:** molde de Post Card «TT — Novedad Hero — Tarjeta» (Container a 100 % Width, padding 0; columna con la foto como Background Image dinámica «ACF Text» → `nvh_imagen_url`; columna anidada translúcida con Title, Text Block y Button) y Post Cards en layout Carousel (1 columna, flechas, puntos, autoplay) dentro de un Container a 100 % Width.
-- **Estado:** foto, título, texto y botón dinámicos y carrusel de 3 novedades de prueba confirmados en la web pública. Pendiente: altura fija igual en todas las tarjetas, caja translúcida más pequeña, texto blanco, dos columnas y móvil; contrastarlo con un boceto de Carlota (se montó como prueba técnica); probarlo con LiteSpeed.
-- **Sin decidir al diseñar el enlace con la app:** si el hero admite vídeo o solo imagen; si se mantiene ocultar (pasar a borrador); quién fija el orden del carrusel (no hay casilla de fecha); si «Public» debe activarse para que aparezca en «View Dynamic Data As» (sin confirmar).
+- **Creación:** ACF Pro → Post Types (Álvaro, 2 dic): plural «Novedades Hero», `Public` apagado, REST activado, soporta solo título, sin archivo. **Lo registra ACF, no el snippet:** vive en la base de datos y viaja con ella al migrar.
+- **Grupo de casillas «TT — Novedad Hero»** (ubicación: tipo de contenido = Novedad Hero): `nvh_imagen_url` (Texto, URL de la foto) · `nvh_titulo` (Texto) · `nvh_texto` (Área de texto) · `nvh_enlace` (URL) · `nvh_boton` (Texto, «Ver más» por defecto). Propuesta sin decidir: `nvh_imagen2_url` (segunda imagen).
+- **Correspondencia con la app** (`/tiritaito/v1/novedades`): `titulo` → `nvh_titulo` y título de la entrada · `texto` → `nvh_texto` · `enlace` → `nvh_enlace` · `media_url` → `nvh_imagen_url` · `boton` → `nvh_boton` · `fecha` → **fecha de publicación de la entrada** (ordena el carrusel, la más reciente primero) · `activo:false` → entrada en **borrador** (sale de la web).
+- **Reglas del servidor:** solo imagen (un `tipo` «video» da 400); la imagen es obligatoria; una fecha futura o mal escrita da 400 (una fecha futura programaría la entrada y desaparecería); si falta el tipo `novedad_hero` o alguna casilla `nvh_*`, 500 claro y no se escribe nada (nunca se guarda por nombre: Avada no vería el valor). Escritura con `update_field()` por clave de campo buscada por nombre en el momento.
+- **Puente temporal para la app v2-08**, que todavía pide molde y categoría: `GET /novedades/opciones` devuelve un único molde «hero» y ninguna categoría, y POST/PUT aceptan e **ignoran** `molde` y `categoria`. Se quita cuando la app v2-09 esté repartida.
+- **Piezas de Avada:** molde de Post Card «TT — Novedad Hero — Tarjeta» (Container a 100 % Width, padding 0; columna con la foto como Background Image dinámica «ACF Text» → `nvh_imagen_url`; columna anidada translúcida con Title, Text Block y Button) y Post Cards en layout Carousel (1 columna, flechas, puntos, autoplay) ordenado por **fecha descendente**.
+- **Estado:** foto, título, texto y botón dinámicos y carrusel de 3 novedades de prueba confirmados en la web pública (Álvaro). PHP probado con simulador, **sin probar en el Local real**. Pendiente: app v2-09; altura fija, caja translúcida más pequeña, texto blanco, dos columnas y móvil; boceto de Carlota; LiteSpeed; borrar las entradas viejas y el grupo ACF «Novedades — Campos».
 
 ### 3.4 CPT `episodio`, `temporada` y taxonomía `canal` (podcast)
 
