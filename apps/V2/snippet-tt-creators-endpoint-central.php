@@ -3,6 +3,24 @@
    Entorno: Local (tiritaito-real.local) — NUNCA producción
    Token de escritura: X-TT-Token, comparado contra TT_WRITE_TOKEN
    Última actualización: 3 diciembre 2026 (Dios te habla — casillas en la página de Inicio)
+   Cambios del 3 diciembre 2026 (Novedades pasa al modelo hero):
+   - La home pinta el CPT `novedad_hero` (creado desde ACF Pro, casillas nvh_*).
+     Las rutas /tiritaito/v1/novedades LEEN y ESCRIBEN ahora ese tipo. El tipo
+     viejo `novedades` ya NO se registra aquí: desaparece el menú «Novedades» de
+     wp-admin (las entradas viejas quedan en la base de datos, sin borrarse)
+   - Correspondencia: titulo→nvh_titulo (y título de la entrada) · texto→nvh_texto
+     · enlace→nvh_enlace · media_url→nvh_imagen_url · boton→nvh_boton (opcional,
+     «Ver más» por defecto) · fecha→FECHA DE PUBLICACIÓN de la entrada (el
+     carrusel se ordena de más reciente a más antigua) · activo:false→borrador
+   - Solo imagen: tipo «video» da 400. Sin imagen da 400. Una fecha futura o mal
+     escrita da 400 (una fecha futura programaría la entrada y desaparecería)
+   - molde y categoria YA NO EXISTEN. Puente temporal para la app v2-08, que
+     todavía los pide: /novedades/opciones devuelve un único molde «hero» y
+     ninguna categoría; POST/PUT aceptan y IGNORAN molde y categoria.
+     QUITAR el puente cuando la app v2-09 (sin molde ni categoría, con «Texto del
+     botón» y solo imágenes) esté repartida
+   - Si falta el tipo `novedad_hero` o alguna casilla nvh_*: 500 claro y no se
+     escribe nada (nunca se guarda por nombre: Avada no vería el valor)
    Cambios del 3 diciembre 2026 (Dios te habla pasa de la Options Page a la
    página de Inicio):
    - Motivo: las condiciones de Avada (Conditional Rendering) NO leen las
@@ -100,18 +118,12 @@ add_action('init', function () {
 
 
 /* ============================================================
-   4. REGISTRO DEL CPT 'novedades'
+   4. CPT DE NOVEDADES
+   ------------------------------------------------------------
+   Desde el 3 dic 2026 este snippet YA NO registra ningún CPT de novedades.
+   `novedad_hero` se creó desde ACF Pro (ACF → Post Types) y vive en la base de
+   datos: viaja con ella al migrar. El tipo viejo `novedades` se retiró.
    ============================================================ */
-add_action('init', function () {
-    register_post_type('novedades', [
-        'label'        => 'Novedades',
-        'public'       => false,       // no genera páginas propias públicas
-        'show_ui'      => true,        // sí visible en wp-admin, para revisar a mano
-        'show_in_rest' => true,        // necesario para que ACF y REST lo vean
-        'supports'     => ['title'],
-        'menu_icon'    => 'dashicons-megaphone',
-    ]);
-});
 
 
 /* ============================================================
@@ -163,7 +175,7 @@ add_action('rest_api_init', function () {
     register_rest_route('tiritaito/v1', '/novedades/opciones', [
         'methods'             => 'GET',
         'callback'            => 'tt_novedades_opciones_listar',
-        'permission_callback' => '__return_true', // solo etiquetas de desplegable, nada sensible
+        'permission_callback' => '__return_true', // PUENTE para la app v2-08; sin datos sensibles
     ]);
 
     register_rest_route('tiritaito/v1', '/novedades', [
@@ -561,24 +573,13 @@ function tt_medio_borrar($request) {
 
 
 /* ============================================================
-   8. FUNCIONES — Novedades (conversión de fecha en la frontera)
+   8. FUNCIONES — Novedades (modelo hero: CPT `novedad_hero`)
    ============================================================ */
 
-// De Ymd (guardado en ACF) a YYYY-MM-DD (lo que espera la app)
-function tt_novedades_fecha_a_app($fecha_ymd) {
-    if (empty($fecha_ymd)) return '';
-    $dt = DateTime::createFromFormat('Ymd', $fecha_ymd);
-    return $dt ? $dt->format('Y-m-d') : '';
+// Casillas del grupo ACF «TT — Novedad Hero»
+function tt_novedades_campos_hero() {
+    return ['nvh_imagen_url', 'nvh_titulo', 'nvh_texto', 'nvh_enlace', 'nvh_boton'];
 }
-
-// De YYYY-MM-DD (lo que manda la app) a Ymd (lo que espera ACF)
-function tt_novedades_fecha_a_acf($fecha_app) {
-    if (empty($fecha_app)) return '';
-    $dt = DateTime::createFromFormat('Y-m-d', $fecha_app);
-    return $dt ? $dt->format('Ymd') : '';
-}
-
-/* ---------- Utilidades de Novedades (v2-07) ---------- */
 
 // Cuerpo JSON de la petición, siempre como array.
 // get_json_params() devuelve null si el cuerpo no es JSON válido; sin esto,
@@ -594,7 +595,7 @@ function tt_novedades_token_valido($request) {
     return !empty($t) && hash_equals((string) TT_WRITE_TOKEN, (string) $t);
 }
 
-// Definición de un campo ACF de Novedades, buscada POR NOMBRE.
+// Definición de una casilla ACF del hero, buscada POR NOMBRE.
 // Sin claves field_... escritas a mano: cambian entre Local y producción.
 function tt_novedades_campo_acf($nombre) {
     static $cache = [];
@@ -602,7 +603,7 @@ function tt_novedades_campo_acf($nombre) {
 
     $encontrado = null;
     if (function_exists('acf_get_field_groups') && function_exists('acf_get_fields')) {
-        foreach (acf_get_field_groups(['post_type' => 'novedades']) as $grupo) {
+        foreach (acf_get_field_groups(['post_type' => 'novedad_hero']) as $grupo) {
             $campos = acf_get_fields($grupo['key']);
             if (!is_array($campos)) continue;
             foreach ($campos as $campo) {
@@ -618,7 +619,7 @@ function tt_novedades_campo_acf($nombre) {
     // entrada, pedirlo a través de cualquier novedad existente.
     if (!$encontrado && function_exists('get_field_object')) {
         $ids = get_posts([
-            'post_type'   => 'novedades',
+            'post_type'   => 'novedad_hero',
             'post_status' => 'any',
             'numberposts' => 1,
             'fields'      => 'ids',
@@ -633,61 +634,46 @@ function tt_novedades_campo_acf($nombre) {
     return $encontrado;
 }
 
-// Opciones de un campo Select de ACF: ['valor' => 'Etiqueta', ...]
-function tt_novedades_opciones($nombre) {
-    $campo = tt_novedades_campo_acf($nombre);
-    if (!$campo || empty($campo['choices']) || !is_array($campo['choices'])) return [];
-    return $campo['choices'];
-}
-
-// Molde que se asigna si la app no manda ninguno: el valor por defecto del campo
-// en ACF y, si no hay, la primera opción. Así una novedad nunca se queda sin molde.
-function tt_novedades_molde_defecto() {
-    $campo = tt_novedades_campo_acf('molde');
-    if ($campo && !empty($campo['default_value'])) {
-        $d = is_array($campo['default_value']) ? reset($campo['default_value']) : $campo['default_value'];
-        if ($d !== false && $d !== '' && $d !== null) return (string) $d;
+// Antes de escribir nada: ¿existe el tipo y están las 5 casillas?
+// Devuelve '' si todo está bien o el mensaje de error (para un 500).
+function tt_novedades_comprobar_destino() {
+    if (!post_type_exists('novedad_hero')) {
+        return 'No existe el tipo de contenido «novedad_hero» (ACF → Post Types). No se guardó nada.';
     }
-    $claves = array_keys(tt_novedades_opciones('molde'));
-    return $claves ? (string) $claves[0] : '';
+    foreach (tt_novedades_campos_hero() as $nombre) {
+        if (!tt_novedades_campo_acf($nombre)) {
+            return 'No encuentro la casilla «' . $nombre . '» del tipo «novedad_hero»: ¿existe el grupo «TT — Novedad Hero» con ubicación en ese tipo? No se guardó nada.';
+        }
+    }
+    return '';
 }
 
-// Valida un valor contra las opciones del campo.
-// Devuelve: el valor limpio si es válido · '' si viene vacío · false si NO es válido.
-function tt_novedades_validar_opcion($nombre, $valor) {
-    $valor = sanitize_text_field((string) $valor);
-    if ($valor === '') return '';
-    $validos = array_map('strval', array_keys(tt_novedades_opciones($nombre)));
-    return in_array($valor, $validos, true) ? $valor : false;
-}
-
-// Guarda un campo usando su CLAVE (resuelta en el momento), con el nombre como
-// último recurso. Evita la trampa de update_field() por nombre en entradas nuevas.
+// Guarda una casilla usando su CLAVE (field_...), buscada por nombre en el momento.
+// Así ACF guarda también la referencia interna y Avada Dynamic Content la ve.
 function tt_novedades_guardar_campo($nombre, $valor, $post_id) {
     $campo = tt_novedades_campo_acf($nombre);
-    update_field($campo ? $campo['key'] : $nombre, $valor, $post_id);
+    if (!$campo || empty($campo['key'])) return false;
+    update_field($campo['key'], $valor, $post_id);
+    return true;
 }
 
-// Ocultar / mostrar de verdad: estado de la entrada + campo `activo` sincronizados.
-function tt_novedades_aplicar_activo($post_id, $activo) {
-    update_field('activo', (bool) $activo, $post_id);
-    wp_update_post([
-        'ID'          => $post_id,
-        'post_status' => $activo ? 'publish' : 'draft',
-    ]);
-}
-
-// Valor de un campo Select leído con get_field(). Si en ACF el Formato de
-// retorno es «Matriz» (array), get_field() devuelve ['value'=>..,'label'=>..]
-// y un (string) daría «Array». Aquí se normaliza siempre al valor.
-function tt_novedades_valor_select($v) {
-    if (is_array($v)) {
-        $v = isset($v['value']) ? $v['value'] : (reset($v) ?: '');
+// Fecha de la novedad (AAAA-MM-DD, la de la app) → fecha de publicación de la entrada.
+// Devuelve la fecha y hora locales 'Y-m-d H:i:s', o false si no es una fecha válida o
+// es futura (una fecha futura programaría la entrada y desaparecería de la web).
+// Hoy: la hora actual (así lo último subido sale primero). Otro día: las 12:00.
+function tt_novedades_post_date($fecha_app) {
+    if ($fecha_app === '') return current_time('Y-m-d H:i:s');
+    $dt  = DateTime::createFromFormat('!Y-m-d', $fecha_app);
+    $err = DateTime::getLastErrors();
+    if (!$dt || ($err && ($err['warning_count'] || $err['error_count'])) || $dt->format('Y-m-d') !== $fecha_app) {
+        return false;
     }
-    return is_scalar($v) ? (string) $v : '';
+    $hoy = current_time('Y-m-d');
+    if ($fecha_app > $hoy) return false;
+    return ($fecha_app === $hoy) ? current_time('Y-m-d H:i:s') : ($fecha_app . ' 12:00:00');
 }
 
-// Si hay LiteSpeed Cache, vaciar la caché para que ocultar/mostrar se note ya.
+// Si hay LiteSpeed Cache, vaciar la caché para que publicar/ocultar se note ya.
 // ⚠️ Sin probar: en Local no hay LiteSpeed. Si el plugin no existe, no hace nada.
 function tt_novedades_purgar_cache() {
     do_action('litespeed_purge_all');
@@ -697,19 +683,75 @@ function tt_novedades_error($mensaje, $estado = 400) {
     return new WP_REST_Response(['error' => $mensaje], $estado);
 }
 
-/* ---------- GET /novedades/opciones ---------- */
+// Valida y limpia el cuerpo de POST/PUT. Devuelve el array limpio o un WP_REST_Response (400).
+// `molde` y `categoria` se IGNORAN (puente para la app v2-08, ver la cabecera).
+function tt_novedades_validar($body) {
+    $limpio = [];
 
-function tt_novedades_opciones_listar($request) {
-    $salida = [];
-    foreach (['molde', 'categoria'] as $nombre) {
-        $lista = [];
-        foreach (tt_novedades_opciones($nombre) as $valor => $etiqueta) {
-            $lista[] = ['valor' => (string) $valor, 'etiqueta' => (string) $etiqueta];
+    // Solo imagen
+    if (array_key_exists('tipo', $body)) {
+        $tipo = tt_dgh_texto($body['tipo']);
+        if ($tipo === null || !in_array(sanitize_text_field($tipo), ['', 'imagen'], true)) {
+            return tt_novedades_error('Tipo no válido: las novedades solo admiten imagen.');
         }
-        $salida[$nombre] = $lista;
     }
-    $salida['molde_defecto'] = tt_novedades_molde_defecto();
-    return new WP_REST_Response($salida, 200);
+
+    // La imagen es obligatoria (la foto es el fondo de la tarjeta)
+    $limpio['media_url'] = esc_url_raw((string) tt_dgh_texto($body['media_url'] ?? ''));
+    if ($limpio['media_url'] === '') {
+        return tt_novedades_error('Falta la imagen de la novedad.');
+    }
+
+    // Fecha: vacía (o ausente) = no se pide; mal escrita o futura = 400
+    $limpio['fecha'] = sanitize_text_field((string) tt_dgh_texto($body['fecha'] ?? ''));
+    if ($limpio['fecha'] !== '' && tt_novedades_post_date($limpio['fecha']) === false) {
+        return tt_novedades_error('Fecha no válida: usa AAAA-MM-DD y no puede ser futura.');
+    }
+
+    $limpio['texto']  = sanitize_textarea_field((string) tt_dgh_texto($body['texto'] ?? ''));
+    $limpio['enlace'] = esc_url_raw((string) tt_dgh_texto($body['enlace'] ?? ''));
+    $limpio['titulo'] = sanitize_text_field((string) tt_dgh_texto($body['titulo'] ?? ''));
+
+    // Botón: opcional. Vacío o ausente = «Ver más»
+    $limpio['boton_enviado'] = array_key_exists('boton', $body);
+    $boton = sanitize_text_field((string) tt_dgh_texto($body['boton'] ?? ''));
+    $limpio['boton'] = ($boton !== '') ? $boton : 'Ver más';
+
+    return $limpio;
+}
+
+/* ---------- GET /novedades/opciones — PUENTE para la app v2-08 ---------- */
+// La app v2-08 pide molde y categoría y NO abre el formulario si no hay ningún
+// molde. En el modelo hero no existen: se devuelve un único molde «hero» y
+// ninguna categoría. Quitar cuando la app v2-09 esté repartida.
+function tt_novedades_opciones_listar($request) {
+    return new WP_REST_Response([
+        'molde'         => [['valor' => 'hero', 'etiqueta' => 'Hero (carrusel de la home)']],
+        'categoria'     => [],
+        'molde_defecto' => 'hero',
+    ], 200);
+}
+
+/* ---------- Una entrada → el objeto que espera la app ---------- */
+
+function tt_novedades_item($post) {
+    $id = $post->ID;
+    return [
+        'id'        => $id,
+        'tipo'      => 'imagen',
+        'media_url' => (string) get_field('nvh_imagen_url', $id),
+        'texto'     => (string) get_field('nvh_texto', $id),
+        'enlace'    => (string) get_field('nvh_enlace', $id),
+        'fecha'     => substr((string) $post->post_date, 0, 10),
+        // La verdad es el estado real de la entrada: así la app refleja siempre
+        // lo que de verdad sale en la web.
+        'activo'    => ($post->post_status === 'publish'),
+        'titulo'    => (string) get_field('nvh_titulo', $id),
+        'boton'     => (string) get_field('nvh_boton', $id),
+        // Puente v2-08 (ya no existen):
+        'categoria' => '',
+        'molde'     => 'hero',
+    ];
 }
 
 /* ---------- GET /novedades ---------- */
@@ -720,30 +762,15 @@ function tt_novedades_listar($request) {
     $con_token = tt_novedades_token_valido($request);
 
     $posts = get_posts([
-        'post_type'      => 'novedades',
+        'post_type'      => 'novedad_hero',
         'posts_per_page' => -1,
         'post_status'    => $con_token ? ['publish', 'draft'] : 'publish',
+        'orderby'        => 'date',
+        'order'          => 'DESC', // la más reciente primero (= orden del carrusel)
     ]);
 
     $resultado = [];
-    foreach ($posts as $post) {
-        $id = $post->ID;
-        $resultado[] = [
-            'id'        => $id,
-            'tipo'      => (string) get_field('tipo', $id),
-            'media_url' => (string) get_field('media_url', $id),
-            'texto'     => (string) get_field('texto', $id),
-            'enlace'    => (string) get_field('enlace', $id),
-            'fecha'     => tt_novedades_fecha_a_app(get_field('fecha', $id)),
-            // La verdad es el estado real de la entrada, no el campo ACF:
-            // así la app refleja siempre lo que de verdad sale en la web.
-            'activo'    => ($post->post_status === 'publish'),
-            'titulo'    => (string) get_field('titulo', $id),
-            'categoria' => tt_novedades_valor_select(get_field('categoria', $id)),
-            'molde' => tt_novedades_valor_select(get_field('molde', $id)),
-        ];
-    }
-
+    foreach ($posts as $post) $resultado[] = tt_novedades_item($post);
     return new WP_REST_Response($resultado, 200);
 }
 
@@ -752,45 +779,34 @@ function tt_novedades_listar($request) {
 function tt_novedades_crear($request) {
     $body = tt_novedades_body($request);
 
-    $tipo      = sanitize_text_field($body['tipo'] ?? '');
-    $media_url = esc_url_raw($body['media_url'] ?? '');
-    $texto     = sanitize_textarea_field($body['texto'] ?? '');
-    $enlace    = esc_url_raw($body['enlace'] ?? '');
-    $fecha_acf = tt_novedades_fecha_a_acf($body['fecha'] ?? '');
-    $titulo    = sanitize_text_field($body['titulo'] ?? '');
-    // Si la app no manda `activo`, la novedad nueva nace visible.
-    $activo    = array_key_exists('activo', $body) ? !empty($body['activo']) : true;
+    // Validar ANTES de crear nada (un 400 o un 500 no deben dejar una entrada a medias)
+    $d = tt_novedades_validar($body);
+    if ($d instanceof WP_REST_Response) return $d;
 
-    // Validar ANTES de crear nada (un 400 no debe dejar una entrada a medias)
-    $categoria = tt_novedades_validar_opcion('categoria', $body['categoria'] ?? '');
-    if ($categoria === false) {
-        return tt_novedades_error('Categoría no válida: no está entre las opciones del campo en ACF.');
-    }
-    $molde = tt_novedades_validar_opcion('molde', $body['molde'] ?? '');
-    if ($molde === false) {
-        return tt_novedades_error('Molde no válido: no está entre las opciones del campo en ACF.');
-    }
-    if ($molde === '') $molde = tt_novedades_molde_defecto();
+    $fallo = tt_novedades_comprobar_destino();
+    if ($fallo !== '') return tt_novedades_error($fallo, 500);
+
+    // Si la app no manda `activo`, la novedad nueva nace visible.
+    $activo     = array_key_exists('activo', $body) ? !empty($body['activo']) : true;
+    $fecha_hora = tt_novedades_post_date($d['fecha']);
 
     $post_id = wp_insert_post([
-        'post_type'   => 'novedades',
-        'post_status' => $activo ? 'publish' : 'draft',
-        'post_title'  => $titulo !== '' ? $titulo : ('Novedad ' . current_time('Y-m-d H:i')),
+        'post_type'     => 'novedad_hero',
+        'post_status'   => $activo ? 'publish' : 'draft',
+        'post_title'    => $d['titulo'] !== '' ? $d['titulo'] : ('Novedad ' . current_time('Y-m-d H:i')),
+        'post_date'     => $fecha_hora,
+        'post_date_gmt' => get_gmt_from_date($fecha_hora),
     ]);
 
     if (is_wp_error($post_id) || !$post_id) {
         return tt_novedades_error('No se pudo crear la novedad', 500);
     }
 
-    update_field('tipo', $tipo, $post_id);
-    update_field('media_url', $media_url, $post_id);
-    update_field('texto', $texto, $post_id);
-    update_field('enlace', $enlace, $post_id);
-    update_field('fecha', $fecha_acf, $post_id);
-    update_field('activo', $activo, $post_id);
-    update_field('titulo', $titulo, $post_id);
-    tt_novedades_guardar_campo('categoria', $categoria, $post_id);
-    tt_novedades_guardar_campo('molde', $molde, $post_id);
+    tt_novedades_guardar_campo('nvh_imagen_url', $d['media_url'], $post_id);
+    tt_novedades_guardar_campo('nvh_titulo',     $d['titulo'],    $post_id);
+    tt_novedades_guardar_campo('nvh_texto',      $d['texto'],     $post_id);
+    tt_novedades_guardar_campo('nvh_enlace',     $d['enlace'],    $post_id);
+    tt_novedades_guardar_campo('nvh_boton',      $d['boton'],     $post_id);
 
     tt_novedades_purgar_cache();
     return new WP_REST_Response(['id' => $post_id], 200);
@@ -802,54 +818,43 @@ function tt_novedades_editar($request) {
     $id = (int) $request['id'];
 
     $post = get_post($id);
-    if (!$post || $post->post_type !== 'novedades') {
+    if (!$post || $post->post_type !== 'novedad_hero') {
         return tt_novedades_error('Novedad no encontrada', 404);
     }
 
     $body = tt_novedades_body($request);
 
     // Validar primero: si algo no vale, no se escribe nada.
-    $molde = null;
-    if (array_key_exists('molde', $body)) {
-        $molde = tt_novedades_validar_opcion('molde', $body['molde']);
-        if ($molde === false) {
-            return tt_novedades_error('Molde no válido: no está entre las opciones del campo en ACF.');
-        }
-        if ($molde === '') $molde = tt_novedades_molde_defecto();
-    }
-    $categoria = null;
-    if (array_key_exists('categoria', $body)) {
-        $categoria = tt_novedades_validar_opcion('categoria', $body['categoria']);
-        if ($categoria === false) {
-            return tt_novedades_error('Categoría no válida: no está entre las opciones del campo en ACF.');
-        }
-    }
+    $d = tt_novedades_validar($body);
+    if ($d instanceof WP_REST_Response) return $d;
 
-    $tipo      = sanitize_text_field($body['tipo'] ?? '');
-    $media_url = esc_url_raw($body['media_url'] ?? '');
-    $texto     = sanitize_textarea_field($body['texto'] ?? '');
-    $enlace    = esc_url_raw($body['enlace'] ?? '');
-    $fecha_acf = tt_novedades_fecha_a_acf($body['fecha'] ?? '');
-    $titulo    = sanitize_text_field($body['titulo'] ?? '');
+    $fallo = tt_novedades_comprobar_destino();
+    if ($fallo !== '') return tt_novedades_error($fallo, 500);
 
-    update_field('tipo', $tipo, $id);
-    update_field('media_url', $media_url, $id);
-    update_field('texto', $texto, $id);
-    update_field('enlace', $enlace, $id);
-    update_field('fecha', $fecha_acf, $id);
-    update_field('titulo', $titulo, $id);
+    // Como siempre, el PUT es un objeto completo: lo que no se manda se borra
+    // (imagen, texto, enlace y título). El botón y `activo` solo se tocan si llegan.
+    tt_novedades_guardar_campo('nvh_imagen_url', $d['media_url'], $id);
+    tt_novedades_guardar_campo('nvh_titulo',     $d['titulo'],    $id);
+    tt_novedades_guardar_campo('nvh_texto',      $d['texto'],     $id);
+    tt_novedades_guardar_campo('nvh_enlace',     $d['enlace'],    $id);
+    if ($d['boton_enviado']) tt_novedades_guardar_campo('nvh_boton', $d['boton'], $id);
 
-    // molde, categoría y activo: solo se tocan si la app los manda.
-    // (Así una edición que no los incluya no los borra ni oculta la novedad.)
-    if ($molde !== null)     tt_novedades_guardar_campo('molde', $molde, $id);
-    if ($categoria !== null) tt_novedades_guardar_campo('categoria', $categoria, $id);
+    $cambios = ['ID' => $id];
     if (array_key_exists('activo', $body)) {
-        tt_novedades_aplicar_activo($id, !empty($body['activo']));
+        $cambios['post_status'] = !empty($body['activo']) ? 'publish' : 'draft';
     }
-
-    if ($titulo !== '') {
-        wp_update_post(['ID' => $id, 'post_title' => $titulo]);
+    if ($d['titulo'] !== '') {
+        $cambios['post_title'] = $d['titulo'];
     }
+    // La fecha solo se cambia si es distinta de la actual (si no, cada edición
+    // reharía la hora y cambiaría el orden del carrusel)
+    if ($d['fecha'] !== '' && $d['fecha'] !== substr((string) $post->post_date, 0, 10)) {
+        $fecha_hora = tt_novedades_post_date($d['fecha']);
+        $cambios['post_date']     = $fecha_hora;
+        $cambios['post_date_gmt'] = get_gmt_from_date($fecha_hora);
+        $cambios['edit_date']     = true;
+    }
+    if (count($cambios) > 1) wp_update_post($cambios);
 
     tt_novedades_purgar_cache();
     return new WP_REST_Response(['ok' => true], 200);
@@ -861,7 +866,7 @@ function tt_novedades_borrar($request) {
     $id = (int) $request['id'];
 
     $post = get_post($id);
-    if (!$post || $post->post_type !== 'novedades') {
+    if (!$post || $post->post_type !== 'novedad_hero') {
         return tt_novedades_error('Novedad no encontrada', 404);
     }
 
