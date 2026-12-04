@@ -655,7 +655,7 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
 
         </div>
       </div>
-      <div class="tt-footer-note">Tiritaito for Creators · v2-08 (Web Nueva / Local)<br>Ad maiorem Dei gloriam</div>
+      <div class="tt-footer-note">Tiritaito for Creators · v2-09 (Web Nueva / Local)<br>Ad maiorem Dei gloriam</div>
     </section>
 
     <!-- ───────── PÁGINA: RECURSOS ───────── -->
@@ -919,8 +919,7 @@ const S = {
   ytSubTab: 'musica',
   fiestaDias: [],
   fiestaBackendPendiente: false,
-  novedades: [],
-  novedadesOpciones: null
+  novedades: []
 };
 window.S = S;
 
@@ -1003,8 +1002,9 @@ function mensajeError(e) {
   if (st === '400') {
     let detalle = '';
     try { detalle = (JSON.parse(m.slice(m.indexOf(':') + 1).trim()) || {}).error || ''; } catch { /* cuerpo no JSON */ }
-    if (detalle.startsWith('Molde'))     return '❌ Ese molde ya no está disponible. Recarga la app y elige otro.';
-    if (detalle.startsWith('Categoría')) return '❌ Esa categoría ya no está disponible. Recarga la app y elige otra.';
+    if (detalle.startsWith('Tipo'))            return '❌ Las novedades solo admiten imágenes. Elige una imagen.';
+    if (detalle.startsWith('Falta la imagen')) return '❌ Falta la imagen de la novedad. Elige una e inténtalo de nuevo.';
+    if (detalle.startsWith('Fecha'))           return '❌ La fecha no es válida: no puede ser futura.';
     return '❌ Alguno de los datos no es válido. Revísalos e inténtalo de nuevo.';
   }
   if (st === '401') return '❌ No estás autorizada. Contacta con el equipo técnico.';
@@ -1638,84 +1638,34 @@ window.generarYPublicar = async (tipo) => {
    Type "novedades" (rest_base confirmado: "novedades"), con
    campos ACF. Decisión y razones completas: ver changelog v2-02.
 
-   CONTRATO DE DATOS CONFIRMADO CONTRA EL PHP REAL (v2-06, revisado
-   línea por línea en snippet-tt-creators-endpoint-central.php antes
-   de este cambio) — la app solo habla con tiritaito/v1/*, nunca con
-   /wp/v2/*:
+   CONTRATO (v2-09, modelo hero) — revisado contra el PHP del 3 dic 2026.
+   La app solo habla con tiritaito/v1/*, nunca con /wp/v2/*. Tipo de
+   contenido en el servidor: `novedad_hero`. Molde y categoría ya no existen.
 
-   GET  /tiritaito/v1/novedades/opciones   (v2-07, pública)
-     → { molde: [{valor, etiqueta}], categoria: [{valor, etiqueta}],
-         molde_defecto: <string> }  — leídas de ACF, nunca escritas en la app
-
-   GET  /tiritaito/v1/novedades   (con X-TT-Token: publicadas + ocultas)
-     → array de objetos, cada uno:
-       { id: <int, ID real del post>, tipo: "imagen"|"video",
-         media_url: <string>, texto: <string>, enlace: <string>,
-         fecha: "YYYY-MM-DD", activo: <bool, = entrada publicada>,
-         titulo: <string>, categoria: <string>, molde: <string> }
-
-   POST/PUT además aceptan molde y categoria (400 si no están entre las
-   opciones). activo:false pasa la entrada a borrador (sale de la web);
-   true la publica. El PUT sigue sin ser parcial para tipo, media_url,
-   texto, enlace, fecha y titulo: se manda siempre el objeto completo.
-
+   GET  /tiritaito/v1/novedades   (con X-TT-Token: publicadas + ocultas,
+        de la más reciente a la más antigua)
+     → [{ id, tipo:"imagen", media_url, texto, enlace, fecha:"YYYY-MM-DD",
+          activo, titulo, boton, categoria:"", molde:"hero" }]
    POST /tiritaito/v1/novedades
-     body: { tipo, media_url, texto, enlace, fecha, activo, titulo }
-     → { id: <int> }  (ID del post recién creado; si titulo llega
-        vacío, el PHP autogenera "Novedad " + fecha/hora como
-        post_title, pero el campo ACF titulo se guarda tal cual)
-
+     body: { media_url (obligatoria), titulo, texto, enlace, fecha, activo, boton }
+     → { id }
    PUT  /tiritaito/v1/novedades/{id}
-     body: { tipo, media_url, texto, enlace, fecha, activo, titulo }
-     → 200 OK
+     objeto completo (lo que no se manda se borra), salvo boton y activo
+     → { ok:true }
+   DELETE /tiritaito/v1/novedades/{id} → { ok:true }
 
-   DELETE /tiritaito/v1/novedades/{id}
-     → 200 OK
+   fecha = fecha de publicación de la entrada (ordena el carrusel); no puede
+   ser futura. activo:false = borrador. boton vacío = «Ver más».
+   400 (se reconocen por el inicio del texto): «Tipo…», «Falta la imagen…»,
+   «Fecha…». 500: falta el tipo novedad_hero o una casilla nvh_*.
 
-   Wrapper json() sigue tolerante a {data:[...]} por si acaso: ver
-   comentario en cargarNovedades().
+   Wrapper tolerante a {data:[...]}: ver cargarNovedades().
    ════════════════════════════════════════════════════════ */
 let novedadEditandoId      = null;
 let novedadArchivoPendiente = null;
 let novedadTipoPendiente    = null;
 let novedadMediaUrlActual   = null;
 let novedadActivoActual     = true;
-
-async function cargarNovedadesOpciones() {
-  // Moldes y categorías salen de ACF vía el endpoint: nunca van escritos en la app.
-  try {
-    const d = await wpFetch('/tiritaito/v1/novedades/opciones', { method: 'GET' });
-    const limpiar = l => Array.isArray(l) ? l.filter(o => o && typeof o.valor === 'string') : [];
-    const ops = {
-      molde: limpiar(d?.molde),
-      categoria: limpiar(d?.categoria),
-      molde_defecto: typeof d?.molde_defecto === 'string' ? d.molde_defecto : ''
-    };
-    if (!ops.molde.length) {
-      S.novedadesOpciones = null;
-      toast('⚠️ No hay moldes disponibles. Avisa al equipo técnico.', 'warn');
-      return false;
-    }
-    S.novedadesOpciones = ops;
-    return true;
-  } catch (e) {
-    S.novedadesOpciones = null;
-    toast(mensajeError(e), 'error');
-    return false;
-  }
-}
-
-function etiquetaOpcion(lista, valor) {
-  const o = (lista || []).find(x => x.valor === valor);
-  return o ? o.etiqueta : '';
-}
-
-function opcionesHtml(lista, seleccionado, conVacio) {
-  const vacio = conVacio ? '<option value="">Sin categoría</option>' : '';
-  return vacio + lista.map(o =>
-    `<option value="${escapeHtml(o.valor).replace(/"/g, '&quot;')}"${o.valor === seleccionado ? ' selected' : ''}>${escapeHtml(o.etiqueta)}</option>`
-  ).join('');
-}
 
 async function cargarNovedades() {
   try {
@@ -1729,9 +1679,7 @@ async function cargarNovedades() {
 }
 
 function renderPreviewNovedad(item) {
-  return item.tipo === 'video'
-    ? `<video src="${item.media_url}" controls style="width:100%;border-radius:var(--tt-r-sm)"></video>`
-    : `<img src="${item.media_url}" style="width:100%;border-radius:var(--tt-r-sm)" alt="">`;
+  return `<img src="${item.media_url}" style="width:100%;border-radius:var(--tt-r-sm)" alt="">`;
 }
 
 function pintarNovedades() {
@@ -1747,12 +1695,9 @@ function pintarNovedades() {
   if (empty) empty.style.display = 'none';
 
   cont.innerHTML = S.novedades.map(item => {
-    const thumb = item.tipo === 'video'
-      ? `<video src="${item.media_url}" muted></video>`
-      : `<img src="${item.media_url}" alt="">`;
+    const thumb = `<img src="${item.media_url}" alt="">`;
     const activo = item.activo !== false;
     const fechaTxt = item.fecha ? formatFechaLarga(item.fecha) : 'Sin fecha';
-    const moldeTxt = etiquetaOpcion(S.novedadesOpciones?.molde, item.molde);
     return `<div class="tt-novedad-item${activo ? '' : ' oculta'}">
       <div class="tt-novedad-thumb">${thumb}</div>
       <div class="tt-novedad-info">
@@ -1760,7 +1705,6 @@ function pintarNovedades() {
         <div class="tt-novedad-meta">
           <span>${fechaTxt}</span>
           <span class="tt-novedad-badge ${activo ? 'on' : 'off'}">${activo ? 'Visible' : 'Oculta'}</span>
-          ${moldeTxt ? `<span>${escapeHtml(moldeTxt)}</span>` : ''}
         </div>
       </div>
       <div class="tt-novedad-actions">
@@ -1784,9 +1728,6 @@ window.toggleNovedadActivo = () => {
 };
 
 window.abrirModalNovedad = async (id = null) => {
-  // Sin opciones no se puede elegir molde: se reintenta una vez y, si falla, no se abre.
-  if (!S.novedadesOpciones) await cargarNovedadesOpciones();
-  if (!S.novedadesOpciones) return; // cargarNovedadesOpciones ya avisó al usuario
   novedadEditandoId = id;
   const item = id ? S.novedades.find(n => n.id === id) : null;
   const esEdicion = !!item;
@@ -1796,11 +1737,8 @@ window.abrirModalNovedad = async (id = null) => {
   novedadMediaUrlActual   = item?.media_url || null;
   novedadActivoActual     = item ? (item.activo !== false) : true;
 
-  const ops = S.novedadesOpciones;
-  const moldeSel = (item && ops.molde.some(o => o.valor === item.molde))
-    ? item.molde
-    : (ops.molde.some(o => o.valor === ops.molde_defecto) ? ops.molde_defecto : ops.molde[0].valor);
-  const categoriaSel = item?.categoria || '';
+  const botonVal = item?.boton || 'Ver más';
+  const maxFecha = hoyLocalISO(); // fecha local: una futura da 400
 
   const sh = mkSheet('tt-modal-novedad', `
     <div class="tt-mtitle">${esEdicion ? 'Editar novedad' : 'Nueva novedad'}</div>
@@ -1810,9 +1748,9 @@ window.abrirModalNovedad = async (id = null) => {
       <div id="novedad-preview">${item ? renderPreviewNovedad(item) : ''}</div>
     </div>
 
-    <input type="file" id="novedad-file-input" accept="image/*,video/*" style="display:none">
+    <input type="file" id="novedad-file-input" accept="image/*" style="display:none">
     <button class="tt-btn tt-btn-sec tt-btn-full" onclick="document.getElementById('novedad-file-input').click()">
-      ${esEdicion ? 'Cambiar imagen o vídeo' : 'Elegir imagen o vídeo'}
+      ${esEdicion ? 'Cambiar imagen' : 'Elegir imagen'}
     </button>
     <div class="tt-progress-wrap" id="novedad-progress" style="display:none"><div class="tt-progress-fill" id="novedad-progress-fill"></div></div>
 
@@ -1832,18 +1770,13 @@ window.abrirModalNovedad = async (id = null) => {
     </div>
 
     <div class="tt-fg">
-      <label class="tt-flabel" for="novedad-molde">Molde (diseño en la web)</label>
-      <select class="tt-finput" id="novedad-molde">${opcionesHtml(ops.molde, moldeSel, false)}</select>
+      <label class="tt-flabel" for="novedad-boton">Texto del botón (opcional)</label>
+      <input type="text" class="tt-finput" id="novedad-boton" maxlength="40" placeholder="Ver más" value="${escapeHtml(botonVal).replace(/"/g, '&quot;')}">
     </div>
 
     <div class="tt-fg">
-      <label class="tt-flabel" for="novedad-categoria">Categoría</label>
-      <select class="tt-finput" id="novedad-categoria">${opcionesHtml(ops.categoria, categoriaSel, true)}</select>
-    </div>
-
-    <div class="tt-fg">
-      <label class="tt-flabel" for="novedad-fecha">Fecha</label>
-      <input type="date" class="tt-finput" id="novedad-fecha" value="${item?.fecha || new Date().toISOString().slice(0,10)}">
+      <label class="tt-flabel" for="novedad-fecha">Fecha de publicación (ordena el carrusel)</label>
+      <input type="date" class="tt-finput" id="novedad-fecha" max="${maxFecha}" value="${item?.fecha || maxFecha}">
     </div>
 
     <div class="tt-fg">
@@ -1863,19 +1796,17 @@ window.abrirModalNovedad = async (id = null) => {
     const file = e.target.files[0];
     e.target.value = '';
     if (!file) return;
-    if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-      toast('Elige una imagen o un vídeo.', 'warn');
+    if (!file.type.startsWith('image/')) {
+      toast('Elige una imagen.', 'warn');
       return;
     }
     novedadArchivoPendiente = file;
-    novedadTipoPendiente = file.type.startsWith('video/') ? 'video' : 'imagen';
+    novedadTipoPendiente = 'imagen';
     const wrap = document.getElementById('novedad-preview-wrap');
     const prev = document.getElementById('novedad-preview');
     const url  = URL.createObjectURL(file);
     wrap.style.display = 'block';
-    prev.innerHTML = novedadTipoPendiente === 'video'
-      ? `<video src="${url}" controls style="width:100%;border-radius:var(--tt-r-sm)"></video>`
-      : `<img src="${url}" style="width:100%;border-radius:var(--tt-r-sm)" alt="">`;
+    prev.innerHTML = `<img src="${url}" style="width:100%;border-radius:var(--tt-r-sm)" alt="">`;
   });
 };
 
@@ -1884,15 +1815,14 @@ window.guardarNovedad = async () => {
   const texto  = document.getElementById('novedad-texto').value.trim();
   const enlace = document.getElementById('novedad-enlace').value.trim();
   const fecha  = document.getElementById('novedad-fecha').value;
-  const molde     = document.getElementById('novedad-molde')?.value || '';
-  const categoria = document.getElementById('novedad-categoria')?.value || '';
+  const boton  = document.getElementById('novedad-boton').value.trim();
 
   if (!novedadArchivoPendiente && !novedadMediaUrlActual) {
     toast('Elige una imagen o un vídeo antes de publicar.', 'warn');
     return;
   }
   if (!fecha) { toast('Elige una fecha.', 'warn'); return; }
-  if (!molde) { toast('Elige un molde.', 'warn'); return; }
+  if (fecha > hoyLocalISO()) { toast('La fecha no puede ser futura.', 'warn'); return; }
 
   const btn = document.querySelector('#tt-modal-novedad .tt-btn-primary');
   const textoOriginalBtn = btn ? btn.textContent : '';
@@ -1900,7 +1830,6 @@ window.guardarNovedad = async () => {
 
   try {
     let mediaUrl = novedadMediaUrlActual;
-    let tipo     = novedadTipoPendiente;
 
     if (novedadArchivoPendiente) {
       const prog = document.getElementById('novedad-progress');
@@ -1910,7 +1839,7 @@ window.guardarNovedad = async () => {
       mediaUrl = media.source_url;
     }
 
-    const payload = { tipo, media_url: mediaUrl, texto, enlace, fecha, activo: novedadActivoActual, titulo, molde, categoria };
+    const payload = { tipo: 'imagen', media_url: mediaUrl, texto, enlace, fecha, activo: novedadActivoActual, titulo, boton };
 
     if (novedadEditandoId) {
       await wpFetch(`/tiritaito/v1/novedades/${novedadEditandoId}`, {
@@ -1925,10 +1854,11 @@ window.guardarNovedad = async () => {
         body: JSON.stringify(payload)
       });
       // El servidor asigna el id real (ID de post de WordPress) — nunca lo genera el navegador.
-      S.novedades.push({ id: creada.id, ...payload });
+      S.novedades.unshift({ id: creada.id, ...payload });
     }
 
     document.getElementById('tt-modal-novedad')?.remove();
+    S.novedades.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')); // estable: la recién creada queda primero en su día
     pintarNovedades();
     toast(novedadEditandoId ? '✅ Novedad actualizada.' : '✅ Novedad publicada.', 'ok');
   } catch (e) {
@@ -2301,7 +2231,6 @@ async function iniciarApp() {
   }
   S.fiestaDias = parseFiestaDias(S.opciones.tt_fiesta_dias);
   await cargarNovedades();
-  await cargarNovedadesOpciones();
   pintarEstadoDevocional();
   pintarEstadoRecursos();
   pintarNovedades();
