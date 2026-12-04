@@ -168,6 +168,8 @@ investigación correspondía al hero/slider principal de la web de referencia, n
 de noticias — no se tomó como válida. Se decide con la referencia correcta, al construir la
 home de verdad (ver también `AVADA_BASE.md` §1, criterio de altura de sección).
 
+**Actualización 2-3 dic 2026 — modelo hero (decisión de Carlitos):** Novedades pasa a un carrusel a ancho completo con imagen de fondo grande, caja translúcida con título, texto y botón, alimentado por el CPT `novedad_hero` (`SISTEMAS_ACF.md` §2). Sustituye al sistema de moldes y categorías del tipo `novedades`, que se retira. Solo imagen (sin vídeo); ocultar = pasar a borrador; el orden del carrusel es por fecha de publicación (la más reciente primero). Montado por Álvaro como prueba técnica **sin boceto de Carlota**: 🔲 hay que contrastarlo con un boceto y con el criterio de altura de la sección 5.1 (el hero lleva alturas fijas de 600 / 500 / 450 px por dispositivo). El servidor ya está hecho (3 dic); falta la app v2-09.
+
 ### C. Qué hacemos
 
 Tres apartados jerarquizados por importancia:
