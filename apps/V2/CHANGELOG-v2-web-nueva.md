@@ -1,3 +1,29 @@
+## v2-09 — 2026-12-04
+
+✅ Novedades al modelo hero (traspaso del 3 dic 2026, contrato revisado contra el
+   PHP del 3 dic): fuera Molde y Categoría del formulario, de la lista y del
+   payload; fuera `cargarNovedadesOpciones()`, `etiquetaOpcion()`, `opcionesHtml()`
+   y `S.novedadesOpciones`
+✅ Solo imágenes: `accept="image/*"`, `tipo:"imagen"` fijo, quitadas las ramas de
+   `<video>` (vista previa, miniatura y aviso al elegir archivo)
+✅ Campo nuevo «Texto del botón (opcional)», «Ver más» por defecto, viaja como `boton`
+✅ Fecha: etiqueta «Fecha de publicación (ordena el carrusel)», `max` = hoy y aviso
+   previo si es futura. Se usa `hoyLocalISO()` (local) en lugar de
+   `toISOString()` (UTC)
+✅ `mensajeError()`: avisos humanos para los 400 nuevos («Tipo», «Falta la imagen»,
+   «Fecha»), en lugar de los de Molde/Categoría
+✅ Comentario del contrato de Novedades reescrito; pie: v2-09
+✅ Decisión mía, no pedida: tras crear o editar, la lista local se ordena por fecha
+   descendente (la nueva queda primera en su día), igual que el servidor; antes la
+   nueva se añadía al final
+⚠️ El traspaso no mencionaba `await cargarNovedadesOpciones()` dentro de
+   `iniciarApp()`: al quitar la función sin quitar esa llamada, la app lanzaría un
+   ReferenceError al arrancar. Quitada también
+⚠️ NO verificado: la app v2-09 en el navegador ni contra el PHP real; el parche se
+   escribió sin tener el HTML en disco (solo en la base de conocimiento)
+🔲 Cuando la v2-09 esté repartida: avisar a Proyecto 2 para quitar el puente del PHP
+   (`/novedades/opciones` y `molde`/`categoria` en las respuestas)
+
 ## v2-08 — 2026-11-12
 
 ✅ Módulo nuevo «Dios te habla» (Tip del día / Promesa de Dios): pestaña nueva
