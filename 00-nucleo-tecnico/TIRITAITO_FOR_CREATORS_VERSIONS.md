@@ -136,58 +136,40 @@ Cada entrada nueva, arriba de las anteriores:
 
 | Módulo | Estado (revisado 14 nov 2026) |
 |---|---|
-| Novedades | ✅ Backend probado en Local (4 nov 2026, Proyecto 3): CPT `novedades` + ACF (10 campos) + endpoint `tiritaito/v1/novedades`. **Ocultar una novedad la pasa a borrador y desaparece de la web** (revierte la decisión del 26 julio). Cada novedad tiene un **molde** (diseño) y una **categoría**, y las opciones de ambos se leen de ACF (ver Sección 6). App v2-07 con desplegables de molde y categoría. ⚠️ **La app v2-07 no se ha visto funcionar en el navegador** (solo verificada por sintaxis y pruebas simuladas), la purga de LiteSpeed no está probada y falta la instalación en producción. Pendiente en Avada: Álvaro y Carlota diseñan los moldes (Post Cards) |
+| Novedades | 🔄 **Modelo hero (decidido el 2 dic 2026), sustituye al sistema de moldes.** Servidor hecho el 3 dic: las rutas `/tiritaito/v1/novedades` leen y escriben el CPT `novedad_hero` (Sección 6); probado con simulador, sin probar en el Local real. Puente temporal para la app v2-08 (molde/categoría ignorados). 🔲 Falta la **app v2-09** (sin molde ni categoría, solo imágenes, con «Texto del botón»; traspaso a Proyecto 5), probarla en el navegador, la purga de LiteSpeed y la instalación en producción. Pendiente en Avada: Álvaro y Carlota acaban el diseño del hero |
 | Devocional (Virgen, Brisa, Homilía, Lenguas) | 🔄 En migración parcial — 7 de 12 claves antiguas de `wp_options` migradas a ACF Options Page "Devocional — Contenido Diario" (ver Sección 7). Virgen y Brisa ya separan fecha/autor en campos propios en la app (v2-05); `virgen_fecha` es obligatoria antes de publicar. Homilía — texto: según el informe de Proyecto 5 (4 nov 2026), la petición de fecha se retiró en v2-06 (sin verificar contra el HTML) |
 | Dios te habla (Tip / Promesa del día) | 🔄 Módulo v2-08 construido (según Proyecto 5, sin verificar contra el HTML): sube **un Tip o una Promesa al día** por `GET/POST /tiritaito/v1/datos` con `tt_dgh_tipo`, `tt_dgh_imagen` y `tt_dgh_fecha`, y tiene el botón «Quitar lo de hoy». Servidor: desde el 3 dic 2026 se guarda en casillas de la **página de Inicio** (Sección 7.2). Avada hecho y probado en Local. 🔲 Falta probar el PHP en el Local real y la app v2-08 en el navegador; decisión de producto abierta: qué se ve si hoy no se ha subido nada |
 | Cualquier otro módulo nuevo | 🔲 Sin decidir — no dar nada por hecho hasta que se confirme aquí |
 
 ---
 
-## 6. Novedades — especificación técnica
+## 6. Novedades — especificación técnica (modelo hero, 3 dic 2026)
 
-✅ **Confirmado contra el snippet PHP real y completo** (`apps/v2/snippet-tt-creators-endpoint-central.php`, subido 26 julio 2026 — la primera versión compartida ese mismo día estaba desactualizada y cortada; ver Sección 8 para el historial).
+✅ Revisado contra el snippet PHP real (`apps/v2/snippet-tt-creators-endpoint-central.php`, 3 dic 2026) y contra el HTML de la app v2-08.
 
-**CPT:** `novedades` — `public => false` (no genera páginas propias públicas), `show_ui => true` (visible en wp-admin), `show_in_rest => true` (necesario para ACF y REST), `supports => ['title']`. `rest_base` confirmado: `novedades`.
+**CPT:** `novedad_hero`, creado desde ACF Pro (no lo registra el snippet). El tipo viejo `novedades`, con su sistema de moldes y categorías, se retiró el 3 dic 2026.
 
-**Campos ACF (10):**
+**Casillas (grupo «TT — Novedad Hero»):** `nvh_imagen_url` (Texto), `nvh_titulo` (Texto), `nvh_texto` (Área de texto), `nvh_enlace` (URL), `nvh_boton` (Texto, «Ver más»).
 
-| Campo | Tipo | Nota |
-|---|---|---|
-| `tipo` | Texto | `"imagen"` o `"video"` |
-| `media_url` | Texto/URL | ⚠️ Debe ser tipo Texto, no tipo "Image" de ACF — evita depender de un ID de archivo que la app no tiene (hallazgo del piloto, 23 julio) |
-| `texto` | Texto largo | Opcional |
-| `enlace` | Texto/URL | Opcional |
-| `fecha` | Fecha, Return Format `Ymd` | El endpoint convierte `Ymd` ↔ `YYYY-MM-DD` en la frontera (`tt_novedades_fecha_a_app()` / `tt_novedades_fecha_a_acf()`) — el campo ACF interno se queda siempre en `Ymd` para que Post Cards ordene bien |
-| `activo` | Verdadero/Falso | **Oculta de verdad (desde 4 nov 2026):** `false` pasa la entrada a **borrador** y deja de salir en la web; `true` la devuelve a publicada. La app y el endpoint leen el estado real de la entrada, no solo este campo. Revierte la decisión del 26 julio 2026 («no filtra») |
-| `titulo` | Texto | Si llega vacío, el título del post se autogenera como `"Novedad " + fecha/hora`. Según el informe de Proyecto 5, la app ya lo envía desde v2-06 (sin verificar contra el HTML) |
-| `categoria` | Selección (Select), retorno Valor | Badge de la tarjeta. Opciones en Local: `seminarios`, `santos`, `audio`, `adoracion`. Se leen de ACF |
-| `molde` | Selección (Select), retorno Valor, valor por defecto `estandar` | Diseño con el que se pinta la novedad en la home. Opciones en Local: `estandar`, `nuevo_episodio`. Se leen de ACF. Nunca debe quedar vacío (una tarjeta sin molde sale en blanco) |
-| `imagen` | Imagen | Sin uso: la foto sale de `media_url`. Aparece en el grupo de campos |
-
-**Endpoint dedicado — `tiritaito/v1/novedades`** (nunca `/wp/v2/posts`):
+**Endpoint — `tiritaito/v1/novedades`** (nunca `/wp/v2/posts`):
 
 | Método | Ruta | Auth | Función |
 |---|---|---|---|
-| GET | `/tiritaito/v1/novedades` | Pública (con o sin token) | **Sin token:** solo las publicadas. **Con `X-TT-Token`:** publicadas y ocultas, para que la app pueda volver a mostrarlas. Incluye `categoria` y `molde`. `activo` refleja el estado real de la entrada |
-| GET | `/tiritaito/v1/novedades/opciones` | Pública | Opciones de los desplegables, leídas de ACF: `{molde:[{valor,etiqueta}], categoria:[{valor,etiqueta}], molde_defecto}` |
-| POST | `/tiritaito/v1/novedades` | `X-TT-Token` | Crea una novedad — el `id` lo asigna el servidor. Acepta `molde` y `categoria`; sin molde asigna el valor por defecto; sin `activo` nace visible. Un valor que no esté en las opciones de ACF da **400** y no escribe nada |
-| PUT | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Edita una novedad. `molde`, `categoria` y `activo` solo se tocan si se mandan; los demás campos, **si no se mandan, se borran** (la app debe enviar siempre el objeto completo) |
-| DELETE | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Elimina una novedad |
+| GET | `/tiritaito/v1/novedades` | Pública (con o sin token) | Sin token: solo las publicadas. Con `X-TT-Token`: publicadas y ocultas. **De la más reciente a la más antigua.** Cada objeto: `{id, tipo:"imagen", media_url, texto, enlace, fecha, activo, titulo, boton, categoria:"", molde:"hero"}` |
+| GET | `/tiritaito/v1/novedades/opciones` | Pública | **Puente temporal** para la v2-08: `{molde:[{valor:"hero"}], categoria:[], molde_defecto:"hero"}` |
+| POST | `/tiritaito/v1/novedades` | `X-TT-Token` | Crea una novedad → `{id}`. Cuerpo: `media_url` (obligatoria), `titulo`, `texto`, `enlace`, `fecha`, `activo`, `boton` |
+| PUT | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Edita. Objeto completo (imagen obligatoria; lo que no se manda se borra), salvo `boton` y `activo`, que solo se tocan si se mandan |
+| DELETE | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Elimina |
 
-**El shortcode `[tt_novedades]`** que se llegó a construir por error replicando el patrón antiguo de `wp_options` **queda descartado** — la lectura pública es Post Cards de Avada + Dynamic Content, no un shortcode propio. No está presente en el PHP real subido.
+**Correspondencia:** `titulo` → `nvh_titulo` y título de la entrada · `texto` → `nvh_texto` · `enlace` → `nvh_enlace` · `media_url` → `nvh_imagen_url` · `boton` → `nvh_boton` (vacío o ausente en un alta = «Ver más») · **`fecha` → fecha de publicación de la entrada**, que ordena el carrusel (hoy = la hora actual; otro día = las 12:00; si el PUT trae la misma fecha, no se toca) · `activo:false` → borrador (sale de la web; el estado real de la entrada manda).
 
-**Moldes — cómo funciona (4 nov 2026):** hay un solo Post Card en Avada con un bloque por molde; cada bloque se muestra solo si el campo `molde` de la novedad vale lo suyo (Conditional Rendering). Un molde que ninguna novedad usa no se pinta. **Añadir un molde nuevo es añadir una línea a las opciones del campo `molde` en ACF**: ni el PHP ni la app tienen la lista escrita. Las claves de campo (`field_…`) no están escritas en el PHP: se buscan por nombre en tiempo de ejecución, porque cambian entre Local y producción. Guía de construcción: `SISTEMAS_ACF.md` (ficha de Novedades).
+**Errores 400** (la app los reconoce por el inicio del texto): «Tipo no válido: las novedades solo admiten imagen.» · «Falta la imagen de la novedad.» · «Fecha no válida: usa AAAA-MM-DD y no puede ser futura.» **Errores 500:** falta el tipo `novedad_hero` o una casilla `nvh_*`; no se escribe nada. `molde` y `categoria` se aceptan e ignoran (puente).
 
-**Quién hizo qué:** el parche del PHP lo redactó Proyecto 2; Proyecto 5 lo integró en el snippet y en la app (v2-07); Proyecto 3 lo instaló y lo probó en Local.
+**Qué desaparece:** molde, categoría, vídeo y la ruta de opciones reales. Al dejar de registrar `novedades` desaparece su menú de wp-admin; sus entradas quedan en la base de datos (hay que borrarlas a mano antes de instalar el PHP) y el grupo ACF «Novedades — Campos» queda huérfano.
 
-**Probado en Local (Proyecto 3):** opciones leídas de ACF, ocultar y mostrar (API y web), molde inexistente → 400 sin escribir, cuerpo no JSON sin error fatal, opción nueva en ACF visible sin tocar código, backfill de molde en las novedades existentes.
+**Probado:** 64 comprobaciones con un simulador de WordPress y ACF, todas bien. **Sin probar:** el PHP contra el Local real, la app v2-09 (no existe todavía), la purga con LiteSpeed y la instalación en producción.
 
-**Sin probar:** la app v2-07 en el navegador; la purga de caché de LiteSpeed tras cada cambio (en Local no hay LiteSpeed; si fallara, ocultar o mostrar tardaría en notarse, sin romper nada); la instalación en producción.
-
-**Pendiente:**
-- Probar la app v2-07 con la web instalada: añadir novedad (Molde y Categoría visibles, Estándar preseleccionado), publicar una con «Nuevo episodio», ocultarla (atenuada con «Oculta» y fuera de la web), mostrarla, borrarla
-- Producción, por este orden: copia del snippet actual → crear en ACF `molde` y `categoria` (Select, retorno Valor, mismas opciones que en Local, `molde` con valor por defecto `estandar`) → instalar el snippet v2-07 → backfill de molde → cambiar `WP_BASE` de la app y revisar que el token coincide → probar la app y comprobar la purga de LiteSpeed. **Con el plan de lanzamiento ya definido** (`INVESTIGACION_MIGRACION_LANZAMIENTO.md`; jornada única): `WP_BASE` de la web nueva en la raíz (`https://www.tiritaito.com/wp-json`, ver `04_ENTORNO_LOCAL.md` §5), **token de escritura nuevo** (no reutilizar el de Local ni el de la web vieja). ⚠️ **PIN: contradicción sin resolver** — la hoja de referencias del 29 nov dice «PIN sin cambios», pero `00_CORE.md` §2 y `04_ENTORNO_LOCAL.md` dicen «cambiar antes de lanzar» y el README habla de «PIN de prueba 1234». Decidir cuál vale
-- Álvaro y Carlota: diseñar los moldes en Avada (Post Cards)
+**Pendiente:** app v2-09 (`TRASPASO_PROYECTO5_APP_V2-09.md`); quitar el puente cuando se reparta; en producción, por este orden: copia del snippet actual → comprobar que existen el tipo `novedad_hero` y sus casillas → instalar el snippet → cambiar `WP_BASE` de la app y revisar que el token coincide (**token nuevo**; PIN sin cambios) → probar la app y la purga de LiteSpeed.
 
 ---
 
