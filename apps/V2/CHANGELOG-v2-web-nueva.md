@@ -18,8 +18,6 @@
    (el PHP las sigue aceptando). Pendiente de confirmar que la web nueva ya no las lee
 🔲 Retirada de V1 (pendiente, con OK antes de borrar nada)
 
----
-
 ## v2-10 — 2026-12-09
 
 ✅ Acceso con clave en lugar del PIN: una sola clave de equipo (la misma que
