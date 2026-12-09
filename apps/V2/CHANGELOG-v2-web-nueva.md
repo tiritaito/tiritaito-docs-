@@ -1,3 +1,55 @@
+## v2-11 — 2026-12-09
+
+✅ Retirado por completo el módulo Recursos (todo se automatiza ya en la web nueva):
+   pestaña «Recursos» de la barra (ahora 5 pestañas), clave de API de YouTube,
+   Lecturas de la semana (DOCX), Lectura del santo (días de fiesta) y los
+   Generadores YouTube (Música, Vía Crucis, Seminarios), con su CSS y su código
+   (secciones 13b, 14, 14b y 15 del script) y las entradas de `S`
+✅ Al arrancar, la app borra del dispositivo lo que dejó Recursos en `localStorage`
+   (`tt-creators-yt-key`, `tt-creators-playlists-*`): la clave de YouTube deja de
+   estar guardada en los móviles. Pie: v2-11. `sw.js`: VERSION v2-11
+▪️ No tocado: acceso con clave, Hoy, Dios te habla, Novedades, Biblioteca, Ayuda
+⚠️ Verificado en el sandbox: `node --check`, sin referencias colgantes a IDs ni a
+   funciones `window.*` borradas, y las mismas 6 pruebas jsdom del acceso (servidor
+   SIMULADO). NO verificado en navegador ni en móvil real
+🔲 Claves de `wp_options` que ya nadie escribe desde la app: `tt_docx_lectura_url`,
+   `tt_fiesta_dias`, `tt_youtube_json_url`, `tt_viacrucis_json_url`,
+   `tt_seminarios_json_url`. No se borran sin OK de Carlitos; lo decide el Proyecto 3
+   (el PHP las sigue aceptando). Pendiente de confirmar que la web nueva ya no las lee
+🔲 Retirada de V1 (pendiente, con OK antes de borrar nada)
+
+---
+
+## v2-10 — 2026-12-09
+
+✅ Acceso con clave en lugar del PIN: una sola clave de equipo (la misma que
+   `TT_WRITE_TOKEN` del snippet). La app la comprueba contra WordPress
+   (`GET /tiritaito/v1/medios` con `X-TT-Token`: 200 buena, 401/403 mala) y la guarda
+   en `localStorage` de cada dispositivo
+✅ El token de escritura ya NO está escrito en el HTML. Fuera `APP_PIN`, el teclado
+   del PIN y su CSS
+✅ Al arrancar con una clave guardada se vuelve a comprobar; si ya no vale, pide la
+   clave de nuevo. Un 401 en medio del uso (`wpFetch`, subidas, `leerOpciones`,
+   `cargarMedios`) también vuelve a la pantalla de acceso. Sin conexión se entra igual
+✅ Botón «Cerrar sesión en este dispositivo» (Ayuda) y pregunta nueva en las FAQ
+✅ PWA: `manifest.json`, `apple-touch-icon`, iconos 192/512/maskable, `noindex`
+   y `sw.js` (red primero; no toca `wp-json`). Botón «Actualizar» cuando hay versión
+   nueva; en la primera instalación no recarga
+✅ `LOGO_URL` corregida: ya no apunta a `tiritaito-web-vieja.local`
+✅ Comprobación de claves no ASCII (las cabeceras HTTP no admiten tildes ni ñ)
+▪️ No tocado: Recursos (se quitó en la v2-11), Novedades, Devocional, Dios te habla,
+   Biblioteca de Medios
+⚠️ Verificado en el sandbox: `node --check`, auditoría de IDs y 6 pruebas con jsdom y
+   un servidor SIMULADO. Después se instaló en un móvil real y funcionó (tras renombrar
+   el HTML a `index.html`; con otro nombre daba 404)
+⚠️ NO verificado: que el PHP real responda 401 a `/medios` con una clave mala (el
+   snippet no estaba disponible); instalación en iPhone; que la clave guardada
+   sobreviva en la app instalada de iPhone
+⚠️ El backend no limita intentos (aviso 7.1): la clave debe ser larga y aleatoria
+   (32+ caracteres, solo letras y números)
+🔲 Para que salga el aviso de actualización hay que cambiar `VERSION` en `sw.js` en
+   cada versión nueva de la app
+
 ## v2-09 — 2026-12-04
 
 ✅ Novedades al modelo hero (traspaso del 3 dic 2026, contrato revisado contra el
