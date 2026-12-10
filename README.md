@@ -9,7 +9,7 @@
 ## Qué ha cambiado
 
 - La web nueva está en `www.tiritaito.com`. La web vieja se retiró del servidor; quedan copias.
-- Tiritaito for Creators está en `https://www.tiritaito.com/Creators/`.
+- Tiritaito for Creators está en `https://www.tiritaito.com/Creators/`. La V1 ya no existe.
 - `OPERACION_WEB.md` se descartó: por ahora no se usa.
 - No se ha decidido usar Local como sitio de pruebas.
 
@@ -39,12 +39,12 @@ tiritaito-docs/
 ├── 04-vision-y-equipo/
 │   └── EQUIPO_Y_PROYECTOS_CLAUDE.md
 ├── apps/
-│   ├── v1/                          (pendiente de retirar)
 │   └── v2/                          (app y snippets PHP)
 └── historico/
     ├── 01-producto/ALCANCE_WEB_NUEVA.md
     ├── 02-metodologia/MIGRACION_CONTENIDO.md
     ├── 04-vision-y-equipo/ARQUITECTURA_Y_ROADMAP.md
+    ├── apps/v1/                     (app antigua)
     └── (documentos retirados antes)
 ```
 
@@ -54,10 +54,10 @@ tiritaito-docs/
 
 | Documento | Para qué |
 |---|---|
-| `00_CORE.md` | Datos, rutas y normas de código. 🔲 Aún describe en parte la web vieja |
+| `00_CORE.md` | Datos, rutas y normas de código. |
 | `02_REF_PODCAST.md` | Podcast de la web vieja |
 | `04_ENTORNO_LOCAL.md` | La copia de Local |
-| `TIRITAITO_FOR_CREATORS_VERSIONS.md` | La app (lo mantiene el Proyecto 5). 🔲 Pendiente de recoger v2-10 y v2-11 |
+| `TIRITAITO_FOR_CREATORS_VERSIONS.md` | La app (lo mantiene el Proyecto 5). Solo existe la V2 |
 | `LANZAMIENTO_WEB_NUEVA.md` | Qué pasó al lanzar y qué quedó pendiente |
 | `METODOLOGIA_CONSTRUCCION.md` | Dónde vive cada pieza. 🔲 Decidir si se archiva |
 | `AVADA_BASE.md` | Cómo funciona Avada aquí |
@@ -74,9 +74,10 @@ El detalle está en `LANZAMIENTO_WEB_NUEVA.md` §8 y §11.
 
 | Área | Pendiente |
 |---|---|
+| Código | Buscar direcciones `/blog/` (ya no existen) en snippets, app y PWAs |
 | Seguridad | Probar que ni la clave vieja ni una inventada entran o escriben · contraseña de administración · protección de `/wp-admin/` |
 | Funcionamiento | Primera noche de tareas automáticas · `DISABLE_WP_CRON` borrado · exclusiones de LiteSpeed |
-| App | Probar en iPhone · caché y `noindex` de `/Creators/` · retirar la V1 (con OK de Carlitos) |
+| App | Probar en iPhone · caché y `noindex` de `/Creators/` |
 | Visibilidad | Vista previa en WhatsApp y Telegram · Search Console y mapa del sitio · página 404 amable |
 | Rendimiento | PageSpeed de referencia · tras una semana estable, Performance Wizard y Critical CSS |
 | Servidor | Borrar `tt-salmo-verificar-episodios.php` de `public_html` |
@@ -129,7 +130,7 @@ El detalle está en `LANZAMIENTO_WEB_NUEVA.md` §8 y §11.
 
 ## Próximos pasos y preguntas abiertas
 
-**Próximos pasos:** actualizar `AVADA_BASE.md`, `SISTEMAS_ACF.md`, `EQUIPO_Y_PROYECTOS_CLAUDE.md` y `00_CORE.md`; después, repegar las instrucciones en claude.ai y pulsar «Sync now».
+**Próximos pasos:** buscar direcciones `/blog/` en el código; repegar las instrucciones en claude.ai y pulsar «Sync now»; revisar las chuletas.
 
 **Preguntas abiertas:** ¿se archiva `METODOLOGIA_CONSTRUCCION.md`?
 
