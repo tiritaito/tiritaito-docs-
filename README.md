@@ -39,7 +39,19 @@ tiritaito-docs/
 ├── 04-vision-y-equipo/
 │   └── EQUIPO_Y_PROYECTOS_CLAUDE.md
 ├── apps/
-│   └── v2/                          (app y snippets PHP)
+│   └── V2/
+│       ├── Creators/                (todo lo de la app)
+│       │   ├── tiritaito-creators-v2-01.html
+│       │   ├── CHANGELOG-v2-web-nueva.md
+│       │   └── sw.js · manifest.json        🔲 confirmar que están
+│       └── PHP/                     (todos los snippets de Code Snippets)
+│           ├── snippet-tt-creators-endpoint-central.php
+│           ├── tt-podcast-importador.php
+│           ├── tt-video-importador.php
+│           ├── tt-sem-tipo-automatico.php
+│           ├── tt-misa-lecturas.php
+│           ├── tt-salmo-del-dia.php
+│           └── tt-salmo-verificar-episodios.php   (solo comprueba, no cambia nada)
 └── historico/
     ├── 01-producto/ALCANCE_WEB_NUEVA.md
     ├── 02-metodologia/MIGRACION_CONTENIDO.md
@@ -47,6 +59,17 @@ tiritaito-docs/
     ├── apps/v1/                     (app antigua)
     └── (documentos retirados antes)
 ```
+
+**Las dos carpetas de `apps/V2/`:**
+
+| Carpeta | Qué va dentro |
+|---|---|
+| `Creators/` | La app, su changelog y sus demás archivos |
+| `PHP/` | La copia de cada snippet que se pega en Code Snippets |
+
+La copia del repositorio y el snippet activo en la web deben ser iguales. Subir un archivo a GitHub **no** lo cambia en la web.
+
+🔲 La lista de `PHP/` es la que citan los documentos: comprobar que están todos. El script `tt-habla-js` va en un Code Block, no en Code Snippets: falta decidir dónde se guarda.
 
 ---
 
