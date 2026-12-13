@@ -1,3 +1,100 @@
+## v2-14 — 2026-12-13
+
+✅ Eventos (The Events Calendar): la tarjeta «Eventos» de Inicio deja de estar
+   «Próximamente» y abre la sección nueva, con pestañas Próximos | Pasados.
+   Crear, editar, duplicar, ocultar/mostrar (borrador) y enviar a la papelera de
+   WordPress (recuperable). «Limpiar pasados» manda varios a la papelera de una vez
+   y avisa de los que no se pudieron enviar
+✅ Eventos: tipos, horarios y categorías se leen del sitio en cada apertura
+   (`/eventos/opciones`): la app no lleva ninguna lista escrita. Desplegable con
+   «Otro…» y texto libre (excluyentes con el desplegable). En la edición solo se
+   envía lo que ha cambiado, y el inicio y el fin siempre juntos
+✅ Eventos: las fechas son hora de Madrid y nunca pasan por `Date()` ni
+   `Date.parse` (se parten en números y, para sumar, `Date.UTC`): la hora mostrada
+   y la guardada no cambian con la zona horaria del dispositivo. Si el inicio pasa
+   por detrás del fin, el fin se mueve conservando la duración
+✅ Novedades: imagen interior opcional (vista previa, elegir/cambiar/quitar). La
+   clave `imagen_interior` solo se envía si la persona la toca: sin tocar no se
+   manda (así no se pierde la puesta desde wp-admin), `""` al quitarla
+✅ Ayuda: botón «Comprobar Eventos» (diagnóstico para el equipo, sin claves; con
+   fallo permite copiar el mensaje) y pregunta nueva sobre los eventos borrados
+✅ Errores: los 400/404 de Eventos y el 400 de la imagen interior muestran el
+   texto del servidor; los 500 con «No encuentro…»/«No se pudo…» añaden «Avisa al
+   equipo técnico.». Seminarios muestra el código de error cuando no carga
+✅ Decisiones mías, no pedidas: las imágenes de eventos y la interior de novedades
+   se suben al pulsar «Guardar», no al elegirlas (si se cancela, no queda un
+   archivo suelto en la Biblioteca); si el fin está vacío al elegir el inicio, se
+   rellena con el mismo día y hora; los desplegables tienen «— Sin elegir —» y
+   conservan un valor guardado que ya no esté en la lista; el aviso de «Limpiar
+   pasados» concuerda en singular y plural y junta el aviso de omitidos
+▪️ No tocado: acceso con clave, Conecta, Portada, Seminarios, orden de Novedades,
+   Biblioteca. `sw.js`: VERSION v2-14. Pie: v2-14
+⚠️ Verificado en el sandbox: `node --check`, auditoría de IDs, balance de
+   `<div>`/`<section>`/`<details>` y 45 comprobaciones con jsdom (servidor
+   SIMULADO), con el mismo resultado en tres zonas horarias (Madrid, Auckland y
+   Los Ángeles). Después, Carlitos la probó en uso real y confirma que funciona
+   todo correctamente
+⚠️ El contrato de Eventos se tomó del traspaso del 12 dic 2026; el PHP real no
+   estaba en la base de conocimiento de este proyecto
+🔲 Sin confirmar por separado: instalación en iPhone y selector de fecha/hora en
+   iPhone
+🔲 Preguntas abiertas del traspaso: los eventos salen sin autor en wp-admin;
+   seminarios como eventos (dos listas de fechas); aviso si el horario del
+   desplegable contradice las horas; subidas que no se publican
+
+## v2-13 — 2026-12-12
+
+✅ Inicio nuevo: 4 tarjetas (Conecta cada día, Portada, Seminarios, Eventos). La
+   barra inferior pasa de 5 a 3 botones (Inicio, Biblioteca, Ayuda). Dentro de una
+   sección sale la flecha «atrás» y el título de la sección. Las pestañas «Hoy»,
+   «Dios te habla» y «Novedades» dejan de existir como pestañas
+✅ Conecta cada día: las 5 tarjetas de «Hoy» pasan a «Cada día», sin tocar su
+   lógica. Bloque nuevo «Más duradero»: 4 fotos (cabecera, Misa, Hora de la brisa,
+   Mensaje de la Virgen; ver, cambiar con barra de progreso, quitar con
+   confirmación) y la introducción de Lenguas (`tt_intro_lenguas`). Una clave
+   devuelta en `rechazadas` se trata como error. Se leen en `iniciarApp()`, no al
+   abrir la pantalla, para no pisar lo que se esté escribiendo
+✅ Portada: Dios te habla + Novedades en una sola página
+✅ Novedades: orden deslizable con el asa ≡ (Pointer Events, hueco visible y
+   desplazamiento automático) y botones ▲▼ de respaldo; se guarda en una sola
+   petición (`PUT /novedades/orden`) con el estado final. En un 409 se recarga la
+   lista; en otro error se revierte al orden anterior. Mientras se guarda se
+   ignoran nuevos movimientos
+✅ Novedades: fuera el campo «Fecha» del formulario y de la petición; la fecha ya
+   no ordena. Una novedad nueva entra la primera
+✅ Seminarios (nuevo): lista y edición de fechas y descripción en hoja inferior.
+   Solo se envía lo que ha cambiado; aviso si el texto lleva formato y
+   confirmación en el 409 (`confirmar_formato`); el error del servidor se muestra
+   tal cual en 400, 404 y 500
+✅ Ayuda: textos actualizados («Conecta cada día», «Portada») y pregunta nueva
+   «¿Qué es «Más duradero»?». El aviso «Elige una imagen o un vídeo» pasa a «Elige
+   una imagen», porque Novedades ya es solo de imágenes. Pie: v2-13
+⚠️ Verificado en el sandbox: `node --check`, auditoría de IDs, balance de etiquetas
+   y 14 comprobaciones con jsdom (servidor SIMULADO). El arrastre real con el dedo
+   no se pudo probar en el sandbox (jsdom no tiene layout)
+🔲 Pendiente de Álvaro: poner *Order By* = *Menu Order* en las Post Cards de
+   Novedades en Avada, o la web seguirá ordenando por fecha
+
+## v2-12 — 2026-12-11
+
+✅ Acceso: si la IP se bloquea por 10 claves incorrectas en una hora, la pantalla de
+   acceso ofrece un «Código de desbloqueo» (`POST /desbloquear`). La clave guardada
+   ya no se borra con un 429; si el código es correcto y hay clave guardada, la app
+   la vuelve a probar sola. El código no se guarda ni se registra
+✅ Mensajes nuevos para 415 (tipo de archivo no admitido) y 429
+✅ Subidas: los selectores solo ofrecen los tipos que admite el servidor y se
+   comprueba la extensión antes de enviar. Sin clave (o tras caducar la sesión) no
+   se lanzan peticiones protegidas, para no gastar intentos
+✅ Textos: «Quitar lo de hoy» y una pregunta nueva en Ayuda explican la retirada
+   automática de archivos. Pie: v2-12. `sw.js`: VERSION v2-12
+▪️ No tocado: Devocional, lógica de Dios te habla, payload de Novedades, Biblioteca
+   (salvo `accept`), PWA, manifest
+⚠️ Entregada como script de parche sobre la v2-11. Verificado con `node --check`,
+   auditoría de IDs y 6 pruebas con fetch simulado sobre una maqueta. Probada
+   después en uso real: la clave del snippet entra (hubo que dejar las funciones
+   `tt_clave_configurada()` y `tt_puk_configurado()` con su texto de relleno; solo
+   se cambian las dos líneas de la Sección 0)
+
 ## v2-11 — 2026-12-09
 
 ✅ Retirado por completo el módulo Recursos (todo se automatiza ya en la web nueva):
