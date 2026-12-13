@@ -2,49 +2,50 @@
 
 **Dueño**: Hno A
 **Audiencia**: Hno A · Carlitos
-**Propósito**: Cómo es la app hoy, dónde viven sus archivos, cómo se publica una versión y qué hace cada módulo
-**Última actualización**: 10 de diciembre de 2026 (la web nueva está publicada; la V1 ya no existe)
+**Propósito**: Cómo es la app hoy, dónde viven sus archivos, cómo se publica una versión y qué hace cada módulo y cada ruta del servidor
+**Última actualización**: 13 de diciembre de 2026 (v2-14 publicada y probada en uso real por Carlitos)
 
 ---
 
 ## 0. Qué es la app
 
-La herramienta con la que los editores publican sin entrar al panel de WordPress. Es **un solo archivo HTML** con JavaScript, que habla con WordPress por las rutas de `00_CORE.md` §4.
+La herramienta con la que los editores publican sin entrar al panel de WordPress. Es **un solo archivo HTML** con JavaScript (más `sw.js` y `manifest.json`), que habla con WordPress por las rutas de `00_CORE.md` §4.
 
-**Marcas:** ✅ confirmado · 🔲 sin confirmar.
+**Marcas:** ✅ confirmado · 🔲 sin confirmar o sin probar.
 
 | Si necesitas | Ve a |
 |---|---|
 | Instrucciones de la cuenta de Claude (Proyecto 5) | `EQUIPO_Y_PROYECTOS_CLAUDE.md` §11.5 |
-| Mapa de datos | `00_CORE.md` |
-| **La app** | **Este documento** |
+| Mapa de datos y lista de rutas | `00_CORE.md` |
+| Nombres exactos de casillas y montaje de cada sistema | `SISTEMAS_ACF.md` |
+| **La app, sus módulos y su contrato con el servidor** | **Este documento** |
 
 ---
 
 ## 1. La app hoy
 
-✅ **Solo existe la V2.** La V1 (de la web vieja) ya no está.
+✅ **Solo existe la V2** (la V1 ya no existe). Versión publicada: **v2-14**.
 
-| Tema | Cómo es (v2-10 y v2-11) |
+| Tema | Cómo es |
 |---|---|
 | Dirección | `https://www.tiritaito.com/Creators/` (con **C mayúscula**) |
 | Tipo | PWA: se instala en el móvil como una app |
 | API | `https://www.tiritaito.com/wp-json` |
-| Entrada | Cada editor escribe una clave y la app la guarda en su dispositivo |
-| La clave | Es el valor de `TT_WRITE_TOKEN` del snippet; viaja en la cabecera `X-TT-Token`. **Ya no va dentro del HTML** |
-| Clave actual | ✅ Renovada tras el lanzamiento |
-| Actualizaciones | Aparece un aviso de «Actualizar» (✅ comprobado) |
-| Módulo Recursos | Quitado |
-| PIN | 🔲 No se sabe si sigue |
+| Entrada | Cada editor escribe la clave del equipo y la app la guarda en su dispositivo. **El PIN ya no existe** (se quitó en la v2-10) |
+| La clave | Es el valor de `TT_WRITE_TOKEN` del snippet; viaja en la cabecera `X-TT-Token`. **Nunca va dentro del HTML** |
+| Si la IP se bloquea | Tras 10 claves incorrectas en una hora, el servidor bloquea esa IP 24 h; la app ofrece un «código de desbloqueo» (el PUK). Ver §7.3 |
+| Actualizaciones | Sale un aviso de «Actualizar» (✅ comprobado) |
+| Estructura | Pantalla de inicio con tarjetas por sección y barra inferior de 3 botones (Inicio, Biblioteca, Ayuda) |
+| Módulo Recursos | Quitado (v2-11) |
 
-La clave nunca se escribe en documentos, en el repositorio ni en chats. Si se cambia en el snippet, cada editor tiene que escribir la nueva.
+La clave y el PUK nunca se escriben en documentos, en el repositorio ni en chats. Si se cambia la clave en el snippet, cada editor tiene que escribir la nueva.
 
 **Pendiente de seguridad y uso:**
 - 🔲 Comprobar que la clave vieja ya no vale.
-- 🔲 Comprobar que una clave inventada no entra ni puede escribir.
-- 🔲 Probar en iPhone.
+- 🔲 Comprobar que una clave inventada no entra ni puede escribir (y probar el bloqueo de IP, §7.3).
+- 🔲 Probar en iPhone (instalación y selector de fecha y hora).
 - 🔲 `.htaccess` en `/Creators/` para que `sw.js`, `index.html` y `manifest.json` no se guarden en caché.
-- 🔲 `noindex`, para que no salga en buscadores.
+- El HTML ya lleva `<meta name="robots" content="noindex, nofollow">` (✅ visto en el código). Falta confirmar que no sale en buscadores.
 
 ---
 
@@ -53,17 +54,20 @@ La clave nunca se escribe en documentos, en el repositorio ni en chats. Si se ca
 **En GitHub:**
 
 ```
-apps/v2/
-├── tiritaito-creators-v2-01.html               ← la app (nombre siempre igual)
-├── CHANGELOG-v2-web-nueva.md
-└── snippet-tt-creators-endpoint-central.php    ← PHP de la app
+apps/V2/
+├── Creators/
+│   ├── index.html                      ← la app (se llama index.html también en el servidor)
+│   ├── CHANGELOG-v2-web-nueva.md
+│   └── sw.js · manifest.json           🔲 confirmar que están en el repositorio
+└── PHP/
+    └── snippet-tt-creators-endpoint-central.php   ← PHP de la app
 ```
 
-🔲 Confirmar si `sw.js` y `manifest.json` están también en el repositorio. Conviene que estén.
+**En el servidor** (`public_html/Creators/`): `index.html`, `sw.js` y `manifest.json`.
 
-**En el servidor** (`public_html/Creators/`): el HTML se llama **`index.html`**, junto a `sw.js` y `manifest.json`.
+El número real de versión está en el pie de la app y en el changelog.
 
-El número real de versión está en el pie de la app y en el changelog, no en el nombre del archivo.
+⚠️ **El PHP del repositorio lleva valores de relleno** en las dos constantes de la Sección 0 (`TT_WRITE_TOKEN` y `TT_PUK`). El snippet activo del servidor lleva los reales. Es la única diferencia permitida entre los dos.
 
 ---
 
@@ -72,13 +76,15 @@ El número real de versión está en el pie de la app y en el changelog, no en e
 La entrada nueva va arriba:
 
 ```markdown
-## v2-12 — 2026-12-XX
+## v2-15 — 2026-12-XX
 
 ✅ Qué se ha añadido o arreglado
-⚠️ Qué queda pendiente
+⚠️ Qué no se ha verificado
+🔲 Qué queda pendiente
+▪️ Qué no se ha tocado
 ```
 
-Si una versión no se apuntó en su momento, no se inventa: se escribe qué se sabe y qué no.
+Si una versión no se apuntó en su momento, no se inventa: se escribe qué se sabe y qué no. Las decisiones que el Proyecto 5 toma por su cuenta (no pedidas en el traspaso) se declaran en el changelog.
 
 ---
 
@@ -87,126 +93,225 @@ Si una versión no se apuntó en su momento, no se inventa: se escribe qué se s
 ⚠️ Se publica sobre la app que usan los editores. Guarda antes la versión anterior.
 
 1. `git pull origin main`
-2. Copiar el HTML nuevo a `apps/v2/` como `tiritaito-creators-v2-01.html`
+2. Copiar el HTML nuevo a `apps/V2/Creators/index.html`
 3. Cambiar `VERSION` en `sw.js` (si no, los móviles no reciben la actualización)
 4. Apuntar la versión en el changelog
-5. `git add`, `git commit -m "v2-12: …"` y `git push origin main`
-6. Subir a `public_html/Creators/`: el HTML **como `index.html`** y el `sw.js` nuevo
+5. `git add`, `git commit -m "v2-NN: …"` y `git push origin main`
+6. Subir a `public_html/Creators/`: `index.html` y el `sw.js` nuevo
 7. Abrir la app, comprobar que sale «Actualizar» y que el pie muestra la versión nueva
 8. «Sync now» en el Proyecto 5
 
 Antes de subir, comprobar que el HTML **no lleva ninguna clave**.
 
+**El PHP se despliega aparte y antes que la app**, con el procedimiento de §7.3 (copia previa, las dos constantes, pruebas).
+
 ---
 
-## 5. Módulos
+## 5. Módulos (v2-14)
 
-| Módulo | Estado |
-|---|---|
-| Novedades | Servidor con el modelo «hero» (§6). 🔲 Sin confirmar que la app ya no pida molde ni categoría y tenga «Texto del botón» (lo que se llamó v2-09) |
-| Devocional (Virgen, Brisa, Homilía, Lenguas) | En la app (§7). La Virgen pide fecha; la homilía no |
-| Dios te habla (Tip / Promesa) | En la app desde v2-08 (§7.2). 🔲 Qué se ve si hoy no se sube nada |
-| Recursos | ❌ Quitado |
+| Sección de la app | Contenido | Estado |
+|---|---|---|
+| **Conecta cada día → «Cada día»** | Mensaje de la Virgen, Hora de la brisa, Homilía (audio y texto), Lenguas de hoy (§7) | ✅ |
+| **Conecta cada día → «Más duradero»** | Foto de la cabecera, fotos de Misa, Brisa y Virgen, introducción de Lenguas (§7) | ✅ |
+| **Portada** | Dios te habla (Tip o Promesa, §7.2) y Novedades con orden deslizable e imagen interior (§6) | ✅ |
+| **Seminarios** | Fechas y descripción de las fichas (§7.5) | ✅ |
+| **Eventos** | The Events Calendar: lista, crear, editar, duplicar, ocultar, papelera y «Limpiar pasados» (§7.6) | ✅ |
+| **Biblioteca** | Lista, subida y borrado de archivos | ✅ |
+| **Ayuda** | Preguntas frecuentes, «Comprobar Eventos» y cerrar sesión | ✅ |
+| Recursos | ❌ Quitado (con él, los generadores antiguos de YouTube) |
 | Semáforo del importador de vídeos | 🔲 Estaba pendiente de pintarse en la app |
-| Generadores antiguos de YouTube | 🔲 Confirmar si se fueron con Recursos |
 
 No dar por hecho un módulo nuevo hasta que se apunte aquí.
+
+**Cómo se trabaja:** cada versión sale de un **traspaso** que dice qué entra y qué no. Lo que no está en el traspaso, no se hace.
 
 ---
 
 ## 6. Novedades — especificación técnica
 
-✅ Revisado contra el snippet PHP el 3 de diciembre.
+✅ Revisado contra el snippet PHP el 12 de diciembre de 2026.
 
 **Tipo de contenido:** `novedad_hero` (creado en ACF Pro).
 
-**Casillas:** `nvh_imagen_url`, `nvh_titulo`, `nvh_texto`, `nvh_enlace`, `nvh_boton` («Ver más»).
+**Casillas:** `nvh_imagen_url` (fondo), `nvh_titulo`, `nvh_texto`, `nvh_enlace`, `nvh_boton` («Ver más») y **la imagen interior opcional** (casilla de tipo Imagen de ACF, detectada por su tipo; ver `SISTEMAS_ACF.md` §2).
 
 **Rutas `tiritaito/v1/novedades`:**
 
 | Método | Ruta | Clave | Función |
 |---|---|---|---|
-| GET | `/tiritaito/v1/novedades` | Pública | Sin clave, solo publicadas; con clave, también ocultas. De la más reciente a la más antigua. Objeto: `{id, tipo:"imagen", media_url, texto, enlace, fecha, activo, titulo, boton, categoria:"", molde:"hero"}` |
+| GET | `/tiritaito/v1/novedades` | Pública | Sin clave, solo publicadas; con clave, también ocultas. Ordenadas por `menu_order` y, a igualdad, la más reciente primero. Objeto: `{id, tipo:"imagen", media_url, texto, enlace, fecha, activo, titulo, boton, orden, imagen_interior, categoria:"", molde:"hero"}` |
 | GET | `/tiritaito/v1/novedades/opciones` | Pública | Puente temporal: `{molde:[{valor:"hero"}], categoria:[], molde_defecto:"hero"}` |
-| POST | `/tiritaito/v1/novedades` | `X-TT-Token` | Crea → `{id}`. `media_url` obligatoria; `titulo`, `texto`, `enlace`, `fecha`, `activo`, `boton` |
-| PUT | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Edita. Objeto completo; `boton` y `activo` solo si se mandan |
-| DELETE | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Elimina |
+| POST | `/tiritaito/v1/novedades` | `X-TT-Token` | Crea → `{id}`. `media_url` obligatoria. La nueva nace la **primera** |
+| PUT | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Edita. Objeto completo; `boton`, `activo` e `imagen_interior` solo si se mandan |
+| PUT | `/tiritaito/v1/novedades/orden` | `X-TT-Token` | `{ids:[…]}`: TODAS las novedades (visibles y ocultas) en el orden elegido. 400 si la lista no es válida; **409** si ya no coincide con las que existen |
+| DELETE | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Elimina; sus imágenes pasan a cuarentena (§7.4) |
 
-**Correspondencia:** `titulo` → `nvh_titulo` y título de la entrada · `texto` → `nvh_texto` · `enlace` → `nvh_enlace` · `media_url` → `nvh_imagen_url` · `boton` → `nvh_boton` · `fecha` → fecha de publicación (ordena el carrusel; hoy = hora actual, otro día = 12:00; si no cambia, no se toca) · `activo:false` → borrador.
+**Correspondencia:** `titulo` → `nvh_titulo` y título de la entrada · `texto` → `nvh_texto` · `enlace` → `nvh_enlace` · `media_url` → `nvh_imagen_url` · `boton` → `nvh_boton` · `imagen_interior` → la casilla de tipo Imagen · `activo:false` → borrador · **orden → `menu_order`** (la fecha **ya no ordena**).
 
-**Errores 400** (la app los reconoce por el inicio): «Tipo no válido: las novedades solo admiten imagen.» · «Falta la imagen de la novedad.» · «Fecha no válida: usa AAAA-MM-DD y no puede ser futura.» **Error 500:** falta el tipo o una casilla; no se escribe nada.
+**`imagen_interior`:** con una dirección = se pone; `""` = se quita; **sin la clave = no se toca** (así una app antigua no borra la que se puso desde wp-admin).
 
-El puente (`molde`, `categoria`, `/opciones`) se quita cuando se confirme que la app ya no lo usa.
+**Orden:** al activar este código, las novedades existentes se numeraron una sola vez según su fecha (opción `tt_novedades_orden_ok`). Para que la web siga el orden de la app, las Post Cards de Novedades tienen que ordenar por **Menu Order**, ascendente (🔲 confirmar que Álvaro lo cambió).
 
-🔲 Probar en la web publicada: crear, ocultar, mostrar y borrar, y cuánto tarda la caché.
+**Errores 400** (la app los reconoce por el inicio): «Tipo no válido: las novedades solo admiten imagen.» · «Falta la imagen de la novedad.» · «Fecha no válida: usa AAAA-MM-DD y no puede ser futura.» · «La imagen interior no es válida…». **Error 500:** falta el tipo o una casilla; no se escribe nada.
+
+El puente (`molde`, `categoria`, `/opciones`) se quita cuando se confirme que ninguna app antigua lo usa.
 
 ---
 
-## 7. Devocional — especificación técnica
+## 7. Datos que escribe la app por `/datos`
 
-**Options Page:** «Devocional — Contenido Diario».
+**Options Page:** «Devocional — Contenido Diario». Las claves de la API llevan `tt_` delante del nombre de la casilla.
 
-| Casilla ACF | Clave en `/tiritaito/v1/datos` | Nota |
-|---|---|---|
-| `virgen` | `tt_virgen` | Texto largo |
-| `virgen_fecha` | `tt_virgen_fecha` | Obligatoria; formato `AAAA-MM-DD` |
-| `brisa` | `tt_brisa` | Texto largo |
-| `brisa_autor` | `tt_brisa_autor` | Texto |
-| `homilia_audio` | `tt_homilia_audio` | URL |
-| `homilia_texto` | `tt_homilia_texto` | Nunca lleva fecha |
-| `lenguas_url` | `tt_lenguas_url` | URL |
+| Casilla ACF | Clave en `/tiritaito/v1/datos` | Tipo | Archivo |
+|---|---|---|---|
+| `virgen` | `tt_virgen` | Texto largo | — |
+| `virgen_fecha` | `tt_virgen_fecha` | Fecha obligatoria (`AAAA-MM-DD`) | — |
+| `brisa` | `tt_brisa` | Texto largo | — |
+| `brisa_autor` | `tt_brisa_autor` | Texto | — |
+| `homilia_audio` | `tt_homilia_audio` | URL | Diario (48 h) |
+| `homilia_texto` | `tt_homilia_texto` | Texto largo, sin fecha | — |
+| `lenguas_url` | `tt_lenguas_url` | URL | Diario (48 h) |
+| `imagen_cabecera` | `tt_imagen_cabecera` | Imagen de ACF | Permanente (7 días) |
+| `imagen_misa` | `tt_imagen_misa` | Texto (URL) | Permanente |
+| `imagen_brisa` | `tt_imagen_brisa` | Texto (URL) | Permanente |
+| `imagen_virgen` | `tt_imagen_virgen` | Texto (URL) | Permanente |
+| `intro_lenguas` | `tt_intro_lenguas` | Área de texto | — |
 
-La casilla no lleva `tt_`; la clave de la API sí. El PHP traduce con `tt_mapa_campos_devocional()`.
-
-**Limpieza:** textos largos con `sanitize_textarea_field()`, direcciones con `esc_url_raw()`, la fecha con comprobación de formato, el resto con `sanitize_text_field()`.
+- La casilla no lleva `tt_`; la clave de la API sí. El PHP traduce con `tt_mapa_campos_devocional()`.
+- **`tt_imagen_cabecera`:** el servidor guarda el **número** del archivo (es un campo Imagen), pero la app envía y recibe una **dirección**. Un archivo que no sea una imagen de la Biblioteca se devuelve en `rechazadas`.
+- **Una clave en `rechazadas` es un error**, no un éxito.
+- Las cinco casillas de Conecta («más duradero») se escriben por su **clave de campo** (`field_…`), buscada por nombre en ese momento.
+- **Limpieza:** textos largos con `sanitize_textarea_field()`, direcciones con `esc_url_raw()`, la fecha con comprobación de formato, el resto con `sanitize_text_field()`.
 
 `tt_docx_lectura_url`, `tt_youtube_json_url`, `tt_seminarios_json_url`, `tt_viacrucis_json_url` y `tt_fiesta_dias` siguen en `wp_options` sin tocar; lo decide el Proyecto 3.
 
----
+### 7.1 Avisos abiertos del servidor
 
-## 7.1 Avisos abiertos del servidor
-
-🔲 Ahora importan más, porque la web está publicada.
-
-| Aviso | Detalle |
+| Aviso | Estado |
 |---|---|
-| Sin límite de peticiones | El PHP antiguo limitaba a 60 por hora e IP |
-| Subida sin control de tipo ni tamaño | `tt_subir_archivo()` llama directo a `media_handle_upload()` |
-| Sin Biblioteca ni gestión de entradas | 🔲 No se sabe si es a propósito |
+| Límite de intentos | ✅ Resuelto: por IP, con PUK (§7.3). 🔲 Falta la prueba real del bloqueo |
+| Subida sin control de tipo | ✅ Resuelto: solo imágenes, audio (MP3, M4A, WAV), vídeo (MP4, MOV) y PDF |
+| Subida sin tope de tamaño | 🔲 Manda el límite de PHP del servidor. Investigación aparte (hoy está en 30) |
+| Peticiones normales sin límite | 🔲 Solo se limitan los intentos con clave incorrecta |
+| Subidas que no se publican | 🔲 Quedan en la Biblioteca sin marca de borrado; decisión pendiente |
+| Sin gestión de entradas desde la Biblioteca | 🔲 No se sabe si es a propósito |
 
----
-
-## 7.2 «Dios te habla»
+### 7.2 «Dios te habla»
 
 | Clave de la app | Casilla (página de Inicio) | Regla |
 |---|---|---|
 | `tt_dgh_tipo` | `dgh_tipo` | `tip`, `promesa` o vacío; otro → 400 «Tipo no válido: solo «tip», «promesa» o vacío.» |
-| `tt_dgh_imagen` | `dgh_imagen` | Obligatoria si hay tipo → 400 «Falta la imagen del Tip o de la Promesa.» |
+| `tt_dgh_imagen` | `dgh_imagen` | Obligatoria si hay tipo → 400 «Falta la imagen del Tip o de la Promesa.». **Archivo diario (48 h)** |
 | `tt_dgh_fecha` | `dgh_fecha` | `AAAA-MM-DD`; si no llega, la de hoy |
 
 - GET devuelve siempre las tres claves; POST solo toca las enviadas y responde `{guardadas, rechazadas}`.
 - Se guarda en la página de Inicio (*Ajustes → Lectura*). Sin página o sin casillas, POST da 500 sin escribir nada.
-- «Quitar lo de hoy»: `{tt_dgh_tipo:"", tt_dgh_imagen:""}`.
-- 🔲 Probar en la web publicada y confirmar que se borraron `dgh_*` de la Options Page.
+- «Quitar lo de hoy»: `{tt_dgh_tipo:"", tt_dgh_imagen:""}`. La imagen se retira de la Biblioteca pasadas 48 horas.
+- 🔲 Confirmar que se borraron `dgh_*` de la Options Page.
+
+### 7.3 Acceso: clave, PUK y límite por IP
+
+| Pieza | Cómo es |
+|---|---|
+| Clave de escritura | Constante `TT_WRITE_TOKEN` del snippet. Si vale el relleno (o está vacía), el endpoint **rechaza todo** |
+| PUK | Constante `TT_PUK` del snippet (más de 30 caracteres al azar, distinto de la clave). Solo lo conocen Carlitos y una persona de reserva |
+| Límite | **10 claves incorrectas en una hora** desde la misma IP bloquean esa IP **24 horas** (HTTP **429**, código `tt_bloqueado`, con `retry_after` en segundos). Solo cuentan las claves no vacías e incorrectas. Un acierto pone el contador a cero |
+| Desbloqueo | `POST /tiritaito/v1/desbloquear` `{puk}`: 200 `{ok:true}` · 403 PUK incorrecto · 429 (3 fallos de PUK en una hora = 24 h) · 503 sin PUK configurado. El PUK solo levanta el bloqueo; la clave sigue haciendo falta |
+| IP | Se lee de la conexión directa (`REMOTE_ADDR`). 🔲 Confirmar que es la IP real del visitante y no la de un intermediario: probar con el móvil con datos y el ordenador por wifi |
+| Privacidad | En los contadores solo se guarda una huella de la IP con sal del sitio |
+
+**Reglas de despliegue del PHP** (el anexo completo está en `TRASPASO_P5_app-v2-12.md` §4, fuera del repositorio):
+
+1. Compara el snippet activo con el del repositorio.
+2. **Duplica el snippet activo** y deja la copia desactivada («Backup»). Es la vuelta atrás.
+3. Anota la clave y el PUK reales (gestor de contraseñas, no chats).
+4. Pega el archivo nuevo y **cambia solo las dos líneas `define(...)` de la Sección 0**.
+5. ⚠️ **Trampa:** las funciones `tt_clave_configurada()` y `tt_puk_configurado()` **conservan su texto de relleno** (lo usan para saber si la constante está sin configurar). Si se sustituye ahí también la clave real, el endpoint rechaza todo.
+6. Pruebas: entrar con la clave buena; clave inventada rechazada; lectura pública de `/datos`; bloqueo desde el móvil con datos (no con el wifi del centro); PUK.
+
+### 7.4 Archivos: marcas y cuarentena
+
+El servidor decide qué archivos puede borrar y cuándo. La app no hace nada.
+
+| Concepto | Cómo es |
+|---|---|
+| Marca `_tt_app` | La pone `/subir` en cada archivo que sube la app. **Los archivos sin ella no se tocan nunca** (por ejemplo, lo subido desde wp-admin) |
+| Marca de casilla | Al guardar un archivo en una casilla, queda anotado en cuál (`datos:homilia_audio`, `novedad:nvh_imagen_url`, `evento:imagen`…) y con qué política |
+| Política **diaria** | `homilia_audio`, `lenguas_url`, `dgh_imagen`: 48 h de cuarentena |
+| Política **permanente** | Fondo e imagen interior de las novedades, las cuatro imágenes de Conecta, la imagen del evento: 7 días de cuarentena |
+| Cuándo entra en cuarentena | Al **sustituir o quitar** el valor de esa casilla, o al borrar la novedad |
+| Tarea diaria | `tt_limpieza_medios`, a las **03:30 de Madrid**. Borra lo vencido, **comprobando antes que nada lo use** (contenido, metadatos y opciones). Si sigue en uso, aplaza 24 h, hasta 3 veces; después lo deja y lo anota. Máximo 50 por pasada |
+| Registro | Opción `tt_limpieza_log` (las últimas 50 entradas) |
+| Eventos | Un evento enviado a la papelera **conserva** su imagen para poder recuperarlo |
+
+- Los archivos que ya estaban publicados al activar este sistema no llevan marca: la primera sustitución de cada casilla no los borra (son como mucho unos pocos; se borran a mano desde la Biblioteca).
+- 🔲 Comprobar la primera pasada real de la tarea (se ve a los tres días de sustituir un archivo diario).
+- Depende de WP-Cron (se quitó `DISABLE_WP_CRON` del `wp-config`, según Carlitos).
+
+### 7.5 Seminarios
+
+**Tipo de contenido:** `seminario` (6 fichas publicadas: Intercesión profética, Seminario de crecimiento, De discípulo a apóstol, Seminario Matrimonios, Seminario General, Seminario Jóvenes). Grupo ACF «TT — Seminario — Ficha».
+
+La app solo edita dos casillas: `sem_fechas` (editor WYSIWYG) y `sem_descripcion` (área de texto). Las demás (vídeos, enlace «Ver más vídeos») no se tocan, y la app no crea ni borra fichas.
+
+| Método | Ruta | Función |
+|---|---|---|
+| GET | `/tiritaito/v1/seminarios` | `[{id, titulo, fechas, fechas_tiene_formato, descripcion}]` (publicadas) |
+| PUT | `/tiritaito/v1/seminarios/{id}` | `{fechas?, descripcion?, confirmar_formato?}`. Solo se toca lo que llega. → 200 `{ok, item}` |
+
+- Las fechas viajan como **líneas de texto** (una por línea); se guardan sin etiquetas ni renglones vacíos. Máximo 3000 caracteres (fechas) y 2000 (descripción).
+- Si las fechas guardadas llevan formato (negrita, enlaces…), el PUT responde **409** `{error, codigo:"formato"}` hasta que llegue `confirmar_formato:true`. 404 si no es un seminario; 500 si falta el tipo o una casilla (no se escribe nada).
+- 🔲 **Borrar la Options Page «Seminarios — Fechas»** y su grupo (se creó por error el 11 de diciembre; las fechas ya vivían en el CPT).
+
+### 7.6 Eventos
+
+**Plugin:** The Events Calendar (gratuito, viene con la licencia de Avada). Tipo `tribe_events`, categorías en `tribe_events_cat`. Grupo ACF «TT — Evento — Ficha».
+
+**Qué edita la app:** título, imagen destacada (= imagen de fondo), tipo (+ tipo libre), horario (+ horario libre), inicio y fin (día y hora), categorías y visibilidad. Todo lo demás es fijo y no se toca; al crear se aplican los valores de `tt_eventos_fijos()` (mapa y enlace al mapa activados; recinto, organizador, web y coste vacíos).
+
+| Método | Ruta | Función |
+|---|---|---|
+| GET | `/tiritaito/v1/eventos?ambito=proximos\|pasados\|todos` | Lista. Incluye ocultos, no la papelera |
+| GET | `/tiritaito/v1/eventos/opciones` | Tipos, horarios (de ACF) y categorías (de TEC): la app no lleva listas escritas |
+| GET | `/tiritaito/v1/eventos/diagnostico` | Dice si todo se ha encontrado. No escribe nada |
+| POST | `/tiritaito/v1/eventos` | Crea. `titulo`, `inicio` y `fin` obligatorios |
+| PUT | `/tiritaito/v1/eventos/{id}` | Edita; solo lo que llega. Si llega `inicio` o `fin`, el otro se completa con el actual |
+| DELETE | `/tiritaito/v1/eventos/{id}` | **A la papelera** (reversible) |
+| POST | `/tiritaito/v1/eventos/papelera` | `{ids}`: manda a la papelera solo los ya terminados. → `{movidos, omitidos}` |
+
+**Reglas:**
+
+- Fechas: `AAAA-MM-DD HH:MM`, **hora de Madrid**, sin zona horaria en el texto. La app **nunca** las pasa por `Date()` ni `Date.parse`.
+- Tipo y tipo libre (igual horario y horario libre) son **excluyentes**: lo relleno vacía a su pareja; los dos rellenos = 400.
+- Se crean y editan con la **API propia del plugin** (`tribe_events()`); las categorías se asignan aparte (la API exige permisos de usuario de WordPress y nuestra clave no es un usuario). Las casillas ACF se localizan por su **etiqueta** («Tipo», «Tipo libre», «Horario», «Horario libre»).
+- Los eventos creados desde la app salen **sin autor** en wp-admin.
+- `estado`: `publish` (visible, por defecto) o `draft` (oculto).
+
+✅ Probado en uso real por Carlitos (13 dic). 🔲 Selector de fecha y hora en iPhone.
 
 ---
 
 ## 8. Próximos pasos y preguntas abiertas
 
 **Próximos pasos:**
-1. Hacer las pruebas de la §1.
-2. Poner el `.htaccess` y el `noindex` de `/Creators/`.
-3. Subir a GitHub la versión actual, con `sw.js`, `manifest.json` y su changelog.
-4. Actualizar las instrucciones del Proyecto 5: todavía hablan de V1 y V2.
+1. Hacer las pruebas de la §1 (clave vieja, clave inventada, bloqueo de IP, iPhone).
+2. Poner el `.htaccess` de `/Creators/`.
+3. Subir a GitHub la versión actual con `sw.js`, `manifest.json` y el changelog (entradas v2-12, v2-13 y v2-14).
+4. Borrar la Options Page «Seminarios — Fechas».
+5. Actualizar las instrucciones del Proyecto 5 con el texto de `INSTRUCCIONES_PROYECTO_5.md` y repegarlas en claude.ai.
+6. Revisar la primera pasada de la limpieza de archivos (§7.4).
 
 **Preguntas abiertas:**
 
 | # | Pregunta |
 |---|---|
-| 1 | ¿La versión publicada es la v2-11? |
-| 2 | ¿La app sigue usando PIN? |
-| 3 | ¿Novedades ya funciona sin el puente? |
-| 4 | ¿Se añaden límite de peticiones y control de subidas? |
+| 1 | ¿Álvaro cambió el *Order By* de las Post Cards de Novedades a *Menu Order*? |
+| 2 | ¿Quedaron conectadas las fotos de Conecta y la introducción de Lenguas a Avada con su Fallback? |
+| 3 | ¿Se siguen creando los seminarios también como eventos? Hay dos listas de fechas |
+| 4 | ¿Hace falta un aviso cuando el horario del desplegable no coincide con las horas del evento? |
+| 5 | ¿Se asigna un autor fijo a los eventos creados desde la app? |
+| 6 | ¿Qué hacemos con las subidas que se hacen y no se publican? |
+| 7 | ¿Cuál es el tipo de contenido de Papa León y de las demás zonas nuevas? |
 
 ---
 
