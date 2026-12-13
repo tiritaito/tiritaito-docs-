@@ -3,7 +3,58 @@
    Mismo código en Local y en la web publicada: lo único que cambia son
    las DOS constantes de la Sección 0 (clave de escritura y PUK).
    Token de escritura: X-TT-Token, comparado contra TT_WRITE_TOKEN
-   Última actualización: 11 diciembre 2026 (Fase 1 — acceso y archivos)
+   Última actualización: 12 diciembre 2026 (Fase 1 + Conecta, Seminarios, orden de novedades, Eventos e imagen interior)
+   Cambios del 12 diciembre 2026 (tercera tanda — v2-14, todo en este mismo archivo):
+   - EVENTOS (The Events Calendar, tipo `tribe_events`). Rutas nuevas bajo
+     /tiritaito/v1/eventos: GET (lista), GET /opciones, GET /diagnostico, POST
+     (crear), PUT /{id} (editar), DELETE /{id} (a la PAPELERA, reversible) y
+     POST /papelera {ids} (manda a la papelera los ya terminados)
+   - Se crean y editan con la API propia del plugin (tribe_events()->set_args()->
+     create() y ->where('id',..)->set()->save()), no escribiendo metadatos a mano.
+     Las categorías se asignan aparte con wp_set_object_terms (la API del plugin
+     exige permisos de usuario de WordPress y nuestra clave no es un usuario)
+   - La app solo edita: título, imagen destacada, tipo (+ tipo libre), horario
+     (+ horario libre), inicio y fin (día y hora), categorías y visibilidad
+     (estado: «publish» visible / «draft» oculto; por defecto visible). El resto de campos
+     del evento NO se toca al editar; al crear se aplican los valores fijos de
+     tt_eventos_fijos() (mapa y enlace al mapa activados, nada más)
+   - Las casillas ACF de «TT — Evento — Ficha» se localizan por su ETIQUETA
+     (Tipo, Tipo libre, Horario, Horario libre) y las opciones de los desplegables
+     se leen de ACF: ni este archivo ni la app llevan las listas escritas.
+     GET /eventos/diagnostico dice si todo se ha encontrado, sin escribir nada
+   - Tipo y tipo libre son excluyentes (igual horario y horario libre): si llega
+     uno relleno, el otro se vacía; si llegan los dos rellenos, 400
+   - La imagen destacada es un archivo PERMANENTE de la app (7 días de cuarentena
+     al cambiarla o quitarla). Varios eventos pueden compartir imagen: el borrado
+     comprueba antes que ningún otro la use. Un evento enviado a la papelera
+     conserva su imagen
+   - NOVEDADES: imagen interior opcional. La casilla (tipo Imagen de ACF, dentro
+     de «TT — Novedad Hero») se detecta por su TIPO: tiene que haber UNA sola. Si
+     hubiera varias, definir TT_NVH_IMAGEN_INTERIOR con el nombre de la casilla.
+     GET devuelve `imagen_interior` (dirección); POST/PUT la aceptan: con valor =
+     se pone, vacía = se quita, ausente = NO SE TOCA (así la app antigua no borra
+     la que se puso desde wp-admin). Permanente (7 días de cuarentena)
+   Cambios del 11 diciembre 2026 (segunda tanda — zonas nuevas, todo en este mismo archivo):
+   - Conecta cada día, parte «más duradera» (Options Page Devocional). Claves nuevas
+     en /datos: tt_imagen_misa, tt_imagen_brisa, tt_imagen_virgen (direcciones),
+     tt_imagen_cabecera (casilla ACF de tipo IMAGEN: el servidor guarda el número del
+     archivo; GET devuelve su dirección; POST admite la dirección que devuelve /subir)
+     y tt_intro_lenguas (texto de varias líneas). Las cuatro imágenes son archivos
+     PERMANENTES de la app: al sustituirlas o quitarlas, 7 días de cuarentena
+   - Las 5 casillas nuevas se escriben por su CLAVE de campo (buscada por nombre),
+     porque son nuevas y puede no existir aún su referencia interna en la Options Page
+   - Seminarios: GET /tiritaito/v1/seminarios y PUT /tiritaito/v1/seminarios/{id} sobre
+     el CPT `seminario` (casillas sem_fechas y sem_descripcion). Las fechas se editan
+     como líneas de texto; si el texto actual lleva formato (negrita, enlaces…), el PUT
+     responde 409 hasta que la app mande confirmar_formato:true. Solo se tocan las
+     casillas que llegan. No crea ni borra seminarios
+   - Novedades: orden manual con menu_order. GET ordena por menu_order y después por
+     fecha; cada novedad lleva `orden`. Las nuevas nacen la primera. Ruta nueva
+     PUT /tiritaito/v1/novedades/orden {ids:[...]} (la lista completa, en el orden
+     elegido; 409 si la lista ya no coincide). Al activar este código se numeran UNA
+     VEZ las novedades existentes según su fecha (la más reciente, la primera)
+   - ⚠️ Antes de repartir la app con el orden: Álvaro cambia el «Order By» de las Post
+     Cards de Novedades a «Menu Order», ascendente (si no, la web seguirá por fecha)
    Cambios del 11 diciembre 2026 (Fase 1):
    - Sección 0 (nueva): TT_WRITE_TOKEN y TT_PUK. En el REPOSITORIO van con el
      valor de relleno; los valores reales solo existen en el snippet activo.
@@ -127,6 +178,12 @@ if (!defined('TT_MAX_FALLOS_CLAVE')) define('TT_MAX_FALLOS_CLAVE', 10);   // fal
 if (!defined('TT_VENTANA_FALLOS'))   define('TT_VENTANA_FALLOS', HOUR_IN_SECONDS); // ...en esta ventana
 if (!defined('TT_BLOQUEO_SEGUNDOS')) define('TT_BLOQUEO_SEGUNDOS', DAY_IN_SECONDS); // ...bloquean tanto tiempo
 if (!defined('TT_MAX_FALLOS_PUK'))   define('TT_MAX_FALLOS_PUK', 3);      // fallos de PUK (misma ventana y bloqueo)
+
+// Zona horaria de los eventos (la de The Events Calendar en el sitio)
+if (!defined('TT_EVENTOS_ZONA')) define('TT_EVENTOS_ZONA', 'Europe/Madrid');
+// Nombre de la casilla de la imagen interior de las novedades. Vacío = se detecta
+// sola (la única casilla de tipo Imagen del grupo «TT — Novedad Hero»)
+if (!defined('TT_NVH_IMAGEN_INTERIOR')) define('TT_NVH_IMAGEN_INTERIOR', '');
 
 function tt_secreto_configurado($valor, $relleno) {
     return is_string($valor) && $valor !== '' && $valor !== $relleno;
@@ -353,6 +410,74 @@ add_action('rest_api_init', function () {
             'id' => ['validate_callback' => function ($p) { return is_numeric($p); }],
         ],
     ]);
+
+    // Orden manual de las novedades (la ruta no choca con /novedades/{id}: ese solo admite números)
+    register_rest_route('tiritaito/v1', '/novedades/orden', [
+        'methods'             => 'PUT',
+        'callback'            => 'tt_novedades_ordenar',
+        'permission_callback' => 'tt_verificar_token',
+    ]);
+
+    /* ---------- Eventos — The Events Calendar (tribe_events) ---------- */
+
+    register_rest_route('tiritaito/v1', '/eventos/opciones', [
+        'methods'             => 'GET',
+        'callback'            => 'tt_eventos_opciones',
+        'permission_callback' => 'tt_verificar_token',
+    ]);
+    register_rest_route('tiritaito/v1', '/eventos/diagnostico', [
+        'methods'             => 'GET',
+        'callback'            => 'tt_eventos_diagnostico',
+        'permission_callback' => 'tt_verificar_token',
+    ]);
+    register_rest_route('tiritaito/v1', '/eventos/papelera', [
+        'methods'             => 'POST',
+        'callback'            => 'tt_eventos_papelera_lote',
+        'permission_callback' => 'tt_verificar_token',
+    ]);
+    register_rest_route('tiritaito/v1', '/eventos', [
+        'methods'             => 'GET',
+        'callback'            => 'tt_eventos_listar',
+        'permission_callback' => 'tt_verificar_token',
+    ]);
+    register_rest_route('tiritaito/v1', '/eventos', [
+        'methods'             => 'POST',
+        'callback'            => 'tt_eventos_crear',
+        'permission_callback' => 'tt_verificar_token',
+    ]);
+    register_rest_route('tiritaito/v1', '/eventos/(?P<id>\d+)', [
+        'methods'             => 'PUT',
+        'callback'            => 'tt_eventos_editar',
+        'permission_callback' => 'tt_verificar_token',
+        'args'                => [
+            'id' => ['validate_callback' => function ($p) { return is_numeric($p); }],
+        ],
+    ]);
+    register_rest_route('tiritaito/v1', '/eventos/(?P<id>\d+)', [
+        'methods'             => 'DELETE',
+        'callback'            => 'tt_eventos_borrar',
+        'permission_callback' => 'tt_verificar_token',
+        'args'                => [
+            'id' => ['validate_callback' => function ($p) { return is_numeric($p); }],
+        ],
+    ]);
+
+    /* ---------- Seminarios — fichas del CPT `seminario` ---------- */
+
+    register_rest_route('tiritaito/v1', '/seminarios', [
+        'methods'             => 'GET',
+        'callback'            => 'tt_seminarios_listar',
+        'permission_callback' => 'tt_verificar_token',
+    ]);
+
+    register_rest_route('tiritaito/v1', '/seminarios/(?P<id>\d+)', [
+        'methods'             => 'PUT',
+        'callback'            => 'tt_seminarios_editar',
+        'permission_callback' => 'tt_verificar_token',
+        'args'                => [
+            'id' => ['validate_callback' => function ($p) { return is_numeric($p); }],
+        ],
+    ]);
 });
 
 
@@ -398,7 +523,8 @@ function tt_desbloquear($request) {
       se elimina del todo, no se lee ni se escribe en ningún sitio.
    ============================================================ */
 
-// Las 7 claves de Devocional, hoy en ACF Options Page
+// Las claves de la Options Page «Devocional — Contenido Diario»: las 7 del contenido
+// diario y las 5 de Conecta («más duradero»)
 // Nombre de campo ACF = clave de la app sin el prefijo tt_
 function tt_mapa_campos_devocional() {
     return [
@@ -409,6 +535,12 @@ function tt_mapa_campos_devocional() {
         'tt_homilia_audio' => 'homilia_audio',
         'tt_homilia_texto' => 'homilia_texto',
         'tt_lenguas_url'   => 'lenguas_url',
+        // Conecta cada día — parte más duradera
+        'tt_imagen_misa'     => 'imagen_misa',
+        'tt_imagen_brisa'    => 'imagen_brisa',
+        'tt_imagen_virgen'   => 'imagen_virgen',
+        'tt_imagen_cabecera' => 'imagen_cabecera',
+        'tt_intro_lenguas'   => 'intro_lenguas',
     ];
 }
 
@@ -417,10 +549,31 @@ function tt_mapa_campos_devocional() {
 // null = la casilla no guarda archivos (o no se gestiona).
 function tt_medios_politica_datos($campo_acf) {
     $mapa = [
-        'homilia_audio' => 'diaria',
-        'lenguas_url'   => 'diaria',
+        'homilia_audio'   => 'diaria',
+        'lenguas_url'     => 'diaria',
+        'imagen_misa'     => 'permanente',
+        'imagen_brisa'    => 'permanente',
+        'imagen_virgen'   => 'permanente',
+        'imagen_cabecera' => 'permanente',
     ];
     return isset($mapa[$campo_acf]) ? $mapa[$campo_acf] : null;
+}
+
+// Las casillas de la Options Page que son NUEVAS (11 dic 2026). Se escriben por su
+// clave de campo, no por su nombre: si nunca se han guardado desde wp-admin, ACF no
+// tiene aún la referencia interna y Avada Dynamic Content no vería el valor.
+// Las 7 antiguas siguen como estaban (ya funcionan así).
+function tt_campos_options_nuevos() {
+    return ['imagen_misa', 'imagen_brisa', 'imagen_virgen', 'imagen_cabecera', 'intro_lenguas'];
+}
+
+function tt_opcion_guardar($nombre, $valor) {
+    $clave = $nombre;
+    if (function_exists('acf_get_field')) {
+        $campo = acf_get_field($nombre);
+        if (is_array($campo) && !empty($campo['key'])) $clave = $campo['key'];
+    }
+    update_field($clave, $valor, 'option');
 }
 
 // Dios te habla — columna derecha (Tip / Promesa). Desde el 3 dic 2026 viven en
@@ -524,8 +677,8 @@ function tt_opciones_wp_pendientes() {
 // aplicaría esc_url_raw() a un nombre de persona o a una fecha
 // (podría alterar acentos, p.ej. en "José María", al tratarlos como URL)
 function tt_sanitizar_campo_devocional($campo_acf, $valor) {
-    $texto_largo = ['virgen', 'brisa', 'homilia_texto'];
-    $urls        = ['homilia_audio', 'lenguas_url', 'dgh_imagen'];
+    $texto_largo = ['virgen', 'brisa', 'homilia_texto', 'intro_lenguas'];
+    $urls        = ['homilia_audio', 'lenguas_url', 'dgh_imagen', 'imagen_misa', 'imagen_brisa', 'imagen_virgen'];
 
     if (in_array($campo_acf, $texto_largo, true)) {
         return sanitize_textarea_field($valor);
@@ -555,6 +708,12 @@ function tt_datos_leer($request) {
     foreach (tt_mapa_campos_devocional() as $clave_app => $campo_acf) {
         // 'option' le dice a ACF que lea de la Options Page, no de un post
         $v = get_field($campo_acf, 'option');
+        // La cabecera de Conecta es un campo Imagen de ACF: se devuelve su dirección
+        // (sea cual sea el «Formato de retorno»: matriz, URL o ID)
+        if ($campo_acf === 'imagen_cabecera') {
+            $resultado[$clave_app] = tt_media_url($v);
+            continue;
+        }
         // Si un Select de ACF devolviera «Matriz», se normaliza al valor
         if (is_array($v)) {
             $v = isset($v['value']) ? $v['value'] : (reset($v) ?: '');
@@ -660,10 +819,27 @@ function tt_datos_guardar($request) {
         if (isset($mapa_acf[$clave_app])) {
             if (!is_scalar($valor)) { $rechazadas[] = $clave_app; continue; }
             $campo_acf    = $mapa_acf[$clave_app];
-            $valor_limpio = tt_sanitizar_campo_devocional($campo_acf, $valor);
+            if ($campo_acf === 'imagen_cabecera') {
+                // Campo Imagen de ACF: se guarda el NÚMERO del archivo. Llega su
+                // dirección (la de /subir) o su número; vacío = quitar
+                $texto = trim((string) $valor);
+                if ($texto === '') {
+                    $valor_limpio = '';
+                } else {
+                    $id_img = tt_media_id($texto);
+                    if (!$id_img || !wp_attachment_is_image($id_img)) { $rechazadas[] = $clave_app; continue; }
+                    $valor_limpio = $id_img;
+                }
+            } else {
+                $valor_limpio = tt_sanitizar_campo_devocional($campo_acf, $valor);
+            }
             $politica     = tt_medios_politica_datos($campo_acf);
             $viejo        = $politica ? get_field($campo_acf, 'option') : null;
-            update_field($campo_acf, $valor_limpio, 'option');
+            if (in_array($campo_acf, tt_campos_options_nuevos(), true)) {
+                tt_opcion_guardar($campo_acf, $valor_limpio);
+            } else {
+                update_field($campo_acf, $valor_limpio, 'option');
+            }
             if ($politica) {
                 tt_media_reemplazo($viejo, $valor_limpio, 'datos:' . $campo_acf, $politica);
             }
@@ -824,6 +1000,24 @@ function tt_media_id($valor) {
     }
     $id = attachment_url_to_postid($v);
     return $id ? (int) $id : 0;
+}
+
+// Dirección de un archivo a partir de lo que devuelva una casilla (matriz de imagen,
+// número o URL). '' si no hay.
+function tt_media_url($valor) {
+    if (is_array($valor)) {
+        if (!empty($valor['url'])) return (string) $valor['url'];
+        if (!empty($valor['ID']))  $valor = $valor['ID'];
+        else return '';
+    }
+    if (!is_scalar($valor)) return '';
+    $v = trim((string) $valor);
+    if ($v === '') return '';
+    if (ctype_digit($v)) {
+        $u = wp_get_attachment_url((int) $v);
+        return $u ? (string) $u : '';
+    }
+    return $v;
 }
 
 function tt_media_plazo($politica) {
@@ -1050,7 +1244,10 @@ function tt_novedades_campo_acf($nombre) {
 
 // Antes de escribir nada: ¿existe el tipo y están las 5 casillas?
 // Devuelve '' si todo está bien o el mensaje de error (para un 500).
-function tt_novedades_comprobar_destino() {
+function tt_novedades_comprobar_destino($necesita_interior = false) {
+    if ($necesita_interior && !tt_novedades_campo_imagen_interior()) {
+        return 'No encuentro la casilla de la imagen interior de «novedad_hero» (tiene que haber una única casilla de tipo Imagen en «TT — Novedad Hero»; si hay varias, define TT_NVH_IMAGEN_INTERIOR). No se guardó nada.';
+    }
     if (!post_type_exists('novedad_hero')) {
         return 'No existe el tipo de contenido «novedad_hero» (ACF → Post Types). No se guardó nada.';
     }
@@ -1060,6 +1257,30 @@ function tt_novedades_comprobar_destino() {
         }
     }
     return '';
+}
+
+// La casilla de la imagen interior: la ÚNICA de tipo Imagen del grupo de novedades
+// (o la que diga TT_NVH_IMAGEN_INTERIOR). null si no hay o hay varias.
+function tt_novedades_campo_imagen_interior() {
+    static $c = false;
+    if ($c !== false) return $c;
+    $c = null;
+    if (defined('TT_NVH_IMAGEN_INTERIOR') && TT_NVH_IMAGEN_INTERIOR !== '') {
+        $c = tt_acf_campo_en_tipo(TT_NVH_IMAGEN_INTERIOR, 'novedad_hero');
+        return $c;
+    }
+    $candidatos = [];
+    if (function_exists('acf_get_field_groups') && function_exists('acf_get_fields')) {
+        foreach (acf_get_field_groups(['post_type' => 'novedad_hero']) as $grupo) {
+            $campos = acf_get_fields($grupo['key']);
+            if (!is_array($campos)) continue;
+            foreach ($campos as $campo) {
+                if (isset($campo['type']) && $campo['type'] === 'image') $candidatos[] = $campo;
+            }
+        }
+    }
+    $c = (count($candidatos) === 1) ? $candidatos[0] : null;
+    return $c;
 }
 
 // Guarda una casilla usando su CLAVE (field_...), buscada por nombre en el momento.
@@ -1098,6 +1319,84 @@ function tt_novedades_error($mensaje, $estado = 400) {
     return new WP_REST_Response(['error' => $mensaje], $estado);
 }
 
+// ---- Orden manual (menu_order) ----
+
+// Estados de las novedades que ocupan posición en la lista (publicadas y ocultas)
+function tt_novedades_estados_orden() {
+    return ['publish', 'draft'];
+}
+
+// Posición para una novedad nueva: la primera (un número menor que el menor actual)
+function tt_novedades_orden_primera() {
+    global $wpdb;
+    $min = $wpdb->get_var("SELECT MIN(menu_order) FROM {$wpdb->posts} WHERE post_type = 'novedad_hero' AND post_status IN ('publish','draft')");
+    return ($min === null || $min === false) ? 0 : ((int) $min - 1);
+}
+
+// Numera las novedades existentes de la más reciente (0) a la más antigua
+function tt_novedades_normalizar_orden() {
+    global $wpdb;
+    $ids = get_posts([
+        'post_type'      => 'novedad_hero',
+        'post_status'    => tt_novedades_estados_orden(),
+        'posts_per_page' => -1,
+        'fields'         => 'ids',
+        'orderby'        => 'date',
+        'order'          => 'DESC',
+    ]);
+    $i = 0;
+    foreach ($ids as $id) {
+        $wpdb->update($wpdb->posts, ['menu_order' => $i], ['ID' => (int) $id]);
+        clean_post_cache((int) $id);
+        $i++;
+    }
+}
+
+// Una sola vez, al activar este código: las novedades que ya existen se numeran por
+// su fecha, para que la web se vea igual cuando Álvaro cambie el «Order By» a Menu Order
+add_action('init', function () {
+    if (get_option('tt_novedades_orden_ok')) return;
+    if (!post_type_exists('novedad_hero')) return; // se reintenta en la siguiente petición
+    tt_novedades_normalizar_orden();
+    update_option('tt_novedades_orden_ok', 1, false);
+}, 25);
+
+/* ---------- PUT /novedades/orden ----------
+   Cuerpo: { ids: [id, id, …] } — TODAS las novedades (publicadas y ocultas), en el
+   orden elegido. 400 si la lista no es válida; 409 si ya no coincide con las que existen. */
+function tt_novedades_ordenar($request) {
+    global $wpdb;
+    $body = tt_novedades_body($request);
+    if (!isset($body['ids']) || !is_array($body['ids'])) {
+        return tt_novedades_error('Falta la lista de novedades.');
+    }
+    $ids = [];
+    foreach ($body['ids'] as $x) $ids[] = is_scalar($x) ? (int) $x : 0;
+    if (in_array(0, $ids, true) || count($ids) !== count(array_unique($ids))) {
+        return tt_novedades_error('La lista de novedades no es válida.');
+    }
+
+    $actuales = get_posts([
+        'post_type'      => 'novedad_hero',
+        'post_status'    => tt_novedades_estados_orden(),
+        'posts_per_page' => -1,
+        'fields'         => 'ids',
+    ]);
+    $a = array_map('intval', $actuales); sort($a);
+    $b = $ids; sort($b);
+    if ($a !== $b) {
+        return tt_novedades_error('La lista de novedades ha cambiado. Recarga la pantalla e inténtalo de nuevo.', 409);
+    }
+
+    foreach ($ids as $pos => $id) {
+        $wpdb->update($wpdb->posts, ['menu_order' => $pos], ['ID' => $id]);
+        clean_post_cache($id);
+    }
+
+    tt_novedades_purgar_cache();
+    return new WP_REST_Response(['ok' => true], 200);
+}
+
 // Valida y limpia el cuerpo de POST/PUT. Devuelve el array limpio o un WP_REST_Response (400).
 // `molde` y `categoria` se IGNORAN (puente para la app v2-08, ver la cabecera).
 function tt_novedades_validar($body) {
@@ -1126,6 +1425,22 @@ function tt_novedades_validar($body) {
     $limpio['texto']  = sanitize_textarea_field((string) tt_dgh_texto($body['texto'] ?? ''));
     $limpio['enlace'] = esc_url_raw((string) tt_dgh_texto($body['enlace'] ?? ''));
     $limpio['titulo'] = sanitize_text_field((string) tt_dgh_texto($body['titulo'] ?? ''));
+
+    // Imagen interior (opcional): con valor = se pone, vacía = se quita, ausente = no se toca
+    $limpio['interior_enviada'] = array_key_exists('imagen_interior', $body);
+    $limpio['imagen_interior']  = '';
+    if ($limpio['interior_enviada']) {
+        $t = tt_dgh_texto($body['imagen_interior']);
+        if ($t === null) return tt_novedades_error('La imagen interior no es válida.');
+        $t = trim($t);
+        if ($t !== '') {
+            $id_i = tt_media_id($t);
+            if (!$id_i || !wp_attachment_is_image($id_i)) {
+                return tt_novedades_error('La imagen interior no es válida: tiene que ser una imagen de la Biblioteca.');
+            }
+            $limpio['imagen_interior'] = $id_i;
+        }
+    }
 
     // Botón: opcional. Vacío o ausente = «Ver más»
     $limpio['boton_enviado'] = array_key_exists('boton', $body);
@@ -1163,6 +1478,8 @@ function tt_novedades_item($post) {
         'activo'    => ($post->post_status === 'publish'),
         'titulo'    => (string) get_field('nvh_titulo', $id),
         'boton'     => (string) get_field('nvh_boton', $id),
+        'orden'     => (int) $post->menu_order,
+        'imagen_interior' => (($c = tt_novedades_campo_imagen_interior()) ? tt_media_url(get_field($c['name'], $id)) : ''),
         // Puente v2-08 (ya no existen):
         'categoria' => '',
         'molde'     => 'hero',
@@ -1180,8 +1497,8 @@ function tt_novedades_listar($request) {
         'post_type'      => 'novedad_hero',
         'posts_per_page' => -1,
         'post_status'    => $con_token ? ['publish', 'draft'] : 'publish',
-        'orderby'        => 'date',
-        'order'          => 'DESC', // la más reciente primero (= orden del carrusel)
+        // Orden manual (menu_order); a igualdad, la más reciente primero
+        'orderby'        => ['menu_order' => 'ASC', 'date' => 'DESC'],
     ]);
 
     $resultado = [];
@@ -1198,7 +1515,7 @@ function tt_novedades_crear($request) {
     $d = tt_novedades_validar($body);
     if ($d instanceof WP_REST_Response) return $d;
 
-    $fallo = tt_novedades_comprobar_destino();
+    $fallo = tt_novedades_comprobar_destino(!empty($d['interior_enviada']) && $d['imagen_interior'] !== '');
     if ($fallo !== '') return tt_novedades_error($fallo, 500);
 
     // Si la app no manda `activo`, la novedad nueva nace visible.
@@ -1211,6 +1528,7 @@ function tt_novedades_crear($request) {
         'post_title'    => $d['titulo'] !== '' ? $d['titulo'] : ('Novedad ' . current_time('Y-m-d H:i')),
         'post_date'     => $fecha_hora,
         'post_date_gmt' => get_gmt_from_date($fecha_hora),
+        'menu_order'    => tt_novedades_orden_primera(), // la nueva sale la primera
     ]);
 
     if (is_wp_error($post_id) || !$post_id) {
@@ -1225,6 +1543,13 @@ function tt_novedades_crear($request) {
 
     // La imagen de fondo es un archivo permanente de la app
     tt_media_reemplazo('', $d['media_url'], 'novedad:nvh_imagen_url', 'permanente');
+
+    // Imagen interior (opcional)
+    if (!empty($d['interior_enviada']) && $d['imagen_interior'] !== '') {
+        $ci = tt_novedades_campo_imagen_interior();
+        update_field($ci['key'], $d['imagen_interior'], $post_id);
+        tt_media_reemplazo('', $d['imagen_interior'], 'novedad:imagen_interior', 'permanente');
+    }
 
     tt_novedades_purgar_cache();
     return new WP_REST_Response(['id' => $post_id], 200);
@@ -1246,11 +1571,13 @@ function tt_novedades_editar($request) {
     $d = tt_novedades_validar($body);
     if ($d instanceof WP_REST_Response) return $d;
 
-    $fallo = tt_novedades_comprobar_destino();
+    $fallo = tt_novedades_comprobar_destino(!empty($d['interior_enviada']));
     if ($fallo !== '') return tt_novedades_error($fallo, 500);
 
     // Imagen de fondo anterior, para saber si cambia
     $imagen_vieja = get_field('nvh_imagen_url', $id);
+    $ci = tt_novedades_campo_imagen_interior();
+    $interior_vieja = ($ci && !empty($d['interior_enviada'])) ? get_field($ci['name'], $id) : null;
 
     // Como siempre, el PUT es un objeto completo: lo que no se manda se borra
     // (imagen, texto, enlace y título). El botón y `activo` solo se tocan si llegan.
@@ -1261,6 +1588,12 @@ function tt_novedades_editar($request) {
     if ($d['boton_enviado']) tt_novedades_guardar_campo('nvh_boton', $d['boton'], $id);
 
     tt_media_reemplazo($imagen_vieja, $d['media_url'], 'novedad:nvh_imagen_url', 'permanente');
+
+    // Imagen interior: solo si llega (con valor = se pone; vacía = se quita)
+    if (!empty($d['interior_enviada'])) {
+        update_field($ci['key'], $d['imagen_interior'], $id);
+        tt_media_reemplazo($interior_vieja, $d['imagen_interior'], 'novedad:imagen_interior', 'permanente');
+    }
 
     $cambios = ['ID' => $id];
     if (array_key_exists('activo', $body)) {
@@ -1293,8 +1626,10 @@ function tt_novedades_borrar($request) {
         return tt_novedades_error('Novedad no encontrada', 404);
     }
 
-    // La imagen se anota ANTES de borrar la entrada (después ya no se puede leer)
+    // Las imágenes se anotan ANTES de borrar la entrada (después ya no se pueden leer)
     $imagen_vieja = get_field('nvh_imagen_url', $id);
+    $ci = tt_novedades_campo_imagen_interior();
+    $interior_vieja = $ci ? get_field($ci['name'], $id) : null;
 
     $borrado = wp_delete_post($id, true);
     if (!$borrado) {
@@ -1303,7 +1638,626 @@ function tt_novedades_borrar($request) {
 
     // Su imagen pasa a cuarentena (solo si la subió la app y está marcada)
     if ($imagen_vieja) tt_media_a_cuarentena(tt_media_id($imagen_vieja), 'novedad:nvh_imagen_url');
+    if ($interior_vieja) tt_media_a_cuarentena(tt_media_id($interior_vieja), 'novedad:imagen_interior');
 
     tt_novedades_purgar_cache();
     return new WP_REST_Response(['ok' => true], 200);
+}
+
+
+/* ============================================================
+   9. FUNCIONES — Seminarios (CPT `seminario`, grupo «TT — Seminario — Ficha»)
+   ------------------------------------------------------------
+   La app solo edita dos casillas de cada ficha: sem_fechas (editor WYSIWYG) y
+   sem_descripcion (área de texto). Las fechas viajan como LÍNEAS de texto (una
+   por línea) y se guardan igual: sin etiquetas, con saltos de línea sencillos,
+   que el editor muestra como un renglón por fecha. El resto de casillas
+   (vídeos, enlace «Ver más vídeos») no se tocan. No se crean ni se borran fichas.
+   ============================================================ */
+
+function tt_seminarios_campos() {
+    return ['sem_fechas', 'sem_descripcion'];
+}
+
+// Definición de una casilla ACF de un tipo de contenido, buscada POR NOMBRE
+// (sin claves field_... escritas a mano: cambian entre Local y producción).
+function tt_acf_campo_en_tipo($nombre, $post_type) {
+    static $cache = [];
+    $k = $post_type . ':' . $nombre;
+    if (array_key_exists($k, $cache)) return $cache[$k];
+
+    $encontrado = null;
+    if (function_exists('acf_get_field_groups') && function_exists('acf_get_fields')) {
+        foreach (acf_get_field_groups(['post_type' => $post_type]) as $grupo) {
+            $campos = acf_get_fields($grupo['key']);
+            if (!is_array($campos)) continue;
+            foreach ($campos as $campo) {
+                if (isset($campo['name']) && $campo['name'] === $nombre) {
+                    $encontrado = $campo;
+                    break 2;
+                }
+            }
+        }
+    }
+    $cache[$k] = $encontrado;
+    return $encontrado;
+}
+
+function tt_seminarios_comprobar_destino() {
+    if (!post_type_exists('seminario')) {
+        return 'No existe el tipo de contenido «seminario». No se guardó nada.';
+    }
+    foreach (tt_seminarios_campos() as $nombre) {
+        if (!tt_acf_campo_en_tipo($nombre, 'seminario')) {
+            return 'No encuentro la casilla «' . $nombre . '» del tipo «seminario»: ¿existe el grupo «TT — Seminario — Ficha» con ubicación en ese tipo? No se guardó nada.';
+        }
+    }
+    return '';
+}
+
+// Texto guardado (con etiquetas o sin ellas) → líneas de texto plano, una por renglón.
+function tt_html_a_lineas($html) {
+    $t = (string) $html;
+    $t = str_replace(["\r\n", "\r"], "\n", $t);
+    $t = preg_replace('#<br\s*/?>#i', "\n", $t);
+    $t = preg_replace('#</p\s*>#i', "\n", $t);
+    $t = strip_tags($t);
+    $t = html_entity_decode($t, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $t = str_replace("\xC2\xA0", ' ', $t);
+    $lineas = [];
+    foreach (explode("\n", $t) as $l) {
+        $l = trim($l);
+        if ($l !== '') $lineas[] = $l;
+    }
+    return implode("\n", $lineas);
+}
+
+// ¿Lleva etiquetas aparte de párrafos y saltos de línea (negrita, enlaces, listas…)?
+function tt_html_tiene_formato($html) {
+    return (bool) preg_match('#<(?!/?(?:p|br)\b)[a-z][^>]*>#i', (string) $html);
+}
+
+// Líneas que llegan de la app → texto para guardar: sin etiquetas, sin renglones vacíos.
+function tt_lineas_a_texto($texto) {
+    $t = str_replace(["\r\n", "\r"], "\n", (string) $texto);
+    $lineas = [];
+    foreach (explode("\n", $t) as $l) {
+        $l = trim(sanitize_text_field($l));
+        if ($l !== '') $lineas[] = $l;
+    }
+    return implode("\n", $lineas);
+}
+
+function tt_seminarios_item($post) {
+    $id = $post->ID;
+    $f  = get_field('sem_fechas', $id, false);        // sin formatear: lo guardado
+    $d  = get_field('sem_descripcion', $id, false);
+    return [
+        'id'                   => $id,
+        'titulo'               => (string) get_the_title($id),
+        'fechas'               => tt_html_a_lineas($f),
+        'fechas_tiene_formato' => tt_html_tiene_formato($f),
+        'descripcion'          => tt_html_a_lineas($d),
+    ];
+}
+
+/* ---------- GET /seminarios ---------- */
+function tt_seminarios_listar($request) {
+    $posts = get_posts([
+        'post_type'      => 'seminario',
+        'posts_per_page' => -1,
+        'post_status'    => 'publish',
+        'orderby'        => ['menu_order' => 'ASC', 'title' => 'ASC'],
+    ]);
+    $resultado = [];
+    foreach ($posts as $post) $resultado[] = tt_seminarios_item($post);
+    return new WP_REST_Response($resultado, 200);
+}
+
+/* ---------- PUT /seminarios/{id} ----------
+   Cuerpo: { fechas?, descripcion?, confirmar_formato? }. Solo se toca lo que llega.
+   409 {error, codigo:"formato"} si las fechas actuales llevan formato y no llega
+   confirmar_formato:true. */
+function tt_seminarios_editar($request) {
+    $id   = (int) $request['id'];
+    $post = get_post($id);
+    if (!$post || $post->post_type !== 'seminario') {
+        return new WP_REST_Response(['error' => 'Seminario no encontrado'], 404);
+    }
+
+    $body = $request->get_json_params();
+    if (!is_array($body)) $body = [];
+
+    $cambios = [];
+    if (array_key_exists('fechas', $body)) {
+        $t = tt_dgh_texto($body['fechas']);
+        if ($t === null) return new WP_REST_Response(['error' => 'Las fechas no son válidas.'], 400);
+        $t = tt_lineas_a_texto($t);
+        if (strlen($t) > 3000) return new WP_REST_Response(['error' => 'Las fechas son demasiado largas (máximo 3000 caracteres).'], 400);
+        $cambios['sem_fechas'] = $t;
+    }
+    if (array_key_exists('descripcion', $body)) {
+        $t = tt_dgh_texto($body['descripcion']);
+        if ($t === null) return new WP_REST_Response(['error' => 'La descripción no es válida.'], 400);
+        $t = tt_lineas_a_texto($t);
+        if (strlen($t) > 2000) return new WP_REST_Response(['error' => 'La descripción es demasiado larga (máximo 2000 caracteres).'], 400);
+        $cambios['sem_descripcion'] = $t;
+    }
+    if (!$cambios) {
+        return new WP_REST_Response(['error' => 'No hay nada que guardar.'], 400);
+    }
+
+    $fallo = tt_seminarios_comprobar_destino();
+    if ($fallo !== '') return new WP_REST_Response(['error' => $fallo], 500);
+
+    // Las fechas actuales llevan formato que se perdería: hay que confirmarlo
+    if (isset($cambios['sem_fechas']) && empty($body['confirmar_formato'])) {
+        if (tt_html_tiene_formato(get_field('sem_fechas', $id, false))) {
+            return new WP_REST_Response([
+                'error'  => 'Estas fechas llevan formato (negrita, enlaces…) que se perdería al guardar desde la app.',
+                'codigo' => 'formato',
+            ], 409);
+        }
+    }
+
+    foreach ($cambios as $nombre => $valor) {
+        $campo = tt_acf_campo_en_tipo($nombre, 'seminario');
+        update_field($campo['key'], $valor, $id);   // por clave: Avada Dynamic Content lo ve
+    }
+
+    tt_novedades_purgar_cache();
+    return new WP_REST_Response(['ok' => true, 'item' => tt_seminarios_item(get_post($id))], 200);
+}
+
+
+/* ============================================================
+   10. FUNCIONES — Eventos (The Events Calendar · tipo `tribe_events`)
+   ------------------------------------------------------------
+   Qué edita la app: título, imagen destacada (= imagen de fondo), tipo (+ tipo
+   libre), horario (+ horario libre), inicio y fin (día y hora) y categorías.
+   Todo lo demás del evento (recinto, organizador, web, coste…) no se toca al
+   editar; al crear se aplican tt_eventos_fijos().
+   Fechas: 'AAAA-MM-DD HH:MM' en la zona TT_EVENTOS_ZONA (Madrid).
+   ============================================================ */
+
+function tt_eventos_taxonomia() { return 'tribe_events_cat'; }
+
+// ¿Está la API (ORM) del plugin?
+function tt_eventos_orm_disponible() {
+    return function_exists('tribe_events');
+}
+
+// Valores fijos al CREAR un evento (los de las capturas: mapa y enlace al mapa
+// activados; recinto, organizador, web y coste vacíos). Si algún día hay un
+// recinto u organizador fijo, se añade aquí ('venue' => ID).
+function tt_eventos_fijos() {
+    return [
+        'show_map'      => true,
+        'show_map_link' => true,
+    ];
+}
+
+// Casillas ACF del grupo «TT — Evento — Ficha»: rol => etiquetas admitidas.
+// Se localizan por la ETIQUETA (sin distinguir mayúsculas). Si alguna no se
+// encuentra, tt_eventos_nombres_forzados() permite fijar el NOMBRE a mano:
+//   ['tipo' => 'nombre_de_la_casilla', …]
+function tt_eventos_roles() {
+    return [
+        'tipo'          => ['tipo'],
+        'tipo_libre'    => ['tipo libre'],
+        'horario'       => ['horario'],
+        'horario_libre' => ['horario libre'],
+    ];
+}
+function tt_eventos_nombres_forzados() {
+    return [];
+}
+
+// rol => definición de la casilla ACF (o null)
+function tt_eventos_campos_acf() {
+    static $c = null;
+    if ($c !== null) return $c;
+    $c = ['tipo' => null, 'tipo_libre' => null, 'horario' => null, 'horario_libre' => null];
+    $todos = [];
+    if (function_exists('acf_get_field_groups') && function_exists('acf_get_fields')) {
+        foreach (acf_get_field_groups(['post_type' => 'tribe_events']) as $grupo) {
+            $campos = acf_get_fields($grupo['key']);
+            if (!is_array($campos)) continue;
+            foreach ($campos as $campo) $todos[] = $campo;
+        }
+    }
+    $forzados = tt_eventos_nombres_forzados();
+    foreach (tt_eventos_roles() as $rol => $etiquetas) {
+        foreach ($todos as $campo) {
+            $nombre   = isset($campo['name']) ? (string) $campo['name'] : '';
+            $etiqueta = isset($campo['label']) ? strtolower(trim((string) $campo['label'])) : '';
+            if (isset($forzados[$rol])) {
+                if ($nombre === $forzados[$rol]) { $c[$rol] = $campo; break; }
+            } elseif ($etiqueta !== '' && in_array($etiqueta, $etiquetas, true)) {
+                $c[$rol] = $campo;
+                break;
+            }
+        }
+    }
+    return $c;
+}
+
+// Opciones de un desplegable de ACF: [['valor'=>..., 'etiqueta'=>...], …]
+function tt_eventos_opciones_campo($campo) {
+    $res = [];
+    if (is_array($campo) && !empty($campo['choices']) && is_array($campo['choices'])) {
+        foreach ($campo['choices'] as $valor => $etiqueta) {
+            $res[] = ['valor' => (string) $valor, 'etiqueta' => (string) $etiqueta];
+        }
+    }
+    return $res;
+}
+
+// Antes de escribir nada: '' si todo está o el mensaje de error (para un 500).
+function tt_eventos_comprobar_destino() {
+    if (!tt_eventos_orm_disponible()) {
+        return 'No encuentro la API de The Events Calendar (¿está activo el plugin?). No se guardó nada.';
+    }
+    if (!post_type_exists('tribe_events')) {
+        return 'No existe el tipo de contenido de eventos. No se guardó nada.';
+    }
+    $campos = tt_eventos_campos_acf();
+    $faltan = [];
+    foreach ($campos as $rol => $campo) if (!$campo) $faltan[] = $rol;
+    if ($faltan) {
+        return 'No encuentro en el grupo ACF de los eventos la(s) casilla(s): ' . implode(', ', $faltan) . '. No se guardó nada.';
+    }
+    return '';
+}
+
+function tt_eventos_error($mensaje, $estado = 400) {
+    return new WP_REST_Response(['error' => $mensaje], $estado);
+}
+
+function tt_eventos_ahora() {
+    $dt = new DateTime('now', new DateTimeZone(TT_EVENTOS_ZONA));
+    return $dt->format('Y-m-d H:i:s');
+}
+
+// 'AAAA-MM-DD HH:MM' → 'AAAA-MM-DD HH:MM:00', o false si no es una fecha y hora reales
+function tt_eventos_fecha_hora($txt) {
+    $txt = trim((string) $txt);
+    if (!preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/', $txt)) return false;
+    $dt  = DateTime::createFromFormat('!Y-m-d H:i', $txt);
+    $err = DateTime::getLastErrors();
+    if (!$dt || ($err && ($err['warning_count'] || $err['error_count'])) || $dt->format('Y-m-d H:i') !== $txt) return false;
+    $anio = (int) $dt->format('Y');
+    if ($anio < 2000 || $anio > 2100) return false;
+    return $txt . ':00';
+}
+
+// Valor guardado de un Select de ACF → texto
+function tt_eventos_valor_select($v) {
+    if (is_array($v)) $v = isset($v['value']) ? $v['value'] : (reset($v) ?: '');
+    return is_scalar($v) ? (string) $v : '';
+}
+
+// ¿Ha terminado ya el evento? (fin anterior a ahora, en hora de Madrid)
+function tt_eventos_ha_terminado($id) {
+    $fin = (string) get_post_meta($id, '_EventEndDate', true);
+    return ($fin !== '' && $fin < tt_eventos_ahora());
+}
+
+function tt_eventos_item($post) {
+    $id     = $post->ID;
+    $campos = tt_eventos_campos_acf();
+    $leer   = function ($rol) use ($campos, $id) {
+        return isset($campos[$rol]) ? tt_eventos_valor_select(get_field($campos[$rol]['name'], $id, false)) : '';
+    };
+    $ini = (string) get_post_meta($id, '_EventStartDate', true);
+    $fin = (string) get_post_meta($id, '_EventEndDate', true);
+    $img = (int) get_post_thumbnail_id($id);
+    $cats = wp_get_object_terms($id, tt_eventos_taxonomia(), ['fields' => 'ids']);
+    return [
+        'id'            => $id,
+        'titulo'        => (string) get_the_title($id),
+        'inicio'        => substr($ini, 0, 16),
+        'fin'           => substr($fin, 0, 16),
+        'pasado'        => ($fin !== '' && $fin < tt_eventos_ahora()),
+        'estado'        => (string) $post->post_status,
+        'imagen'        => $img ? (string) wp_get_attachment_url($img) : '',
+        'tipo'          => $leer('tipo'),
+        'tipo_libre'    => $leer('tipo_libre'),
+        'horario'       => $leer('horario'),
+        'horario_libre' => $leer('horario_libre'),
+        'categorias'    => is_array($cats) ? array_map('intval', $cats) : [],
+    ];
+}
+
+/* ---------- GET /eventos/opciones ---------- */
+function tt_eventos_opciones($request) {
+    $campos = tt_eventos_campos_acf();
+    $cats   = [];
+    if (taxonomy_exists(tt_eventos_taxonomia())) {
+        $terms = get_terms(['taxonomy' => tt_eventos_taxonomia(), 'hide_empty' => false]);
+        if (is_array($terms)) foreach ($terms as $t) $cats[] = ['id' => (int) $t->term_id, 'nombre' => (string) $t->name, 'slug' => (string) $t->slug];
+    }
+    return new WP_REST_Response([
+        'tipo'       => tt_eventos_opciones_campo($campos['tipo']),
+        'horario'    => tt_eventos_opciones_campo($campos['horario']),
+        'categorias' => $cats,
+        'zona'       => TT_EVENTOS_ZONA,
+    ], 200);
+}
+
+/* ---------- GET /eventos/diagnostico — no escribe nada ---------- */
+function tt_eventos_diagnostico($request) {
+    $campos = tt_eventos_campos_acf();
+    $versiones = [];
+    if (class_exists('Tribe__Events__Main') && defined('Tribe__Events__Main::VERSION')) $versiones['tec'] = Tribe__Events__Main::VERSION;
+    $dest = tt_eventos_comprobar_destino();
+    $n = 0;
+    $conteo = wp_count_posts('tribe_events');
+    if (is_object($conteo) && isset($conteo->publish)) $n = (int) $conteo->publish;
+    $nombres = [];
+    foreach ($campos as $rol => $c) $nombres[$rol] = $c ? (string) $c['name'] : null;
+    return new WP_REST_Response([
+        'listo'            => ($dest === ''),
+        'mensaje'          => $dest,
+        'version_tec'      => isset($versiones['tec']) ? $versiones['tec'] : null,
+        'orm'              => tt_eventos_orm_disponible(),
+        'tipo_existe'      => (bool) post_type_exists('tribe_events'),
+        'taxonomia_existe' => (bool) taxonomy_exists(tt_eventos_taxonomia()),
+        'casillas'         => $nombres,
+        'eventos_publicados' => $n,
+        'zona'             => TT_EVENTOS_ZONA,
+    ], 200);
+}
+
+/* ---------- GET /eventos?ambito=proximos|pasados|todos ---------- */
+function tt_eventos_listar($request) {
+    $ambito = (string) $request->get_param('ambito');
+    if (!in_array($ambito, ['proximos', 'pasados', 'todos'], true)) $ambito = 'proximos';
+    $args = [
+        'post_type'      => 'tribe_events',
+        'post_status'    => ['publish', 'draft'],
+        'posts_per_page' => 200,
+        'meta_key'       => '_EventStartDate',
+        'orderby'        => 'meta_value',
+        'order'          => ($ambito === 'pasados') ? 'DESC' : 'ASC',
+    ];
+    if ($ambito !== 'todos') {
+        $args['meta_query'] = [[
+            'key'     => '_EventEndDate',
+            'value'   => tt_eventos_ahora(),
+            'compare' => ($ambito === 'pasados') ? '<' : '>=',
+            'type'    => 'DATETIME',
+        ]];
+    }
+    $posts = get_posts($args);
+    $res = [];
+    foreach ($posts as $post) $res[] = tt_eventos_item($post);
+    return new WP_REST_Response($res, 200);
+}
+
+// Valida y limpia el cuerpo de POST/PUT. $actual = ficha del evento al editar (para
+// completar inicio/fin si solo llega uno). Devuelve el array limpio o un 400.
+function tt_eventos_validar($body, $creando, $actual = null) {
+    $campos = tt_eventos_campos_acf();
+    $l = [];
+
+    if (array_key_exists('titulo', $body) || $creando) {
+        $t = tt_dgh_texto($body['titulo'] ?? '');
+        $t = ($t === null) ? '' : sanitize_text_field($t);
+        if ($t === '') return tt_eventos_error('Falta el título del evento.');
+        if (strlen($t) > 200) return tt_eventos_error('El título es demasiado largo (máximo 200 caracteres).');
+        $l['titulo'] = $t;
+    }
+
+    // Fechas: formato estricto; el fin no puede ser anterior al inicio
+    $ini_txt = array_key_exists('inicio', $body) ? tt_dgh_texto($body['inicio']) : ($actual['inicio'] ?? null);
+    $fin_txt = array_key_exists('fin', $body)    ? tt_dgh_texto($body['fin'])    : ($actual['fin'] ?? null);
+    if ($creando || array_key_exists('inicio', $body) || array_key_exists('fin', $body)) {
+        $ini = tt_eventos_fecha_hora($ini_txt);
+        $fin = tt_eventos_fecha_hora($fin_txt);
+        if ($ini === false) return tt_eventos_error('La fecha de inicio no es válida: usa AAAA-MM-DD HH:MM.');
+        if ($fin === false) return tt_eventos_error('La fecha de fin no es válida: usa AAAA-MM-DD HH:MM.');
+        if ($fin < $ini)    return tt_eventos_error('El fin no puede ser anterior al inicio.');
+        $l['inicio'] = $ini;
+        $l['fin']    = $fin;
+    }
+
+    // Visible en la web (publish) u oculto (draft)
+    if (array_key_exists('estado', $body)) {
+        $t = tt_dgh_texto($body['estado']);
+        if ($t === null || !in_array(trim($t), ['publish', 'draft'], true)) {
+            return tt_eventos_error('Estado no válido: «publish» (visible) o «draft» (oculto).');
+        }
+        $l['estado'] = trim($t);
+    }
+
+    // Imagen destacada: con valor = se pone, vacía = se quita, ausente = no se toca
+    if (array_key_exists('imagen', $body)) {
+        $t = tt_dgh_texto($body['imagen']);
+        if ($t === null) return tt_eventos_error('La imagen no es válida.');
+        $t = trim($t);
+        if ($t === '') {
+            $l['imagen'] = '';
+        } else {
+            $id_i = tt_media_id($t);
+            if (!$id_i || !wp_attachment_is_image($id_i)) return tt_eventos_error('La imagen no es válida: tiene que ser una imagen de la Biblioteca.');
+            $l['imagen'] = $id_i;
+        }
+    }
+
+    // Tipo y horario (+ su casilla libre): excluyentes
+    foreach (['tipo', 'horario'] as $rol) {
+        $libre = $rol . '_libre';
+        $envio_sel   = array_key_exists($rol, $body);
+        $envio_libre = array_key_exists($libre, $body);
+        $sel = '';
+        $lib = '';
+        if ($envio_sel) {
+            $t = tt_dgh_texto($body[$rol]);
+            if ($t === null) return tt_eventos_error('El valor de «' . $rol . '» no es válido.');
+            $sel = trim($t);
+            if ($sel !== '') {
+                $validos = array_column(tt_eventos_opciones_campo($campos[$rol]), 'valor');
+                if (!in_array($sel, $validos, true)) return tt_eventos_error('El valor de «' . $rol . '» no está entre las opciones.');
+            }
+        }
+        if ($envio_libre) {
+            $t = tt_dgh_texto($body[$libre]);
+            if ($t === null) return tt_eventos_error('El valor de «' . $libre . '» no es válido.');
+            $lib = sanitize_text_field($t);
+            if (strlen($lib) > 120) return tt_eventos_error('El texto libre es demasiado largo (máximo 120 caracteres).');
+        }
+        if ($sel !== '' && $lib !== '') {
+            return tt_eventos_error('Elige una opción de la lista o escribe una libre, no las dos.');
+        }
+        // Lo que llega RELLENO vacía a su pareja; vaciar uno solo no toca al otro
+        if ($envio_sel && $envio_libre) {
+            $l[$rol]   = $sel;
+            $l[$libre] = $lib;
+        } elseif ($envio_sel) {
+            $l[$rol] = $sel;
+            if ($sel !== '') $l[$libre] = '';
+        } elseif ($envio_libre) {
+            $l[$libre] = $lib;
+            if ($lib !== '') $l[$rol] = '';
+        }
+    }
+
+    // Categorías: lista de números de términos que existen
+    if (array_key_exists('categorias', $body)) {
+        if (!is_array($body['categorias'])) return tt_eventos_error('Las categorías no son válidas.');
+        $ids = [];
+        foreach ($body['categorias'] as $x) {
+            $n = is_scalar($x) ? (int) $x : 0;
+            if ($n <= 0 || !get_term($n, tt_eventos_taxonomia()) || is_wp_error(get_term($n, tt_eventos_taxonomia()))) {
+                return tt_eventos_error('Alguna categoría no existe.');
+            }
+            $ids[] = $n;
+        }
+        $l['categorias'] = array_values(array_unique($ids));
+    }
+    return $l;
+}
+
+// Escribe en el evento lo que no hace la API del plugin: categorías, casillas ACF e imagen
+function tt_eventos_guardar_extras($id, $l, $imagen_vieja = null) {
+    if (array_key_exists('categorias', $l)) {
+        wp_set_object_terms($id, $l['categorias'], tt_eventos_taxonomia());
+    }
+    $campos = tt_eventos_campos_acf();
+    foreach (['tipo', 'tipo_libre', 'horario', 'horario_libre'] as $rol) {
+        if (array_key_exists($rol, $l)) update_field($campos[$rol]['key'], $l[$rol], $id);
+    }
+    if (array_key_exists('imagen', $l)) {
+        if ($l['imagen'] === '') delete_post_thumbnail($id);
+        else set_post_thumbnail($id, (int) $l['imagen']);
+        tt_media_reemplazo($imagen_vieja, $l['imagen'], 'evento:imagen', 'permanente');
+    }
+}
+
+/* ---------- POST /eventos ---------- */
+function tt_eventos_crear($request) {
+    $body = $request->get_json_params();
+    if (!is_array($body)) $body = [];
+
+    $fallo = tt_eventos_comprobar_destino();
+    if ($fallo !== '') return tt_eventos_error($fallo, 500);
+
+    $l = tt_eventos_validar($body, true);
+    if ($l instanceof WP_REST_Response) return $l;
+
+    $args = array_merge([
+        'title'      => $l['titulo'],
+        'status'     => isset($l['estado']) ? $l['estado'] : 'publish',
+        'start_date' => $l['inicio'],
+        'end_date'   => $l['fin'],
+        'timezone'   => TT_EVENTOS_ZONA,
+    ], tt_eventos_fijos());
+
+    try {
+        $creado = tribe_events()->set_args($args)->create();
+    } catch (\Throwable $e) {
+        error_log('TT eventos: ' . $e->getMessage());
+        return tt_eventos_error('No se pudo crear el evento.', 500);
+    }
+    $id = is_object($creado) ? (int) ($creado->ID ?? 0) : (int) $creado;
+    if ($id <= 0) return tt_eventos_error('No se pudo crear el evento.', 500);
+
+    tt_eventos_guardar_extras($id, $l, null);
+    tt_novedades_purgar_cache();
+    return new WP_REST_Response(['id' => $id], 200);
+}
+
+/* ---------- PUT /eventos/{id} — solo se toca lo que llega ---------- */
+function tt_eventos_editar($request) {
+    $id   = (int) $request['id'];
+    $post = get_post($id);
+    if (!$post || $post->post_type !== 'tribe_events') {
+        return tt_eventos_error('Evento no encontrado', 404);
+    }
+    $body = $request->get_json_params();
+    if (!is_array($body)) $body = [];
+
+    $fallo = tt_eventos_comprobar_destino();
+    if ($fallo !== '') return tt_eventos_error($fallo, 500);
+
+    $actual = tt_eventos_item($post);
+    $l = tt_eventos_validar($body, false, $actual);
+    if ($l instanceof WP_REST_Response) return $l;
+    if (!$l) return tt_eventos_error('No hay nada que guardar.');
+
+    // Lo que hace la API del plugin: título y fechas
+    $set = [];
+    if (isset($l['titulo'])) $set['title'] = $l['titulo'];
+    if (isset($l['inicio'])) { $set['start_date'] = $l['inicio']; $set['end_date'] = $l['fin']; $set['timezone'] = TT_EVENTOS_ZONA; }
+    if ($set) {
+        try {
+            $repo = tribe_events()->where('id', $id);
+            foreach ($set as $k => $v) $repo = $repo->set($k, $v);
+            $ok = $repo->save();
+        } catch (\Throwable $e) {
+            error_log('TT eventos: ' . $e->getMessage());
+            return tt_eventos_error('No se pudo guardar el evento.', 500);
+        }
+        if (!$ok) return tt_eventos_error('No se pudo guardar el evento.', 500);
+    }
+
+    if (isset($l['estado']) && $l['estado'] !== $post->post_status) {
+        wp_update_post(['ID' => $id, 'post_status' => $l['estado']]);
+    }
+
+    $imagen_vieja = array_key_exists('imagen', $l) ? get_post_thumbnail_id($id) : null;
+    tt_eventos_guardar_extras($id, $l, $imagen_vieja);
+    tt_novedades_purgar_cache();
+    return new WP_REST_Response(['ok' => true, 'item' => tt_eventos_item(get_post($id))], 200);
+}
+
+/* ---------- DELETE /eventos/{id} — a la PAPELERA (reversible) ---------- */
+function tt_eventos_borrar($request) {
+    $id   = (int) $request['id'];
+    $post = get_post($id);
+    if (!$post || $post->post_type !== 'tribe_events') {
+        return tt_eventos_error('Evento no encontrado', 404);
+    }
+    if (!wp_trash_post($id)) return tt_eventos_error('No se pudo enviar el evento a la papelera.', 500);
+    tt_novedades_purgar_cache();
+    return new WP_REST_Response(['ok' => true], 200);
+}
+
+/* ---------- POST /eventos/papelera {ids} — manda a la papelera los YA TERMINADOS ---------- */
+function tt_eventos_papelera_lote($request) {
+    $body = $request->get_json_params();
+    if (!is_array($body) || !isset($body['ids']) || !is_array($body['ids'])) {
+        return tt_eventos_error('Falta la lista de eventos.');
+    }
+    $movidos = [];
+    $omitidos = [];
+    foreach ($body['ids'] as $x) {
+        $id = is_scalar($x) ? (int) $x : 0;
+        $post = $id ? get_post($id) : null;
+        if (!$post || $post->post_type !== 'tribe_events' || !tt_eventos_ha_terminado($id)) { $omitidos[] = $id; continue; }
+        if (wp_trash_post($id)) $movidos[] = $id; else $omitidos[] = $id;
+    }
+    if ($movidos) tt_novedades_purgar_cache();
+    return new WP_REST_Response(['movidos' => $movidos, 'omitidos' => $omitidos], 200);
 }
