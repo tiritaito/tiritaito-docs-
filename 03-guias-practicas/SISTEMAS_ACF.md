@@ -1,6 +1,6 @@
 # TIRITAITO.COM — Sistemas ACF
 **Qué tipo de contenido, qué casillas (con su nombre exacto), qué piezas de Avada y qué trampas hay en cada sistema**
-*Documento 3 de 3 de la documentación de Avada · versión 2 · 10 de diciembre de 2026, con la web publicada (§8 actualizada)*
+*Documento 3 de 3 de la documentación de Avada · versión 3 · 13 de diciembre de 2026, con la app Creators v2-14 (§2, §7, §7c, §7d y §8 actualizadas)*
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
 
@@ -15,27 +15,32 @@
 | Avada, tipografía, CSS maestro | `AVADA_BASE.md` |
 | Qué elemento uso para algo nuevo | `AVADA_ELEMENTOS_Y_PATRONES.md` |
 | **Casillas y montaje de un sistema** | **Este documento** |
+| Cómo escribe la app en cada casilla | `TIRITAITO_FOR_CREATORS_VERSIONS.md` |
 
-**Estados:** ✅ funciona (probado en Local) · 🔲 pendiente o sin probar · ❌ no funciona.
+**Estados:** ✅ funciona (probado) · 🔲 pendiente o sin probar · ❌ no funciona.
 
-⚠️ **Casi todo se probó en Local, antes de lanzar.** Que algo tenga ✅ no significa que se haya vuelto a probar en la web publicada. Los nombres de casilla son lo más fiable; los estados, lo menos.
+⚠️ **Casi todo se probó en Local, antes de lanzar.** Que algo tenga ✅ no significa que se haya vuelto a probar en la web publicada, salvo lo que se marca como «en uso real». Los nombres de casilla son lo más fiable; los estados, lo menos.
 
 ---
 
 ## 1. Reglas comunes
 
 1. Los nombres de casilla se escriben a mano: ACF suele inventar otro.
-2. **Una casilla con contenido no se renombra.** El contenido queda huérfano y no hay aviso.
+2. **Una casilla con contenido no se renombra.** El contenido queda huérfano y no hay aviso. (Una casilla vacía sí se puede renombrar sin riesgo.)
 3. En «mostrar solo si» (Conditional Rendering) va el nombre técnico, no la etiqueta.
-4. Escribir siempre con `update_field()`, por **clave de campo** (`field_…`) si la entrada es nueva. Las claves se buscan por nombre al ejecutar.
+4. Escribir siempre con `update_field()`, por **clave de campo** (`field_…`) si la entrada o la casilla es nueva. Las claves se buscan por nombre al ejecutar.
 5. Una relación se crea como **Relación**, no como Texto. No bidireccional.
-6. Las condiciones de Avada **no leen las Options Pages**: copiar el dato a una casilla de una entrada.
+6. Las condiciones de Avada **no leen las Options Pages**: copiar el dato a una casilla de una entrada. (Para mostrar una imagen o un texto no hace falta condición: ahí sí leen la Options Page.)
 7. Post Cards guarda filtros antiguos: si algo va raro, crear uno nuevo.
 8. El editor Live muestra mal lo dinámico: solo vale la web pública.
 9. Los tipos que Post Cards liste deben ser públicos o tener «Show in Nav Menus».
 10. La caída de un importador nunca borra nada.
 11. Los títulos importados se corrigen **en su origen** (YouTube o Spotify). El número vive en su casilla (`ep_numero`, `vcr_numero`, `sem_anio`/`sem_mes`).
-12. **La web publicada es la real:** no hacer pruebas con contenido de relleno visible para el público.
+12. **La web publicada es la real:** no hacer pruebas con contenido de relleno visible para el público (para probar, crear algo **oculto** y mandarlo a la papelera).
+13. **Imagen de ACF o texto con la dirección:** hay de los dos tipos. Un campo **Imagen** guarda un número; un campo de **texto** guarda la dirección. El endpoint de la app admite los dos y devuelve siempre la dirección. No cambiar el «Formato de retorno» de un campo Imagen después de conectarlo a Avada.
+14. **Un campo WYSIWYG guarda texto con saltos de línea** y ACF le aplica párrafos al mostrarlo. La app lo edita como líneas sencillas.
+15. **El orden manual de una lista usa `menu_order`** y las Post Cards tienen que ordenar por *Menu Order* para respetarlo.
+16. Las casillas que tocan los editores pueden estar en dos sitios a la vez; si una lista (por ejemplo, las fechas de un seminario) existe en la ficha **y** en los eventos, hay **dos listas que mantener**. Preferir una sola fuente.
 
 ---
 
@@ -44,11 +49,15 @@
 | | |
 |---|---|
 | **Tipo** | `novedad_hero` · creado en ACF Pro · `Public` apagado · REST activado · solo título · sin archivo |
-| **Casillas** | `nvh_imagen_url` (Texto, URL) · `nvh_titulo` · `nvh_texto` (Área de texto) · `nvh_enlace` (URL) · `nvh_boton` (Texto, «Ver más») |
+| **Casillas** | `nvh_imagen_url` (Texto, URL del fondo) · `nvh_titulo` · `nvh_texto` (Área de texto) · `nvh_enlace` (URL) · `nvh_boton` (Texto, «Ver más») · **imagen interior opcional** (campo **Imagen** de ACF, etiqueta «Imagen», **nombre sin documentar**) |
 | **Escribe** | La app, por `tiritaito/v1/novedades` (nunca `/wp/v2/posts`) |
-| **Lee** | Post Cards en Carousel, molde «TT — Novedad Hero — Tarjeta», fecha descendente |
+| **Lee** | Post Cards en Carousel, molde «TT — Novedad Hero — Tarjeta», **Order By = Menu Order, ascendente** |
 
-La fecha de la app es la de publicación y ordena el carrusel. Ocultar = borrador (si algo oculto sigue saliendo, es caché).
+**Orden manual:** `menu_order` (la nueva nace la primera; el orden se cambia arrastrando en la app). Al activar el PHP nuevo se numeraron las existentes según su fecha. 🔲 Confirmar que Álvaro puso *Menu Order* en las Post Cards.
+
+**Imagen interior:** una sola casilla de tipo Imagen en el grupo; el endpoint la detecta por su tipo. Si hubiera dos, hay que fijar su nombre con `TT_NVH_IMAGEN_INTERIOR` en el snippet. 🔲 Apuntar aquí el nombre exacto de la casilla.
+
+Ocultar = borrador (si algo oculto sigue saliendo, es caché).
 
 **Molde:** Container 100 % Width, padding 0; columna grande con la foto como Background Image dinámica («ACF Text» → `nvh_imagen_url`, Cover y Center); columna anidada translúcida con padding 30 px: Title, Text Block y Button (texto `nvh_boton`).
 
@@ -59,9 +68,9 @@ La fecha de la app es la de publicación y ordena el carrusel. Ocultar = borrado
 
 El tipo viejo `novedades` ya no se registra; 🔲 borrar sus entradas y el grupo «Novedades — Campos».
 
-**Puente temporal:** `GET /novedades/opciones` devuelve un molde «hero»; POST/PUT ignoran `molde` y `categoria`. 🔲 Quitarlo cuando se confirme que la app ya no lo usa.
+**Puente temporal:** `GET /novedades/opciones` devuelve un molde «hero»; POST/PUT ignoran `molde` y `categoria`. 🔲 Quitarlo cuando ninguna app antigua lo use.
 
-🔲 Sin confirmar: «View Dynamic Data As» con `Public` apagado · Conditional Rendering en una columna entera · segunda imagen (`nvh_imagen2_url`) · altura, caja translúcida, texto blanco y móvil · degradado por breakpoint · LiteSpeed · boceto de Hna C.
+🔲 Sin confirmar: «View Dynamic Data As» con `Public` apagado · Conditional Rendering en una columna entera · altura, caja translúcida, texto blanco y móvil · degradado por breakpoint · boceto de Hna C.
 
 ---
 
@@ -150,7 +159,7 @@ Cada vídeo es una ficha. **YouTube manda**: se trabaja en las playlists.
 | | |
 |---|---|
 | **Importador** | `tt-video-importador.php` **v1.3** · diario 05:15 · «Sincronizar ahora» y «Simular» |
-| **Tipos** | `cancion` (público) · `viacrucis` · `video_seminario` (no confundir con `seminario`) |
+| **Tipos** | `cancion` (público) · `viacrucis` · `video_seminario` (no confundir con `seminario`: ver §7c) |
 | **Categorías** | `categoria_musica` · `categoria_viacrucis` · `categoria_seminario` (la asigna `tt-sem-tipo-automatico.php`) |
 | **Casillas** | `vid_video_id`, `vid_youtube_url` (Texto), `vid_miniatura_url` (URL), `vid_fecha_video` (`AAAA-MM-DD`), `vid_comprobado`, `vid_hash` · opcionales: `vid_kids`, `vid_titulo_yt` (**obligatoria en Seminarios**), `vid_autora`, `sem_anio`, `sem_mes`, `vcr_numero` |
 | **Orden** | `menu_order` (Avada: *Menu Order*, ascendente) |
@@ -230,7 +239,7 @@ Cada vídeo es una ficha. **YouTube manda**: se trabaja en las playlists.
 - Añadir o quitar una sección toca script, CSS y bloques a la vez.
 - Sin JavaScript se ven los seis bloques.
 - Al cambiar se pausan vídeos y audios; YouTube necesita `enablejsapi=1`.
-- 🔲 LiteSpeed: excluir `data-tt-sel`.
+- 🔲 Caché: excluir `data-tt-sel` (el plugin LiteSpeed Cache **no está instalado**: ver investigación aparte).
 - ⚠️ Su CSS y script no estaban en `avada-custom-css.css` (v022). 🔲 Comprobar antes de volver a pegar el CSS.
 
 ### 7.2 De dónde sale cada contenido
@@ -238,10 +247,25 @@ Cada vídeo es una ficha. **YouTube manda**: se trabaja en las playlists.
 | Sección | Fuente y casillas | Quién |
 |---|---|---|
 | Ejército | Options Page «Ejército — Contenido semanal» (grupo «TT — Ejército — Semana», 28 casillas). Un script enseña el día (hora de Madrid). Vídeo `https://www.youtube.com/watch?v=…` | Una vez al año |
-| Brisa, Virgen, Lenguas | «Devocional — Contenido Diario»: `virgen`, `virgen_fecha`, `brisa`, `brisa_autor`, `lenguas_url` | La app |
+| Brisa, Virgen, Lenguas | «Devocional — Contenido Diario»: `virgen`, `virgen_fecha`, `brisa`, `brisa_autor`, `lenguas_url` | La app («Cada día») |
 | Misa, lecturas | `tt-misa-lecturas.php` **v1.2** (cada hora, todo o nada) → entrada «Conecta cada Día»: `misa_fecha`, `misa_primera`, `misa_primera_cita`, `misa_salmo`, `misa_salmo_cita`, `misa_segunda`, `misa_segunda_cita`, `misa_evangelio`, `misa_evangelio_cita`, `misa_fuente`, `misa_primera_titulo`, `misa_salmo_titulo`, `misa_segunda_titulo`, `misa_evangelio_titulo` | Automático (Evangelizo) |
 | Misa, homilía | `homilia_texto`, `homilia_audio`, copiadas a `cd_homilia_texto`, `cd_homilia_audio`. Se vacía a las 48 h | La app |
 | Salmo del día | `tt-salmo-del-dia.php` → `salmo_hoy_numero`, `salmo_hoy_titulo`, `salmo_hoy_audio_url`, `salmo_hoy_fecha` · `/tiritaito/v1/salmo/hoy` y `/salmo/sync` | Automático |
+
+**Más duradero (desde la app, sección «Conecta cada día → Más duradero»)** — todas en la Options Page «Devocional — Contenido Diario»:
+
+| Casilla | Tipo | Qué es | Avada |
+|---|---|---|---|
+| `imagen_cabecera` | **Imagen** de ACF | Fondo del **Page Title Bar** de Conecta | Fondo dinámico de la sección del Page Title Bar, con la acuarela actual como Fallback |
+| `imagen_misa` | Texto (URL) | Foto de la sección Misa | Fondo dinámico, con Fallback |
+| `imagen_brisa` | Texto (URL) | Foto de la Hora de la brisa | Ídem |
+| `imagen_virgen` | Texto (URL) | Foto del Mensaje de la Virgen | Ídem |
+| `intro_lenguas` | Área de texto | Introducción de la sección Lenguas | Text Block con Dynamic Data (ACF Text) |
+
+- Las cuatro imágenes son archivos **permanentes** (al cambiarlas, la anterior pasa 7 días a cuarentena).
+- 🔲 **Page Title Bar:** si ese Page Title Bar lo comparten otras páginas, cambiar la foto cambia todas. Comprobar las condiciones del Layout; si hace falta, un Layout propio para Conecta.
+- 🔲 Comprobar que el fondo del Page Title Bar lee una casilla de la Options Page.
+- 🔲 Confirmar que Álvaro conectó los cinco con su Fallback.
 
 **Misa:** el título litúrgico sale de `tt_misa_libros()`; si un libro no está, guarda el nombre y avisa. El salmo se muestra como «Salmo responsorial» sin la respuesta. 🔲 La tabla está escrita de memoria: revisarla con el leccionario (profetas menores, Eclesiástico, Lamentaciones). Auditor: `tt_misa_auditar( 30 )`.
 
@@ -257,7 +281,7 @@ Cada vídeo es una ficha. **YouTube manda**: se trabaja en las playlists.
 - El Code Block exige «Disable Code Block Encoding» sin marcar.
 - El aviso `ultimo_error` del Salmo puede mostrar un error viejo; un día sin salmo deja las casillas vacías.
 - 🔲 El audio del Salmo no sonaba en Safari de Mac: probar en iPhone.
-- 🔲 Borrar el tipo y grupo antiguos `ejercito_dia` y los rellenos de 150/210 px.
+- 🔲 Borrar el tipo y grupo antiguos `ejercito_dia` (en wp-admin sigue el menú «Ejército — Días») y los rellenos de 150/210 px.
 
 ---
 
@@ -265,8 +289,9 @@ Cada vídeo es una ficha. **YouTube manda**: se trabaja en las playlists.
 
 ### Tip / Promesa
 - App → `/tiritaito/v1/datos` → grupo «Dios te habla — Hoy» (página de Inicio): `dgh_tipo` (`tip` / `promesa`), `dgh_imagen`, `dgh_fecha`.
+- `dgh_imagen` es un archivo **diario** (48 h de cuarentena al sustituirlo o quitarlo).
 - Off-Canvas «TT — DGH — Tip» y «TT — DGH — Promesa». La condición `dgh_tipo` va **en cada imagen**, no en la columna.
-- 🔲 Probar en la web publicada · borrar `dgh_*` de la Options Page · qué se ve si hoy no se sube nada · caché.
+- 🔲 Probar en la web publicada · borrar `dgh_*` de la Options Page · qué se ve si hoy no se sube nada.
 
 ### Habla por la palabra
 - Off-Canvas «TT — Habla por la palabra» con Code Block `tt-habla-js`. Citas: `/wp-content/uploads/citas/citas-biblicas-cee.json` (500).
@@ -282,18 +307,67 @@ Cada vídeo es una ficha. **YouTube manda**: se trabaja en las playlists.
 
 ---
 
+## 7c. Seminarios (fichas)
+
+| | |
+|---|---|
+| **Tipo** | `seminario` (no confundir con `video_seminario`). 6 fichas publicadas el 22 oct 2026: Intercesión profética, Seminario de crecimiento, De discípulo a apóstol, Seminario Matrimonios, Seminario General y Seminario Jóvenes |
+| **Grupo ACF** | «TT — Seminario — Ficha» |
+| **Casillas** | `sem_descripcion` (Área de texto) · `sem_fechas` (**Editor WYSIWYG**) · `sem_video1_imagen` (Imagen) · `sem_video1_url` (Texto) · `sem_video2_imagen` (Imagen) · `sem_video2_url` (Texto) · `sem_videos_ancla` (Texto, p. ej. `videos-crecimiento`) |
+| **Avada** | Cada off-canvas de cada tipo de seminario está conectado con su ficha por contenido dinámico |
+| **App** | Edita `sem_fechas` y `sem_descripcion` (`/tiritaito/v1/seminarios`). Las fechas viajan como líneas de texto, una por línea |
+
+- La web muestra «Próximas fechas» como una línea por fecha («4, 5 y 6 de diciembre 2026»).
+- Si las fechas llevan formato (negrita, enlaces), la app avisa y pide confirmar antes de guardar.
+- 🔲 **Borrar la Options Page «Seminarios — Fechas»** (slug `seminarios-fechas`, con `sem_fechas_general`, `_intercesion`, `_matrimonios`, `_discipulo`, `_crecimiento`): se creó por error el 11 dic y no se usa.
+- 🔲 Dos listas de fechas: la ficha y los eventos. Ya se vio una diferencia (la ficha decía 22–24 de mayo y el evento, 28–30; el 22 de mayo de 2027 cae en sábado). Decidir una sola fuente.
+- 🔲 ¿«Seminario Jóvenes» es un tipo más? Se habló de cinco tipos.
+
+---
+
+## 7d. Eventos
+
+| | |
+|---|---|
+| **Plugin** | The Events Calendar (gratuito, con la licencia de Avada) |
+| **Tipo y taxonomía** | `tribe_events` · `tribe_events_cat` («Próximos eventos» y «Seminarios De Vida» a 10 dic) |
+| **Grupo ACF** | «TT — Evento — Ficha» (ubicación: tipo `tribe_events`): **Tipo** (desplegable), **Tipo Libre** (texto), **Horario** (desplegable), **Horario libre** (texto) y otras casillas sin documentar |
+| **Fechas** | Las guarda el plugin: inicio y fin con día y hora, zona `Europe/Madrid`. 🔲 Meta `_EventStartDate` y `_EventEndDate` |
+| **Imagen** | La imagen destacada (recomendada 16:9) es la imagen de fondo |
+| **App** | Edita título, imagen, tipo (+ libre), horario (+ libre), inicio y fin, categorías y visibilidad (`/tiritaito/v1/eventos`) |
+| **Fijos al crear** | Mapa y enlace al mapa activados; recinto, organizador, web y coste, vacíos |
+
+**Reglas:**
+- Las casillas se localizan por su **etiqueta**: «Tipo», «Tipo libre», «Horario», «Horario libre». No cambiarlas.
+- Tipo y tipo libre son excluyentes (igual horario): al elegir uno, el otro queda **vacío**.
+- Las opciones de los desplegables se leen de ACF; las categorías, de The Events Calendar. La app no lleva listas escritas.
+- Borrar desde la app = **papelera** (recuperable en wp-admin). La imagen de un evento en la papelera no se toca.
+- Los eventos creados desde la app salen **sin autor**.
+
+**Trampas:**
+- Moneda por defecto del plugin: `$` / `USD`. Solo importa si algún día se muestra el coste.
+- Las categorías se asignan con `wp_set_object_terms` (la API del plugin exige permisos de usuario).
+- `GET /eventos/diagnostico` comprueba que todo está: usarlo antes de dar por buena una instalación.
+
+🔲 Cómo usa la web el «Horario» (¿el desplegable o las horas del evento?) · valores fijos distintos del vacío · qué hacer con los eventos pasados (¿se conservan con su imagen?) · si las tarjetas de «Próximos eventos» llevan texto · «Avada Builder Elements → Events» y «Options → Events Calendar»: ¿el mismo panel?
+
+---
+
 ## 8. Lo que cruza varios sistemas, en la web publicada
 
 | Tema | Estado y qué hacer |
 |---|---|
 | **Prefijos de URL** | 🔲 Sin confirmar que se aplicaran `/episodio/`, `/temporada/`, `/cancion/`, `/viacrucis/`, `/video-seminario/`, `/categoria-musica/`, `/categoria-viacrucis/`, `/categoria-seminario/`. Mirar una dirección real. **Si no están, no cambiarlos sin preparar redirecciones:** los enlaces ya compartidos se romperían |
-| **Tareas programadas** | Podcast 04:30, vídeos 05:15, Misa cada hora, Salmo cada hora y 00:05. Usan WP-Cron. 🔲 Confirmar que se borró `DISABLE_WP_CRON` y el resultado de la primera noche. Zona horaria `Europe/Madrid` 🔲. Si no salen a su hora, añadir un cron de cPanel |
-| **Claves** | ✅ Clave de escritura renovada · 🔲 clave de YouTube de producción |
-| **Límite de PHP** | 🔲 `max_execution_time` probablemente sigue en 30; los importadores usan tandas de 25 s. Conviene 300 |
+| **Tareas programadas** | Podcast 04:30, vídeos 05:15, Misa cada hora, Salmo cada hora y 00:05, **limpieza de archivos 03:30**. Usan WP-Cron. Se quitó `DISABLE_WP_CRON` (según Carlitos). 🔲 Confirmar el resultado de la primera noche. Zona horaria `Europe/Madrid` 🔲. Si no salen a su hora, añadir un cron de cPanel |
+| **Claves** | ✅ Clave de escritura renovada · el PUK está en el snippet · 🔲 clave de YouTube de producción |
+| **Límite de PHP** | 🔲 `max_execution_time` probablemente sigue en 30; los importadores usan tandas de 25 s. Conviene 300. Aparte, el límite de subida (hoy en 30) está en investigación |
 | **Versión de importadores** | 🔲 Confirmar vídeos v1.3 y podcast v1.2. Una anterior volvería a ensuciar los títulos |
 | **Buscadores** | ✅ Abiertos. Vídeos con `noindex`; episodios y temporadas indexables (revisar con Search Console) |
+| **Caché** | El plugin **LiteSpeed Cache no está instalado**. Lo que el código llama a `litespeed_purge_all` no hace nada. Investigación aparte (caché, optimización de Avada) |
+| **Archivos de la Biblioteca** | La app marca lo que sube y borra solo lo suyo, 48 h o 7 días después de sustituirlo (ver `TIRITAITO_FOR_CREATORS_VERSIONS.md` §7.4). 🔲 Primera pasada real. Idea aparte: carpetas de FileBird para ordenar lo subido por la app |
 | **Entradas de prueba** | 🔲 Borrar «TT — Santo de prueba» y similares si se ven |
 | **Script suelto** | 🔲 Borrar `tt-salmo-verificar-episodios.php` de `public_html` |
+| **Tipos sin documentar** | En wp-admin hay tipos que este documento no describe: Batallas, Batallas de la semana, Vídeos del Ejército, Lenguas y Libros. 🔲 Documentarlos antes de ampliar la app |
 | **Datos de Local** | No importar su base de datos sobre la web publicada |
 
 ---
@@ -309,17 +383,21 @@ Si una casilla con contenido dice otra cosa que este documento, **manda la casil
 ## 10. Próximos pasos y preguntas abiertas
 
 **Próximos pasos:**
-1. Revisar las tareas automáticas y `DISABLE_WP_CRON`.
-2. Comprobar una dirección real de canción y de episodio.
-3. Recorrer cada sistema en la web publicada y marcar lo que funciona.
+1. Anotar aquí el nombre exacto de la casilla de la imagen interior de las novedades y las demás casillas de «TT — Evento — Ficha».
+2. Borrar la Options Page «Seminarios — Fechas».
+3. Confirmar que Álvaro conectó a Avada las cinco casillas nuevas de Conecta (con Fallback) y que cambió el *Order By* de Novedades.
+4. Revisar las tareas automáticas y la primera pasada de la limpieza de archivos.
+5. Documentar los tipos que aparecen en wp-admin y no están aquí.
 
 **Preguntas abiertas:**
 
 | # | Pregunta |
 |---|---|
-| 1 | ¿Qué pasó la primera noche? |
+| 1 | ¿Qué pasó la primera noche de las tareas automáticas? |
 | 2 | ¿Se aplicaron los prefijos de URL? |
 | 3 | ¿Qué canales de podcast están publicados? |
+| 4 | ¿Los seminarios son seis o cinco, y se siguen creando también como eventos? |
+| 5 | ¿Qué hay en los tipos Batallas, Batallas de la semana, Vídeos del Ejército, Lenguas y Libros? |
 
 ---
 
