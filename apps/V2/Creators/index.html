@@ -329,12 +329,71 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
 .tt-dgh-tipos .tt-stab { flex:1 1 0; padding:12px 10px; text-align:center }
 .tt-dgh-preview { display:block; width:100%; max-height:420px; object-fit:contain;
   background:var(--tt-surf2); border-radius:var(--tt-r-sm); margin-bottom:12px }
-#page-dios .tt-btn:disabled { opacity:.55; cursor:default }
+#page-portada .tt-btn:disabled { opacity:.55; cursor:default }
 /* "Dios te habla" es la etiqueta más larga de la barra: una sola línea, para que
    los iconos de las seis pestañas queden a la misma altura */
 .tt-ni--dios { min-width:0; white-space:nowrap }
 
 /* ── Responsive ─────────────────────── */
+/* ── v2-13: inicio por tarjetas, secciones, orden de novedades ── */
+.tt-back { width:30px; height:30px; border:none; background:none; color:var(--tt-red);
+  display:none; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0 }
+.tt-sect-title { font-family:'Yeah Papa','Helvetica Neue',sans-serif; font-size:20px;
+  margin:6px 2px 12px; color:var(--tt-txt) }
+.tt-sect-title span { display:block; font-family:'Helvetica Neue',sans-serif; font-size:13px;
+  color:var(--tt-txt3); margin-top:2px }
+.tt-home-grid { display:grid; gap:14px }
+.tt-home-card { display:flex; align-items:center; gap:14px; width:100%; text-align:left;
+  padding:20px; border:none; border-radius:var(--tt-r); background:var(--tt-surf);
+  box-shadow:var(--tt-sh); cursor:pointer; font-family:inherit; color:var(--tt-txt);
+  transition:transform .12s cubic-bezier(.34,1.56,.64,1) }
+.tt-home-card:active { transform:scale(.97) }
+.tt-home-ic { width:46px; height:46px; border-radius:var(--tt-r-sm); background:var(--tt-red-bg);
+  color:var(--tt-red); display:flex; align-items:center; justify-content:center; flex-shrink:0 }
+.tt-home-ic svg { width:24px; height:24px }
+.tt-home-tit { font-family:'Yeah Papa','Helvetica Neue',sans-serif; font-size:22px; line-height:1.2 }
+.tt-home-desc { font-size:13px; color:var(--tt-txt3); margin-top:2px }
+.tt-home-card--off { opacity:.55; cursor:default; box-shadow:none; background:var(--tt-surf2) }
+.tt-home-card--off:active { transform:none }
+.tt-home-card--off .tt-home-ic { background:var(--tt-surf3); color:var(--tt-txt4) }
+.tt-home-soon { display:inline-block; font-size:10px; font-weight:600; padding:2px 8px;
+  border-radius:10px; background:var(--tt-surf3); color:var(--tt-txt3); margin-left:8px;
+  vertical-align:middle; font-family:'Helvetica Neue',sans-serif }
+.tt-dur { padding-bottom:18px; margin-bottom:18px; border-bottom:1px solid var(--tt-sep) }
+.tt-dur-img { display:block; width:100%; max-height:260px; object-fit:cover;
+  border-radius:var(--tt-r-sm); margin-bottom:12px }
+.tt-dur-vacia { padding:28px 12px; text-align:center; background:var(--tt-surf2);
+  border-radius:var(--tt-r-sm); color:var(--tt-txt4); font-size:13px; margin-bottom:12px }
+.tt-sem-item { display:block; width:100%; text-align:left; border:none; padding:14px 16px;
+  background:var(--tt-surf2); border-radius:var(--tt-r-sm); margin-bottom:10px;
+  cursor:pointer; font-family:inherit; color:var(--tt-txt) }
+.tt-sem-item:active { transform:scale(.98) }
+.tt-sem-tit { font-size:15px; font-weight:600 }
+.tt-sem-sub { font-size:13px; color:var(--tt-txt3); margin-top:3px }
+.tt-nov-handle { width:28px; align-self:stretch; display:flex; align-items:center;
+  justify-content:center; color:var(--tt-txt4); font-size:22px; line-height:1;
+  touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; flex-shrink:0 }
+.tt-nov-arrows { display:flex; flex-direction:column; gap:4px; flex-shrink:0 }
+.tt-nov-arr { width:28px; height:22px; border:none; border-radius:8px; background:var(--tt-surf3);
+  color:var(--tt-txt3); font-size:10px; cursor:pointer }
+.tt-nov-arr:active { transform:scale(.9) }
+.tt-nov-hueco { border:2px dashed var(--tt-sep); border-radius:var(--tt-r-sm);
+  background:var(--tt-surf2); margin-bottom:10px }
+.tt-novedad-item.tt-nov-arrastrando { box-shadow:var(--tt-sh-md); background:var(--tt-surf);
+  z-index:300; pointer-events:none; opacity:.97 }
+.tt-nov-ayuda { font-size:13px; color:var(--tt-txt3); margin-bottom:12px; line-height:1.5 }
+
+/* ── v2-14: Eventos ── */
+.tt-ev-tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px }
+.tt-ev-tag { font-size:10px; font-weight:600; padding:2px 8px; border-radius:10px;
+  background:var(--tt-red-bg); color:var(--tt-red) }
+.tt-novedad-actdup { width:32px; height:32px; border-radius:50%; border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; background:var(--tt-surf3);
+  color:var(--tt-txt3); transition:transform .12s cubic-bezier(.34,1.56,.64,1) }
+.tt-novedad-actdup:active { transform:scale(.9) }
+.tt-ev-cat { display:flex; align-items:center; gap:10px; padding:8px 0; font-size:15px }
+.tt-ev-fila { display:grid; grid-template-columns:1.4fr 1fr; gap:8px }
+
 @media (min-width:768px) {
   .tt-page { max-width:600px; margin:0 auto }
   .tt-msheet { max-width:560px; margin:auto; border-radius:var(--tt-r) }
@@ -353,6 +412,11 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
     <label class="tt-flabel" for="clave-input">Clave de acceso</label>
     <input type="password" class="tt-finput" id="clave-input" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe la clave del equipo">
     <button class="tt-btn tt-btn-primary" id="clave-btn" type="button" style="margin-top:14px" onclick="window.entrarConClave()">Entrar</button>
+    <div id="puk-box" style="display:none;margin-top:22px">
+      <label class="tt-flabel" for="puk-input">Código de desbloqueo</label>
+      <input type="password" class="tt-finput" id="puk-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Código del equipo técnico">
+      <button class="tt-btn tt-btn-sec tt-btn-full" id="puk-btn" type="button" style="margin-top:14px" onclick="window.desbloquear()">Desbloquear</button>
+    </div>
     <div class="tt-pin-err" id="pin-err" style="text-align:center"></div>
   </div>
 </div>
@@ -361,15 +425,27 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
 <div id="app" style="display:none">
 
   <div class="tt-topbar">
+    <button class="tt-back" id="topbar-back" type="button" aria-label="Volver a Inicio" onclick="window.cambiarPagina('inicio')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
     <img class="tt-logo-sm tt-logo" src="" alt="Tiritaito">
-    <div class="tt-h3" id="topbar-title">Hoy</div>
+    <div class="tt-h3" id="topbar-title">Inicio</div>
     <div class="tt-topbar-spacer"></div>
   </div>
 
   <div id="main">
 
+    <!-- ───────── PÁGINA: INICIO ───────── -->
+    <section class="tt-page active" id="page-inicio">
+      <div class="tt-home-grid">
+        <button class="tt-home-card" type="button" onclick="window.cambiarPagina('conecta')"><span class="tt-home-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L8 6v6l4 4 4-4V6L12 2z"/><path d="M8 12c-2 1-3 3-3 5s1 4 3 5M16 12c2 1 3 3 3 5s-1 4-3 5"/></svg></span><span><div class="tt-home-tit">Conecta cada día</div><div class="tt-home-desc">Contenido de cada día y más duradero</div></span></button>
+        <button class="tt-home-card" type="button" onclick="window.cambiarPagina('portada')"><span class="tt-home-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></span><span><div class="tt-home-tit">Portada</div><div class="tt-home-desc">Dios te habla y Novedades</div></span></button>
+        <button class="tt-home-card" type="button" onclick="window.cambiarPagina('seminarios')"><span class="tt-home-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></span><span><div class="tt-home-tit">Seminarios</div><div class="tt-home-desc">Fechas y descripciones</div></span></button>
+        <button class="tt-home-card" type="button" onclick="window.cambiarPagina('eventos')"><span class="tt-home-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span><div class="tt-home-tit">Eventos</div><div class="tt-home-desc">Próximos y pasados</div></span></button>
+      </div>
+    </section>
+
     <!-- ───────── PÁGINA: DEVOCIONAL ───────── -->
-    <section class="tt-page active" id="page-devocional">
+    <section class="tt-page" id="page-conecta">
+      <div class="tt-sect-title">Cada día</div>
 
       <!-- Mensaje de la Virgen -->
       <div class="tt-card">
@@ -431,7 +507,7 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
         </div>
         <div class="tt-card-body">
           <div class="tt-dev-status" id="homilia-audio-status">Cargando estado…</div>
-          <input type="file" id="homilia-audio-input" accept="audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/wav" style="display:none">
+          <input type="file" id="homilia-audio-input" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,.mp3,.m4a,.wav" style="display:none">
           <button class="tt-btn tt-btn-primary" onclick="document.getElementById('homilia-audio-input').click()">Subir audio de la homilía</button>
           <div class="tt-progress-wrap" id="homilia-audio-progress" style="display:none"><div class="tt-progress-fill" id="homilia-audio-progress-fill"></div></div>
           <button class="tt-quitar-link" onclick="window.quitarCampo('tt_homilia_audio','homilia-audio','Audio de la homilía')">Quitar audio publicado</button>
@@ -470,17 +546,59 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
         </div>
         <div class="tt-card-body">
           <div class="tt-dev-status" id="lenguas-status">Cargando estado…</div>
-          <input type="file" id="lenguas-input" accept="video/*" style="display:none">
+          <input type="file" id="lenguas-input" accept="video/mp4,video/quicktime,.mp4,.mov" style="display:none">
           <button class="tt-btn tt-btn-primary" onclick="document.getElementById('lenguas-input').click()">Subir vídeo de Lenguas de Hoy</button>
           <div class="tt-progress-wrap" id="lenguas-progress" style="display:none"><div class="tt-progress-fill" id="lenguas-progress-fill"></div></div>
           <button class="tt-quitar-link" onclick="window.quitarCampo('tt_lenguas_url','lenguas','Vídeo de Lenguas de Hoy')">Quitar vídeo publicado</button>
         </div>
       </div>
 
+    <div class="tt-sect-title" style="margin-top:22px">Más duradero<span>Cambia con menos frecuencia</span></div>
+      <div class="tt-card">
+        <div class="tt-card-body">
+        <div class="tt-dur">
+          <label class="tt-flabel">Foto de la cabecera</label>
+          <div id="dur-tt_imagen_cabecera-prev"></div>
+          <input type="file" id="dur-tt_imagen_cabecera-input" accept="image/jpeg,image/png,image/webp" style="display:none">
+          <button class="tt-btn tt-btn-sec tt-btn-full" type="button" id="dur-tt_imagen_cabecera-btn" onclick="window.cambiarFotoDur('tt_imagen_cabecera')">Elegir imagen</button>
+          <div class="tt-progress-wrap" id="dur-tt_imagen_cabecera-progress" style="display:none"><div class="tt-progress-fill" id="dur-tt_imagen_cabecera-progress-fill"></div></div>
+          <button class="tt-quitar-link" type="button" id="dur-tt_imagen_cabecera-quitar" onclick="window.confirmarQuitarFotoDur('tt_imagen_cabecera')">Quitar imagen</button>
+        </div>
+        <div class="tt-dur">
+          <label class="tt-flabel">Foto de Misa</label>
+          <div id="dur-tt_imagen_misa-prev"></div>
+          <input type="file" id="dur-tt_imagen_misa-input" accept="image/jpeg,image/png,image/webp" style="display:none">
+          <button class="tt-btn tt-btn-sec tt-btn-full" type="button" id="dur-tt_imagen_misa-btn" onclick="window.cambiarFotoDur('tt_imagen_misa')">Elegir imagen</button>
+          <div class="tt-progress-wrap" id="dur-tt_imagen_misa-progress" style="display:none"><div class="tt-progress-fill" id="dur-tt_imagen_misa-progress-fill"></div></div>
+          <button class="tt-quitar-link" type="button" id="dur-tt_imagen_misa-quitar" onclick="window.confirmarQuitarFotoDur('tt_imagen_misa')">Quitar imagen</button>
+        </div>
+        <div class="tt-dur">
+          <label class="tt-flabel">Foto de la Hora de la brisa</label>
+          <div id="dur-tt_imagen_brisa-prev"></div>
+          <input type="file" id="dur-tt_imagen_brisa-input" accept="image/jpeg,image/png,image/webp" style="display:none">
+          <button class="tt-btn tt-btn-sec tt-btn-full" type="button" id="dur-tt_imagen_brisa-btn" onclick="window.cambiarFotoDur('tt_imagen_brisa')">Elegir imagen</button>
+          <div class="tt-progress-wrap" id="dur-tt_imagen_brisa-progress" style="display:none"><div class="tt-progress-fill" id="dur-tt_imagen_brisa-progress-fill"></div></div>
+          <button class="tt-quitar-link" type="button" id="dur-tt_imagen_brisa-quitar" onclick="window.confirmarQuitarFotoDur('tt_imagen_brisa')">Quitar imagen</button>
+        </div>
+        <div class="tt-dur">
+          <label class="tt-flabel">Foto del Mensaje de la Virgen</label>
+          <div id="dur-tt_imagen_virgen-prev"></div>
+          <input type="file" id="dur-tt_imagen_virgen-input" accept="image/jpeg,image/png,image/webp" style="display:none">
+          <button class="tt-btn tt-btn-sec tt-btn-full" type="button" id="dur-tt_imagen_virgen-btn" onclick="window.cambiarFotoDur('tt_imagen_virgen')">Elegir imagen</button>
+          <div class="tt-progress-wrap" id="dur-tt_imagen_virgen-progress" style="display:none"><div class="tt-progress-fill" id="dur-tt_imagen_virgen-progress-fill"></div></div>
+          <button class="tt-quitar-link" type="button" id="dur-tt_imagen_virgen-quitar" onclick="window.confirmarQuitarFotoDur('tt_imagen_virgen')">Quitar imagen</button>
+        </div>
+        <div class="tt-fg">
+          <label class="tt-flabel" for="intro-lenguas-texto">Introducción de Lenguas</label>
+          <textarea class="tt-finput tt-ftextarea" id="intro-lenguas-texto" style="min-height:130px" placeholder="Escribe la introducción de la sección de Lenguas…"></textarea>
+        </div>
+        <button class="tt-btn tt-btn-primary" type="button" onclick="window.guardarIntroLenguas()">Publicar texto</button>
+        </div>
+      </div>
     </section>
 
     <!-- ───────── PÁGINA: DIOS TE HABLA ───────── -->
-    <section class="tt-page" id="page-dios">
+    <section class="tt-page" id="page-portada">
 
       <div class="tt-card">
         <div class="tt-card-hdr">
@@ -522,16 +640,17 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
         </div>
       </div>
 
-    </section>
+    
 
     <!-- ───────── PÁGINA: NOVEDADES ───────── -->
-    <section class="tt-page" id="page-novedades">
+    <div class="tt-sect-title" style="margin-top:8px">Novedades</div>
 
       <button class="tt-btn tt-btn-primary tt-btn-full" style="margin-bottom:18px" onclick="window.abrirModalNovedad()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Añadir novedad
       </button>
 
+      <div class="tt-nov-ayuda">Arrastra ≡ para cambiar el orden. La primera es la que sale primero en la web.</div>
       <div id="novedades-lista"></div>
 
       <div class="tt-empty" id="novedades-empty" style="display:none">
@@ -542,6 +661,25 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
         <div class="tt-empty-text">Añade la primera novedad para que aparezca<br>destacada al entrar en la web.</div>
       </div>
 
+    </section>
+
+    <!-- ───────── PÁGINA: EVENTOS ───────── -->
+    <section class="tt-page" id="page-eventos">
+      <div class="tt-stabs" id="ev-tabs">
+        <button class="tt-stab on" style="flex:1" type="button" data-amb="proximos" onclick="window.cambiarAmbitoEventos('proximos')">Próximos</button>
+        <button class="tt-stab" style="flex:1" type="button" data-amb="pasados" onclick="window.cambiarAmbitoEventos('pasados')">Pasados</button>
+      </div>
+      <button class="tt-btn tt-btn-primary tt-btn-full" type="button" style="margin-bottom:14px" onclick="window.nuevoEvento()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Añadir evento
+      </button>
+      <button class="tt-btn tt-btn-sec tt-btn-full" type="button" id="ev-limpiar" style="display:none;margin-bottom:14px" onclick="window.abrirLimpiarPasados()">Limpiar pasados</button>
+      <div id="eventos-lista"></div>
+    </section>
+
+    <!-- ───────── PÁGINA: SEMINARIOS ───────── -->
+    <section class="tt-page" id="page-seminarios">
+      <div id="sem-lista"></div>
     </section>
 
     <!-- ───────── PÁGINA: MEDIOS ───────── -->
@@ -564,7 +702,7 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
         <button class="tt-stab" data-tipo="application" onclick="window.filtrarMedios('application')">Documentos</button>
       </div>
 
-      <input type="file" id="media-file-input" style="display:none">
+      <input type="file" id="media-file-input" accept="image/jpeg,image/png,image/webp,image/gif,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,video/mp4,video/quicktime,application/pdf,.jpg,.jpeg,.png,.webp,.gif,.mp3,.m4a,.wav,.mp4,.mov,.pdf" style="display:none">
 
       <div class="tt-media-grid" id="media-grid"></div>
 
@@ -586,17 +724,17 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
 
           <details class="tt-faq" open>
             <summary>¿Cómo publico el mensaje de la Virgen u otro contenido devocional?</summary>
-            <p>Ve a la pestaña "Hoy", rellena el texto (y la fecha o el autor si aplica) en la tarjeta correspondiente y pulsa el botón rojo de "Publicar". En unos segundos aparecerá en la web.</p>
+            <p>Entra en «Conecta cada día», rellena el texto (y la fecha o el autor si aplica) en la tarjeta correspondiente y pulsa el botón rojo de "Publicar". En unos segundos aparecerá en la web.</p>
           </details>
 
           <details class="tt-faq">
             <summary>¿Cómo subo una foto, un vídeo o un audio?</summary>
-            <p>En las tarjetas de "Hoy" que llevan archivo (audio de la homilía, vídeo de Lenguas) pulsa el botón de subir y elige el archivo desde tu móvil. Verás una barra de progreso mientras se sube. Cuando termine, ya estará publicado.</p>
+            <p>En las tarjetas de «Conecta cada día» que llevan archivo (audio de la homilía, vídeo de Lenguas) pulsa el botón de subir y elige el archivo desde tu móvil. Verás una barra de progreso mientras se sube. Cuando termine, ya estará publicado.</p>
           </details>
 
           <details class="tt-faq">
             <summary>¿Cómo publico el Tip o la Promesa de «Dios te habla»?</summary>
-            <p>Ve a la pestaña "Dios te habla", elige si hoy toca Tip o Promesa, sube la imagen, comprueba la fecha y pulsa "Publicar". Solo se muestra una cosa cada vez: si publicas otra, sustituye a la anterior. Con "Quitar lo de hoy" la columna deja de mostrar nada en la web.</p>
+            <p>Entra en «Portada», elige si hoy toca Tip o Promesa, sube la imagen, comprueba la fecha y pulsa "Publicar". Solo se muestra una cosa cada vez: si publicas otra, sustituye a la anterior. Con "Quitar lo de hoy" la columna deja de mostrar nada en la web.</p>
           </details>
 
           <details class="tt-faq">
@@ -611,7 +749,22 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
 
           <details class="tt-faq">
             <summary>¿Cómo sé si el contenido ya aparece en la web?</summary>
-            <p>Cada tarjeta de "Hoy" muestra debajo del título lo último que está publicado. Si ves la marca verde de confirmación al guardar, ya está en la web.</p>
+            <p>Cada tarjeta de «Conecta cada día» muestra debajo del título lo último que está publicado. Si ves la marca verde de confirmación al guardar, ya está en la web.</p>
+          </details>
+
+          <details class="tt-faq">
+            <summary>¿Qué pasa con los eventos que borro?</summary>
+            <p>Van a la papelera de WordPress y se pueden recuperar. La imagen de un evento solo se retira de la Biblioteca si cambias o quitas esa imagen.</p>
+          </details>
+
+          <details class="tt-faq">
+            <summary>¿Qué es «Más duradero»?</summary>
+            <p>Son las fotos y textos de Conecta cada día que no cambian a diario: la foto de la cabecera, las fotos de cada sección y la introducción de Lenguas. Cuando cambias una foto, la anterior se retira de la Biblioteca pasados unos días.</p>
+          </details>
+
+          <details class="tt-faq">
+            <summary>¿Se borra lo que subo cada día?</summary>
+            <p>Al publicar un audio, un vídeo o una imagen nuevos del día, el anterior se retira de la Biblioteca automáticamente pasadas unas horas. Lo que subes a la Biblioteca para otros usos no se borra solo.</p>
           </details>
 
           <details class="tt-faq">
@@ -633,28 +786,23 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
       </div>
       <div class="tt-card">
         <div class="tt-card-body">
+          <div class="tt-flabel" style="margin-bottom:8px">Diagnóstico</div>
+          <p class="tt-body" style="font-size:13px;margin-bottom:12px">Para el equipo técnico: comprueba que Eventos está bien configurado en la web.</p>
+          <button class="tt-btn tt-btn-sec tt-btn-full" type="button" style="margin-bottom:22px" onclick="window.comprobarEventos()">Comprobar Eventos</button>
           <div class="tt-flabel" style="margin-bottom:8px">Sesión</div>
           <p class="tt-body" style="font-size:13px;margin-bottom:12px">La clave se guarda en este dispositivo. Si lo pierdes o lo prestas, cierra la sesión.</p>
           <button class="tt-btn tt-btn-sec tt-btn-full" type="button" onclick="window.cerrarSesion()">Cerrar sesión en este dispositivo</button>
         </div>
       </div>
-      <div class="tt-footer-note">Tiritaito for Creators · v2-11 (Web Nueva)<br>Ad maiorem Dei gloriam</div>
+      <div class="tt-footer-note">Tiritaito for Creators · v2-14 (Web Nueva)<br>Ad maiorem Dei gloriam</div>
     </section>
 
   </div>
 
   <nav class="tt-bnav">
-    <button class="tt-ni active" data-page="devocional" onclick="window.cambiarPagina('devocional')">
-      <svg class="tt-ni-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L8 6v6l4 4 4-4V6L12 2z"/><path d="M8 12c-2 1-3 3-3 5s1 4 3 5M16 12c2 1 3 3 3 5s-1 4-3 5"/></svg>
-      Hoy
-    </button>
-    <button class="tt-ni tt-ni--dios" data-page="dios" onclick="window.cambiarPagina('dios')">
-      <svg class="tt-ni-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
-      Dios te habla
-    </button>
-    <button class="tt-ni" data-page="novedades" onclick="window.cambiarPagina('novedades')">
-      <svg class="tt-ni-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-      Novedades
+    <button class="tt-ni active" data-page="inicio" onclick="window.cambiarPagina('inicio')">
+      <svg class="tt-ni-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      Inicio
     </button>
     <button class="tt-ni" data-page="medios" onclick="window.cambiarPagina('medios')">
       <svg class="tt-ni-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -686,6 +834,9 @@ const LOGO_URL = 'https://www.tiritaito.com/wp-content/uploads/2026/12/IMAGE-202
 // del equipo (la misma que TT_WRITE_TOKEN en el snippet PHP del servidor) la primera vez;
 // la app la comprueba contra WordPress y la guarda en este dispositivo.
 const CLAVE_KEY = 'tt-creators-clave';
+// v2-12: extensiones que el servidor acepta en POST /subir (otra cosa = 415)
+const EXT_SUBIDA_OK = ['jpg','jpeg','png','webp','gif','mp3','m4a','wav','mp4','mov','pdf'];
+const NOVEDAD_IMAGENES_OK = ['image/jpeg','image/png','image/webp','image/gif'];
 let TT_WRITE_TOKEN = '';
 try { TT_WRITE_TOKEN = localStorage.getItem(CLAVE_KEY) || ''; } catch { /* sin almacenamiento */ }
 
@@ -693,6 +844,7 @@ try { TT_WRITE_TOKEN = localStorage.getItem(CLAVE_KEY) || ''; } catch { /* sin a
    2. FUNCIÓN BASE DE PETICIONES A WORDPRESS
    ════════════════════════════════════════════════════════ */
 async function wpFetch(endpoint, options = {}) {
+  if (!TT_WRITE_TOKEN) throw new Error('HTTP 401: sin clave'); // v2-12: sin clave no se pide nada
   const url     = WP_BASE + endpoint;
   const headers = { 'X-TT-Token': TT_WRITE_TOKEN, ...(options.headers || {}) };
   if (!(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
@@ -709,6 +861,9 @@ function subirArchivo(file, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr  = new XMLHttpRequest();
     const form = new FormData();
+    if (!TT_WRITE_TOKEN) { reject(new Error('HTTP 401')); return; }
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!EXT_SUBIDA_OK.includes(ext)) { reject(new Error('HTTP 415')); return; } // v2-12
     form.append('file', file, file.name);
 
     xhr.upload.addEventListener('progress', e => {
@@ -735,6 +890,7 @@ async function guardarOpciones(datos) {
   await wpFetch('/tiritaito/v1/datos', { method: 'POST', body: JSON.stringify(datos) });
 }
 async function leerOpciones() {
+  if (!TT_WRITE_TOKEN) throw new Error('HTTP 401: sin clave'); // v2-12
   const res = await fetch(WP_BASE + '/tiritaito/v1/datos', {
     headers: { 'X-TT-Token': TT_WRITE_TOKEN }
   });
@@ -837,12 +993,19 @@ function mensajeError(e) {
     if (detalle.startsWith('Tipo'))            return '❌ Las novedades solo admiten imágenes. Elige una imagen.';
     if (detalle.startsWith('Falta la imagen')) return '❌ Falta la imagen de la novedad. Elige una e inténtalo de nuevo.';
     if (detalle.startsWith('Fecha'))           return '❌ La fecha no es válida: no puede ser futura.';
+    if (detalle.startsWith('La imagen interior')) return '❌ ' + detalle;
     return '❌ Alguno de los datos no es válido. Revísalos e inténtalo de nuevo.';
   }
   if (st === '401') return '❌ No estás autorizada. Contacta con el equipo técnico.';
   if (st === '403') return '❌ No tienes permiso para hacer esto.';
   if (st === '404') return '❌ No se encontró el archivo en la web.';
   if (st === '413') return '❌ El archivo es demasiado grande.';
+  if (st === '415') return '❌ Ese tipo de archivo no está admitido. Usa imágenes (JPG, PNG, WebP, GIF), audio (MP3, M4A, WAV), vídeo (MP4, MOV) o PDF.';
+  if (st === '429') return '❌ Demasiados intentos con una clave incorrecta. Vuelve a escribir la clave o usa el código de desbloqueo.';
+  if (st === '500') {
+    const c500 = errHttp(e).cuerpo;
+    if (c500 && typeof c500.error === 'string' && /^(No encuentro|No se pudo|No existe|Falta )/.test(c500.error)) return '❌ ' + c500.error + ' Avisa al equipo técnico.';
+  }
   if (st && st[0] === '5') return '❌ Error en el servidor. Inténtalo en unos minutos.';
   return '❌ Sin conexión. Comprueba tu internet e inténtalo de nuevo.';
 }
@@ -854,9 +1017,27 @@ function mensajeError(e) {
    X-TT-Token incluso para leer (00_CORE.md, Sección 4). 200 = buena; 401 = mala.
    ⚠️ Contrato NO verificado contra el PHP real (el snippet no estaba disponible).
    ════════════════════════════════════════════════════════ */
+let ultimoRetryAfter = 0; // segundos que dijo el servidor en el último 429 (0 = no se pudo leer)
+function textoEspera(seg) {
+  const s = Number(seg);
+  const h = (s > 0) ? Math.max(1, Math.ceil(s / 3600)) : 24;
+  return h === 1 ? 'una hora' : 'unas ' + h + ' horas';
+}
+function mostrarBloqueoClave() {
+  // No borra ni la clave escrita ni la guardada: la persona no ha hecho nada malo
+  document.getElementById('puk-box').style.display = 'block';
+  document.getElementById('pin-err').textContent =
+    'Demasiados intentos con una clave incorrecta. Escribe el código de desbloqueo o inténtalo dentro de ' + textoEspera(ultimoRetryAfter) + '.';
+}
+
 async function verificarClave(clave) {
   try {
     const res = await fetch(`${WP_BASE}/tiritaito/v1/medios?per_page=1`, { headers: { 'X-TT-Token': clave } });
+    if (res.status === 429) {
+      ultimoRetryAfter = 0;
+      try { const b = await res.json(); ultimoRetryAfter = Number(b && b.data && b.data.retry_after) || 0; } catch { /* sin cuerpo legible */ }
+      return 'bloqueada';
+    }
     if (res.status === 401 || res.status === 403) return 'mala';
     return res.ok ? 'ok' : 'red';
   } catch { return 'red'; }
@@ -886,10 +1067,57 @@ window.entrarConClave = async () => {
     try { localStorage.setItem(CLAVE_KEY, clave); } catch { /* sin almacenamiento: valdrá solo esta sesión */ }
     input.value = '';
     iniciarApp();
+  } else if (r === 'bloqueada') {
+    mostrarBloqueoClave();
   } else if (r === 'mala') {
     err.textContent = 'Clave incorrecta.';
   } else {
     err.textContent = 'No se pudo comprobar. Revisa tu conexión e inténtalo de nuevo.';
+  }
+};
+
+window.desbloquear = async () => {
+  const input = document.getElementById('puk-input');
+  const err   = document.getElementById('pin-err');
+  const btn   = document.getElementById('puk-btn');
+  const puk   = input.value.trim();
+  if (!puk) { err.textContent = 'Escribe el código de desbloqueo.'; return; }
+  btn.disabled = true; btn.textContent = 'Comprobando…';
+  err.textContent = '';
+  try {
+    const res = await fetch(WP_BASE + '/tiritaito/v1/desbloquear', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ puk })
+    });
+    let cuerpo = {};
+    try { cuerpo = (await res.json()) || {}; } catch { cuerpo = {}; }
+    if (res.status === 200) {
+      document.getElementById('puk-box').style.display = 'none';
+      input.value = '';
+      err.textContent = 'Desbloqueado. Escribe la clave de nuevo.';
+      if (document.getElementById('clave-input').value.trim()) {
+        await window.entrarConClave();
+      } else if (TT_WRITE_TOKEN) {
+        // Había una clave guardada en este dispositivo: se vuelve a probar sin pedirla otra vez
+        const r2 = await verificarClave(TT_WRITE_TOKEN);
+        if (r2 === 'bloqueada') mostrarBloqueoClave();
+        else if (r2 === 'mala') sesionCaducada();
+        else iniciarApp();
+      }
+    } else if (res.status === 403) {
+      err.textContent = 'Código de desbloqueo incorrecto.';
+    } else if (res.status === 429) {
+      err.textContent = 'Demasiados intentos con el código de desbloqueo. Inténtalo dentro de ' + textoEspera(cuerpo.retry_after) + '.';
+    } else if (res.status === 503) {
+      err.textContent = 'El desbloqueo no está disponible. Avisa al equipo técnico.';
+    } else {
+      err.textContent = 'No se pudo comprobar. Revisa tu conexión e inténtalo de nuevo.';
+    }
+  } catch {
+    err.textContent = 'No se pudo comprobar. Revisa tu conexión e inténtalo de nuevo.';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Desbloquear';
   }
 };
 
@@ -903,13 +1131,18 @@ window.cerrarSesion = () => {
    ════════════════════════════════════════════════════════ */
 window.cambiarPagina = (pagina) => {
   document.querySelectorAll('.tt-page').forEach(p => p.classList.toggle('active', p.id === 'page-' + pagina));
-  document.querySelectorAll('.tt-ni').forEach(b => b.classList.toggle('active', b.dataset.page === pagina));
-  const titulos = { devocional: 'Hoy', dios: 'Dios te habla', novedades: 'Novedades', medios: 'Biblioteca', ayuda: 'Ayuda' };
+  const enSeccion = ['conecta', 'portada', 'seminarios', 'eventos'].includes(pagina);
+  const navActiva = enSeccion ? 'inicio' : pagina;
+  document.querySelectorAll('.tt-ni').forEach(b => b.classList.toggle('active', b.dataset.page === navActiva));
+  const titulos = { inicio: 'Inicio', conecta: 'Conecta cada día', portada: 'Portada', seminarios: 'Seminarios', eventos: 'Eventos', medios: 'Biblioteca', ayuda: 'Ayuda' };
   document.getElementById('topbar-title').textContent = titulos[pagina] || '';
   S.modulo = pagina;
   if (pagina === 'medios' && S.mediaItems.length === 0) cargarMedios(true);
-  if (pagina === 'novedades') pintarNovedades();
-  if (pagina === 'dios') abrirDgh();
+  document.getElementById('topbar-back').style.display = enSeccion ? 'flex' : 'none';
+  document.querySelector('.tt-topbar .tt-logo-sm').style.display = enSeccion ? 'none' : '';
+  if (pagina === 'portada') { pintarNovedades(); abrirDgh(); }
+  if (pagina === 'seminarios') cargarSeminarios();
+  if (pagina === 'eventos') abrirEventos();
   document.getElementById('main').scrollTop = 0;
 };
 
@@ -1043,6 +1276,7 @@ document.getElementById('lenguas-input').addEventListener('change', e => {
    13. MÓDULO 2 — BIBLIOTECA DE MEDIOS
    ════════════════════════════════════════════════════════ */
 async function cargarMedios(reset = true) {
+  if (!TT_WRITE_TOKEN) return; // v2-12: sin clave no se pide nada
   if (reset) { S.mediaPage = 1; S.mediaItems = []; }
   const params = new URLSearchParams({ per_page: 24, page: S.mediaPage });
   if (S.mediaFiltro !== 'all') params.set('media_type', S.mediaFiltro);
@@ -1237,7 +1471,8 @@ function pintarNovedades() {
     const thumb = `<img src="${item.media_url}" alt="">`;
     const activo = item.activo !== false;
     const fechaTxt = item.fecha ? formatFechaLarga(item.fecha) : 'Sin fecha';
-    return `<div class="tt-novedad-item${activo ? '' : ' oculta'}">
+    return `<div class="tt-novedad-item${activo ? '' : ' oculta'}" data-id="${item.id}">
+      <div class="tt-nov-handle" aria-label="Arrastrar para ordenar">≡</div>
       <div class="tt-novedad-thumb">${thumb}</div>
       <div class="tt-novedad-info">
         <div class="tt-novedad-texto">${item.texto ? escapeHtml(item.texto) : '<span style="color:var(--tt-txt4)">Sin texto</span>'}</div>
@@ -1246,6 +1481,7 @@ function pintarNovedades() {
           <span class="tt-novedad-badge ${activo ? 'on' : 'off'}">${activo ? 'Visible' : 'Oculta'}</span>
         </div>
       </div>
+      <div class="tt-nov-arrows"><button class="tt-nov-arr" onclick="window.moverNovedad(${item.id},-1)" aria-label="Subir">▲</button><button class="tt-nov-arr" onclick="window.moverNovedad(${item.id},1)" aria-label="Bajar">▼</button></div>
       <div class="tt-novedad-actions">
         <button class="tt-novedad-actedit" onclick="window.abrirModalNovedad(${item.id})" aria-label="Editar">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -1277,7 +1513,7 @@ window.abrirModalNovedad = async (id = null) => {
   novedadActivoActual     = item ? (item.activo !== false) : true;
 
   const botonVal = item?.boton || 'Ver más';
-  const maxFecha = hoyLocalISO(); // fecha local: una futura da 400
+  
 
   const sh = mkSheet('tt-modal-novedad', `
     <div class="tt-mtitle">${esEdicion ? 'Editar novedad' : 'Nueva novedad'}</div>
@@ -1287,11 +1523,20 @@ window.abrirModalNovedad = async (id = null) => {
       <div id="novedad-preview">${item ? renderPreviewNovedad(item) : ''}</div>
     </div>
 
-    <input type="file" id="novedad-file-input" accept="image/*" style="display:none">
+    <input type="file" id="novedad-file-input" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none">
     <button class="tt-btn tt-btn-sec tt-btn-full" onclick="document.getElementById('novedad-file-input').click()">
       ${esEdicion ? 'Cambiar imagen' : 'Elegir imagen'}
     </button>
     <div class="tt-progress-wrap" id="novedad-progress" style="display:none"><div class="tt-progress-fill" id="novedad-progress-fill"></div></div>
+
+    <div class="tt-fg" style="margin-top:18px">
+      <label class="tt-flabel">Imagen interior (opcional)</label>
+      <div id="novedad-int-prev"></div>
+      <input type="file" id="novedad-int-input" accept="image/jpeg,image/png,image/webp" style="display:none">
+      <button class="tt-btn tt-btn-sec tt-btn-full" type="button" id="novedad-int-btn" onclick="document.getElementById('novedad-int-input').click()">Elegir imagen</button>
+      <button class="tt-quitar-link" type="button" id="novedad-int-quitar" onclick="window.quitarInteriorNovedad()">Quitar imagen interior</button>
+      <p class="tt-caption" style="margin-top:6px">Se muestra dentro de la novedad. Si no la pones, no aparece.</p>
+    </div>
 
     <div class="tt-fg" style="margin-top:18px">
       <label class="tt-flabel" for="novedad-titulo">Título (opcional)</label>
@@ -1314,11 +1559,6 @@ window.abrirModalNovedad = async (id = null) => {
     </div>
 
     <div class="tt-fg">
-      <label class="tt-flabel" for="novedad-fecha">Fecha de publicación (ordena el carrusel)</label>
-      <input type="date" class="tt-finput" id="novedad-fecha" max="${maxFecha}" value="${item?.fecha || maxFecha}">
-    </div>
-
-    <div class="tt-fg">
       <label class="tt-flabel">Visibilidad</label>
       <button class="tt-stab ${novedadActivoActual ? 'on' : ''}" id="novedad-activo-btn" type="button" onclick="window.toggleNovedadActivo()">
         <span id="novedad-activo-texto">${novedadActivoActual ? 'Visible en la web' : 'Oculta'}</span>
@@ -1331,12 +1571,13 @@ window.abrirModalNovedad = async (id = null) => {
   `);
   document.body.appendChild(sh);
 
+  iniciarInteriorNovedad(item);
   document.getElementById('novedad-file-input').addEventListener('change', (e) => {
     const file = e.target.files[0];
     e.target.value = '';
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast('Elige una imagen.', 'warn');
+    if (!NOVEDAD_IMAGENES_OK.includes(file.type)) {
+      toast('Elige una imagen JPG, PNG, WebP o GIF.', 'warn');
       return;
     }
     novedadArchivoPendiente = file;
@@ -1353,15 +1594,15 @@ window.guardarNovedad = async () => {
   const titulo = document.getElementById('novedad-titulo').value.trim();
   const texto  = document.getElementById('novedad-texto').value.trim();
   const enlace = document.getElementById('novedad-enlace').value.trim();
-  const fecha  = document.getElementById('novedad-fecha').value;
+  
   const boton  = document.getElementById('novedad-boton').value.trim();
 
   if (!novedadArchivoPendiente && !novedadMediaUrlActual) {
-    toast('Elige una imagen o un vídeo antes de publicar.', 'warn');
+    toast('Elige una imagen antes de publicar.', 'warn');
     return;
   }
-  if (!fecha) { toast('Elige una fecha.', 'warn'); return; }
-  if (fecha > hoyLocalISO()) { toast('La fecha no puede ser futura.', 'warn'); return; }
+  
+  
 
   const btn = document.querySelector('#tt-modal-novedad .tt-btn-primary');
   const textoOriginalBtn = btn ? btn.textContent : '';
@@ -1378,7 +1619,15 @@ window.guardarNovedad = async () => {
       mediaUrl = media.source_url;
     }
 
-    const payload = { tipo: 'imagen', media_url: mediaUrl, texto, enlace, fecha, activo: novedadActivoActual, titulo, boton };
+    const payload = { tipo: 'imagen', media_url: mediaUrl, texto, enlace, activo: novedadActivoActual, titulo, boton }; // v2-13: sin fecha
+    // v2-14: la imagen interior solo viaja si se ha tocado (sin la clave, el servidor no la toca)
+    if (novedadInteriorTocado) {
+      if (novedadInteriorArchivo) {
+        const mi = await subirArchivo(novedadInteriorArchivo, () => {});
+        if (!mi || typeof mi.source_url !== 'string' || !mi.source_url) throw new Error('HTTP 500');
+        payload.imagen_interior = mi.source_url;
+      } else payload.imagen_interior = '';
+    }
 
     if (novedadEditandoId) {
       await wpFetch(`/tiritaito/v1/novedades/${novedadEditandoId}`, {
@@ -1393,11 +1642,11 @@ window.guardarNovedad = async () => {
         body: JSON.stringify(payload)
       });
       // El servidor asigna el id real (ID de post de WordPress) — nunca lo genera el navegador.
-      S.novedades.unshift({ id: creada.id, ...payload });
+      S.novedades.unshift({ id: creada.id, fecha: hoyLocalISO(), ...payload }); // nace la primera, como en el servidor
     }
 
     document.getElementById('tt-modal-novedad')?.remove();
-    S.novedades.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')); // estable: la recién creada queda primero en su día
+    
     pintarNovedades();
     toast(novedadEditandoId ? '✅ Novedad actualizada.' : '✅ Novedad publicada.', 'ok');
   } catch (e) {
@@ -1712,7 +1961,7 @@ window.confirmarQuitarDgh = () => {
       <div style="font-size:44px;margin-bottom:16px">⚠️</div>
       <div class="tt-mtitle" style="margin-bottom:8px">¿Quitar lo de hoy?</div>
       <p style="font-size:14px;color:var(--tt-txt3);margin-bottom:28px;line-height:1.6">
-        «Dios te habla» dejará de mostrar el Tip o la Promesa en la web. La imagen se queda en la Biblioteca de Medios.</p>
+        «Dios te habla» dejará de mostrar el Tip o la Promesa en la web. La imagen se retirará de la Biblioteca automáticamente en unos días.</p>
       <button class="tt-btn tt-btn-sec tt-btn-full"
         onclick="document.getElementById('tt-modal-dgh-quitar').remove()">Cancelar</button>
       <button class="tt-btn tt-btn-danger tt-btn-full" style="margin-top:10px"
@@ -1758,6 +2007,688 @@ window.quitarDgh = async () => {
 /* ════════════════════════════════════════════════════════
    16. INICIO DE LA APP
    ════════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════════
+   15d. v2-13 — CONECTA «MÁS DURADERO» (fotos + introducción de Lenguas)
+   ════════════════════════════════════════════════════════
+   Claves de /datos: tt_imagen_cabecera, tt_imagen_misa, tt_imagen_brisa, tt_imagen_virgen
+   (dirección de la imagen; vacío = quitar) y tt_intro_lenguas (texto). Si el POST las
+   devuelve en `rechazadas`, es un error. Se leen en iniciarApp (S.opciones), no al abrir
+   la pantalla: así no se pisa nada que se esté escribiendo. */
+const DUR_FOTOS = { tt_imagen_cabecera: 'Foto de la cabecera', tt_imagen_misa: 'Foto de Misa',
+                    tt_imagen_brisa: 'Foto de la Hora de la brisa', tt_imagen_virgen: 'Foto del Mensaje de la Virgen' };
+const DUR_IMAGENES_OK = ['image/jpeg', 'image/png', 'image/webp'];
+const durOcupado = {};
+function durEl(clave, suf) { return document.getElementById('dur-' + clave + '-' + suf); }
+function respuestaRechaza(res, claves) {
+  const rech = (res && Array.isArray(res.rechazadas)) ? res.rechazadas : [];
+  const guard = (res && Array.isArray(res.guardadas)) ? res.guardadas : null;
+  return claves.some(k => rech.includes(k)) || (guard !== null && !claves.every(k => guard.includes(k)));
+}
+function pintarDuradero() {
+  for (const clave of Object.keys(DUR_FOTOS)) {
+    const prev = durEl(clave, 'prev'); if (!prev) continue;
+    const url = S.opciones[clave];
+    const hay = (typeof url === 'string') && /^https?:\/\//i.test(url);
+    if (hay) { prev.innerHTML = '<img class="tt-dur-img" alt="">'; prev.firstChild.src = url; }
+    else prev.innerHTML = '<div class="tt-dur-vacia">La web usa la imagen por defecto</div>';
+    const q = durEl(clave, 'quitar'); if (q) q.style.display = hay ? '' : 'none';
+    const b = durEl(clave, 'btn');    if (b) b.textContent = hay ? 'Cambiar imagen' : 'Elegir imagen';
+  }
+}
+function rellenarIntroLenguas() {
+  const t = document.getElementById('intro-lenguas-texto');
+  if (t) t.value = (typeof S.opciones.tt_intro_lenguas === 'string') ? S.opciones.tt_intro_lenguas : '';
+}
+window.cambiarFotoDur = (clave) => { if (!durOcupado[clave]) durEl(clave, 'input').click(); };
+async function subirFotoDur(clave, file) {
+  durOcupado[clave] = true;
+  const prog = durEl(clave, 'progress'), fill = durEl(clave, 'progress-fill'), btn = durEl(clave, 'btn');
+  if (prog) prog.style.display = 'block';
+  if (fill) fill.style.width = '0%';
+  if (btn) btn.disabled = true;
+  try {
+    const media = await subirArchivo(file, pct => { if (fill) fill.style.width = pct + '%'; });
+    if (!media || typeof media.source_url !== 'string' || !media.source_url) throw new Error('HTTP 500');
+    // Si la subida va bien y el guardado falla, la imagen queda en la Biblioteca (aviso normal de error)
+    const res = await wpFetch('/tiritaito/v1/datos', { method: 'POST', body: JSON.stringify({ [clave]: media.source_url }) });
+    if (respuestaRechaza(res, [clave])) { toast('❌ No se pudo guardar la imagen. Prueba con otra.', 'error'); return; }
+    S.opciones[clave] = media.source_url;
+    pintarDuradero();
+    toast('✅ Publicado. Ya aparece en la web.', 'ok');
+  } catch (e) {
+    toast(mensajeError(e), 'error');
+  } finally {
+    durOcupado[clave] = false;
+    if (prog) prog.style.display = 'none';
+    if (btn) btn.disabled = false;
+  }
+}
+for (const clave of Object.keys(DUR_FOTOS)) {
+  durEl(clave, 'input').addEventListener('change', e => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file || durOcupado[clave]) return;
+    if (!DUR_IMAGENES_OK.includes(file.type)) { toast('Elige una imagen JPG, PNG o WebP.', 'warn'); return; }
+    subirFotoDur(clave, file);
+  });
+}
+window.confirmarQuitarFotoDur = (clave) => {
+  if (durOcupado[clave] || !DUR_FOTOS[clave]) return;
+  const sh = mkSheet('tt-modal-dur-quitar', `
+    <div style="text-align:center;padding:8px 0 16px">
+      <div style="font-size:44px;margin-bottom:16px">⚠️</div>
+      <div class="tt-mtitle" style="margin-bottom:8px">¿Quitar la imagen?</div>
+      <p style="font-size:14px;color:var(--tt-txt3);margin-bottom:28px;line-height:1.6">
+        La web volverá a mostrar la imagen por defecto. El archivo se retirará de la Biblioteca en unos días.</p>
+      <button class="tt-btn tt-btn-sec tt-btn-full"
+        onclick="document.getElementById('tt-modal-dur-quitar').remove()">Cancelar</button>
+      <button class="tt-btn tt-btn-danger tt-btn-full" style="margin-top:10px"
+        onclick="window.quitarFotoDur('${clave}')">Sí, quitar</button>
+    </div>`);
+  document.body.appendChild(sh);
+};
+window.quitarFotoDur = async (clave) => {
+  document.getElementById('tt-modal-dur-quitar')?.remove();
+  if (durOcupado[clave] || !DUR_FOTOS[clave]) return;
+  durOcupado[clave] = true;
+  try {
+    const res = await wpFetch('/tiritaito/v1/datos', { method: 'POST', body: JSON.stringify({ [clave]: '' }) });
+    if (respuestaRechaza(res, [clave])) { toast('❌ No se pudo guardar la imagen. Prueba con otra.', 'error'); return; }
+    S.opciones[clave] = '';
+    pintarDuradero();
+    toast('✅ Imagen retirada. La web usa la de por defecto.', 'ok');
+  } catch (e) { toast(mensajeError(e), 'error'); }
+  finally { durOcupado[clave] = false; }
+};
+window.guardarIntroLenguas = async () => {
+  const texto = document.getElementById('intro-lenguas-texto').value; // tal cual, con sus saltos de línea
+  try {
+    const res = await wpFetch('/tiritaito/v1/datos', { method: 'POST', body: JSON.stringify({ tt_intro_lenguas: texto }) });
+    if (respuestaRechaza(res, ['tt_intro_lenguas'])) { toast('❌ No se pudo guardar el texto. Inténtalo de nuevo.', 'error'); return; }
+    S.opciones.tt_intro_lenguas = texto;
+    toast('✅ Publicado. Ya aparece en la web.', 'ok');
+  } catch (e) { toast(mensajeError(e), 'error'); }
+};
+
+/* ════════════════════════════════════════════════════════
+   15e. v2-13 — SEMINARIOS (fechas y descripción)
+   ════════════════════════════════════════════════════════
+   GET /tiritaito/v1/seminarios → [{ id, titulo, fechas, fechas_tiene_formato, descripcion }]
+   PUT /tiritaito/v1/seminarios/{id} { fechas?, descripcion?, confirmar_formato? }
+     200 {ok,item} · 400/404/500 {error} · 409 {error,codigo:"formato"}
+   Solo se envían los campos que han cambiado. */
+S.seminarios = [];
+let semOrig = null, semPendiente = null, semGuardando = false;
+function errHttp(e) {
+  const m = (e && e.message) || '';
+  const st = (m.match(/^HTTP (\d{3})/) || [])[1] || '';
+  let cuerpo = {};
+  try { cuerpo = JSON.parse(m.slice(m.indexOf(':') + 1).trim()) || {}; } catch { cuerpo = {}; }
+  return { st, cuerpo };
+}
+function pintarSeminarios() {
+  const cont = document.getElementById('sem-lista'); if (!cont) return;
+  if (!S.seminarios.length) { cont.innerHTML = '<div class="tt-empty"><div class="tt-empty-title">Sin seminarios</div><div class="tt-empty-text">No hay seminarios publicados.</div></div>'; return; }
+  cont.innerHTML = S.seminarios.map(s => {
+    const primera = String(s.fechas || '').split('\n').map(x => x.trim()).filter(Boolean)[0] || 'Sin fechas';
+    return `<button class="tt-sem-item" type="button" onclick="window.abrirSeminario(${Number(s.id)})">
+      <div class="tt-sem-tit">${escapeHtml(s.titulo)}</div><div class="tt-sem-sub">${escapeHtml(primera)}</div></button>`;
+  }).join('');
+}
+async function cargarSeminarios() {
+  const cont = document.getElementById('sem-lista'); if (!cont) return;
+  cont.innerHTML = '<div class="tt-empty"><span class="tt-spinner"></span></div>';
+  try {
+    const data = await wpFetch('/tiritaito/v1/seminarios', { method: 'GET' });
+    S.seminarios = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []);
+    pintarSeminarios();
+  } catch (e) {
+    S.seminarios = [];
+    cont.innerHTML = '<div class="tt-empty"><div class="tt-empty-text">❌ No se pudieron cargar los seminarios. Inténtalo de nuevo.</div>'
+      + '<div class="tt-caption" style="margin-top:8px">' + (errHttp(e).st ? 'Código de error: ' + errHttp(e).st : 'Sin respuesta del servidor') + '</div>'
+      + '<button class="tt-btn tt-btn-sec" type="button" style="margin-top:14px" onclick="window.cargarSeminarios()">Reintentar</button></div>';
+  }
+}
+window.cargarSeminarios = cargarSeminarios;
+window.abrirSeminario = (id) => {
+  const s = S.seminarios.find(x => Number(x.id) === Number(id)); if (!s) return;
+  const fechas = String(s.fechas || '').replace(/\r\n/g, '\n');
+  const desc   = String(s.descripcion || '').replace(/\r\n/g, '\n');
+  semOrig = { id: Number(s.id), fechas, descripcion: desc };
+  const aviso = s.fechas_tiene_formato
+    ? '<div class="tt-dev-status" style="margin-bottom:10px">Este texto lleva formato (negrita, enlaces…). Si lo guardas desde aquí, el formato se perderá.</div>' : '';
+  const sh = mkSheet('tt-modal-sem', `
+    <div class="tt-mtitle">${escapeHtml(s.titulo)}</div>
+    <div class="tt-fg">
+      <label class="tt-flabel" for="sem-fechas">Fechas</label>
+      ${aviso}
+      <textarea class="tt-finput tt-ftextarea" id="sem-fechas" rows="8" style="min-height:190px">${escapeHtml(fechas)}</textarea>
+      <p class="tt-caption" style="margin-top:6px">Una fecha por línea. Ejemplo: 25, 26 y 27 de junio 2027</p>
+    </div>
+    <div class="tt-fg">
+      <label class="tt-flabel" for="sem-desc">Descripción</label>
+      <textarea class="tt-finput tt-ftextarea" id="sem-desc" style="min-height:120px">${escapeHtml(desc)}</textarea>
+    </div>
+    <button class="tt-btn tt-btn-primary tt-btn-full" id="sem-guardar" type="button" onclick="window.guardarSeminario()">Guardar</button>`);
+  document.body.appendChild(sh);
+};
+window.guardarSeminario = async () => {
+  if (semGuardando || !semOrig) return;
+  const fechas = document.getElementById('sem-fechas').value.replace(/\r\n/g, '\n');
+  const desc   = document.getElementById('sem-desc').value.replace(/\r\n/g, '\n');
+  const body = {};
+  if (fechas !== semOrig.fechas) body.fechas = fechas;
+  if (desc !== semOrig.descripcion) body.descripcion = desc;
+  if (!Object.keys(body).length) { toast('No hay cambios que guardar.', 'warn'); return; }
+  await enviarSeminario(semOrig.id, body);
+};
+async function enviarSeminario(id, body) {
+  semGuardando = true;
+  const btn = document.getElementById('sem-guardar'); if (btn) btn.disabled = true;
+  try {
+    const res = await wpFetch('/tiritaito/v1/seminarios/' + id, { method: 'PUT', body: JSON.stringify(body) });
+    if (res && res.item) { const i = S.seminarios.findIndex(x => Number(x.id) === id); if (i >= 0) S.seminarios[i] = res.item; }
+    document.getElementById('tt-modal-sem-confirm')?.remove();
+    document.getElementById('tt-modal-sem')?.remove();
+    pintarSeminarios();
+    toast('✅ Publicado. Ya aparece en la web.', 'ok');
+  } catch (e) {
+    const { st, cuerpo } = errHttp(e);
+    if (st === '409' && cuerpo.codigo === 'formato') {
+      semPendiente = { id, body };
+      const sh = mkSheet('tt-modal-sem-confirm', `
+        <div style="text-align:center;padding:8px 0 16px">
+          <div style="font-size:44px;margin-bottom:16px">⚠️</div>
+          <div class="tt-mtitle" style="margin-bottom:8px">¿Guardar igualmente?</div>
+          <p style="font-size:14px;color:var(--tt-txt3);margin-bottom:28px;line-height:1.6">
+            Estas fechas llevan formato que se perdería. ¿Guardar igualmente?</p>
+          <button class="tt-btn tt-btn-sec tt-btn-full"
+            onclick="document.getElementById('tt-modal-sem-confirm').remove()">Cancelar</button>
+          <button class="tt-btn tt-btn-primary tt-btn-full" style="margin-top:10px"
+            onclick="window.confirmarFormatoSeminario()">Sí, guardar</button>
+        </div>`);
+      document.body.appendChild(sh);
+    } else if ((st === '400' || st === '404' || st === '500') && cuerpo.error) {
+      toast('❌ ' + cuerpo.error, 'error');
+    } else {
+      toast(mensajeError(e), 'error');
+    }
+  } finally {
+    semGuardando = false;
+    const b2 = document.getElementById('sem-guardar'); if (b2) b2.disabled = false;
+  }
+}
+window.confirmarFormatoSeminario = () => {
+  document.getElementById('tt-modal-sem-confirm')?.remove();
+  if (!semPendiente) return;
+  const p = semPendiente; semPendiente = null;
+  enviarSeminario(p.id, { ...p.body, confirmar_formato: true });
+};
+
+/* ════════════════════════════════════════════════════════
+   15f. v2-13 — ORDEN DESLIZABLE DE NOVEDADES
+   ════════════════════════════════════════════════════════
+   El orden manda el servidor (GET /novedades ya viene ordenado; la fecha ya no ordena).
+   PUT /tiritaito/v1/novedades/orden { ids:[...] } con TODAS las novedades.
+   200 {ok} · 400 {error} · 409: la lista cambió → se recarga.
+   Arrastre con Pointer Events (touch-action:none solo en el asa) + flechas ▲▼ de respaldo. */
+let novOrdenPrevio = null, novTimer = null, novGuardando = false, novDrag = null;
+function programarOrdenNovedades(ms) { clearTimeout(novTimer); novTimer = setTimeout(guardarOrdenNovedades, ms); }
+async function guardarOrdenNovedades() {
+  const previo = novOrdenPrevio; novOrdenPrevio = null;
+  const ids = S.novedades.map(n => n.id);
+  if (previo && previo.join() === ids.join()) return;
+  novGuardando = true;
+  try {
+    await wpFetch('/tiritaito/v1/novedades/orden', { method: 'PUT', body: JSON.stringify({ ids }) });
+    toast('✅ Orden guardado.', 'ok');
+  } catch (e) {
+    if (/^HTTP 409/.test((e && e.message) || '')) {
+      toast('La lista ha cambiado. Recargando…', 'warn');
+      await cargarNovedades(); pintarNovedades();
+    } else {
+      if (previo) {
+        const mapa = new Map(S.novedades.map(n => [n.id, n]));
+        S.novedades = previo.map(id => mapa.get(id)).filter(Boolean);
+        pintarNovedades();
+      }
+      toast(mensajeError(e), 'error');
+    }
+  } finally { novGuardando = false; }
+}
+window.moverNovedad = (id, dir) => {
+  if (novGuardando || novDrag) return;
+  const i = S.novedades.findIndex(n => n.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= S.novedades.length) return;
+  if (!novOrdenPrevio) novOrdenPrevio = S.novedades.map(n => n.id);
+  [S.novedades[i], S.novedades[j]] = [S.novedades[j], S.novedades[i]];
+  pintarNovedades();
+  programarOrdenNovedades(700); // varias pulsaciones seguidas = un solo envío con el estado final
+};
+function novActualizarArrastre() {
+  const d = novDrag; if (!d) return;
+  d.item.style.top = (d.y - d.offsetY) + 'px';
+  const hermanos = Array.from(d.cont.querySelectorAll('.tt-novedad-item')).filter(el => el !== d.item);
+  let destino = null;
+  for (const el of hermanos) { const r = el.getBoundingClientRect(); if (d.y < r.top + r.height / 2) { destino = el; break; } }
+  if (destino) { if (d.ph.nextElementSibling !== destino) d.cont.insertBefore(d.ph, destino); }
+  else if (d.cont.lastElementChild !== d.ph) d.cont.appendChild(d.ph);
+}
+function novBucle() {
+  if (!novDrag) return;
+  const main = document.getElementById('main'), r = main.getBoundingClientRect();
+  if (novDrag.y < r.top + 70) main.scrollTop -= 12;
+  else if (novDrag.y > r.bottom - 150) main.scrollTop += 12;
+  novActualizarArrastre();
+  novDrag.raf = requestAnimationFrame(novBucle);
+}
+function novMover(e) { if (novDrag && e.pointerId === novDrag.pid) novDrag.y = e.clientY; }
+function novSoltar(e) {
+  const d = novDrag; if (!d || e.pointerId !== d.pid) return;
+  cancelAnimationFrame(d.raf);
+  d.h.removeEventListener('pointermove', novMover);
+  d.h.removeEventListener('pointerup', novSoltar);
+  d.h.removeEventListener('pointercancel', novSoltar);
+  const ids = [];
+  Array.from(d.cont.children).forEach(c => {
+    if (c === d.ph) ids.push(d.id);
+    else if (c !== d.item && c.dataset && c.dataset.id) ids.push(Number(c.dataset.id));
+  });
+  novDrag = null;
+  d.item.style.cssText = ''; d.item.classList.remove('tt-nov-arrastrando'); d.ph.remove();
+  if (ids.length === S.novedades.length) {
+    const mapa = new Map(S.novedades.map(n => [n.id, n]));
+    S.novedades = ids.map(id => mapa.get(id)).filter(Boolean);
+  }
+  pintarNovedades();
+  if (ids.join() !== d.previo.join()) { novOrdenPrevio = d.previo; programarOrdenNovedades(150); }
+}
+document.getElementById('novedades-lista').addEventListener('pointerdown', e => {
+  const h = e.target.closest && e.target.closest('.tt-nov-handle');
+  if (!h || novDrag || novGuardando) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const item = h.closest('.tt-novedad-item'), cont = e.currentTarget;
+  e.preventDefault();
+  const rect = item.getBoundingClientRect();
+  const ph = document.createElement('div');
+  ph.className = 'tt-nov-hueco'; ph.style.height = rect.height + 'px';
+  cont.insertBefore(ph, item);
+  item.classList.add('tt-nov-arrastrando');
+  item.style.cssText = 'position:fixed;left:' + rect.left + 'px;top:' + rect.top + 'px;width:' + rect.width + 'px;margin:0;';
+  novDrag = { id: Number(item.dataset.id), item, ph, cont, h, pid: e.pointerId, offsetY: e.clientY - rect.top,
+              y: e.clientY, previo: S.novedades.map(n => n.id), raf: 0 };
+  try { h.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
+  h.addEventListener('pointermove', novMover);
+  h.addEventListener('pointerup', novSoltar);
+  h.addEventListener('pointercancel', novSoltar);
+  novDrag.raf = requestAnimationFrame(novBucle);
+});
+
+/* ════════════════════════════════════════════════════════
+   15g. v2-14 — NOVEDADES: IMAGEN INTERIOR OPCIONAL
+   ════════════════════════════════════════════════════════
+   GET /novedades → imagen_interior ("" si no hay). POST/PUT: imagen_interior = dirección
+   (se pone) · "" (se quita) · sin la clave (no se toca). Solo se manda si la persona la ha tocado. */
+let novedadInteriorActual = '', novedadInteriorArchivo = null, novedadInteriorTocado = false, novedadInteriorBlob = '';
+const NOV_INT_OK = ['image/jpeg', 'image/png', 'image/webp'];
+function escAttr(s) { return escapeHtml(s).replace(/"/g, '&quot;'); }
+function pintarInteriorNovedad() {
+  const prev = document.getElementById('novedad-int-prev'); if (!prev) return;
+  const src = novedadInteriorArchivo ? novedadInteriorBlob : novedadInteriorActual;
+  if (src) { prev.innerHTML = '<img class="tt-dur-img" alt="">'; prev.firstChild.src = src; }
+  else prev.innerHTML = '';
+  const b = document.getElementById('novedad-int-btn'); if (b) b.textContent = src ? 'Cambiar imagen' : 'Elegir imagen';
+  const q = document.getElementById('novedad-int-quitar'); if (q) q.style.display = src ? '' : 'none';
+}
+function iniciarInteriorNovedad(item) {
+  if (novedadInteriorBlob) { URL.revokeObjectURL(novedadInteriorBlob); novedadInteriorBlob = ''; }
+  novedadInteriorActual = (item && typeof item.imagen_interior === 'string') ? item.imagen_interior : '';
+  novedadInteriorArchivo = null; novedadInteriorTocado = false;
+  document.getElementById('novedad-int-input').addEventListener('change', e => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file) return;
+    if (!NOV_INT_OK.includes(file.type)) { toast('Elige una imagen JPG, PNG o WebP.', 'warn'); return; }
+    if (novedadInteriorBlob) URL.revokeObjectURL(novedadInteriorBlob);
+    novedadInteriorArchivo = file; novedadInteriorBlob = URL.createObjectURL(file); novedadInteriorTocado = true;
+    pintarInteriorNovedad();
+  });
+  pintarInteriorNovedad();
+}
+window.quitarInteriorNovedad = () => {
+  novedadInteriorArchivo = null; novedadInteriorActual = ''; novedadInteriorTocado = true;
+  pintarInteriorNovedad();
+};
+
+/* ════════════════════════════════════════════════════════
+   15h. v2-14 — EVENTOS (The Events Calendar)
+   ════════════════════════════════════════════════════════
+   GET  /tiritaito/v1/eventos?ambito=proximos|pasados|todos → [{id,titulo,inicio,fin,pasado,estado,imagen,tipo,tipo_libre,horario,horario_libre,categorias}]
+   GET  /tiritaito/v1/eventos/opciones → {tipo:[{valor,etiqueta}],horario:[...],categorias:[{id,nombre,slug}],zona}
+   POST /tiritaito/v1/eventos → {id} · PUT /eventos/{id} (solo lo que llega) → {ok,item} · DELETE /eventos/{id} → papelera
+   POST /tiritaito/v1/eventos/papelera {ids} → {movidos,omitidos} · GET /eventos/diagnostico
+   FECHAS: "AAAA-MM-DD HH:MM", hora de Madrid. Nunca se pasan por Date()/Date.parse (usarían la zona del
+   dispositivo): se parten en números y, para sumar, se usa Date.UTC con esas partes. */
+const MESES_EV = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const EV_IMAGENES_OK = ['image/jpeg', 'image/png', 'image/webp'];
+S.eventos = []; S.eventosOpc = null;
+let evAmbito = 'proximos', evSeq = 0, evForm = null, evGuardando = false;
+const p2 = n => String(n).padStart(2, '0');
+function evParse(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(s || ''));
+  return m ? { y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5] } : null;
+}
+function evFmt(p) { return p.y + '-' + p2(p.mo) + '-' + p2(p.d) + ' ' + p2(p.h) + ':' + p2(p.mi); }
+function evMs(p) { return Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi); }
+function evDeMs(ms) { const d = new Date(ms); return { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes() }; }
+function evRango(a, b) {
+  if (!a) return 'Sin fecha';
+  const t = p => p.d + ' de ' + MESES_EV[p.mo - 1];
+  if (!b || (a.y === b.y && a.mo === b.mo && a.d === b.d)) return t(a) + ' de ' + a.y;
+  if (a.y === b.y && a.mo === b.mo) return a.d + ' – ' + b.d + ' de ' + MESES_EV[a.mo - 1] + ' de ' + a.y;
+  if (a.y === b.y) return t(a) + ' – ' + t(b) + ' de ' + a.y;
+  return t(a) + ' de ' + a.y + ' – ' + t(b) + ' de ' + b.y;
+}
+function evHoras(a, b) { return a && b ? p2(a.h) + ':' + p2(a.mi) + ' → ' + p2(b.h) + ':' + p2(b.mi) : ''; }
+function evEtiqueta(lista, valor) { const o = (lista || []).find(x => x.valor === valor); return o ? o.etiqueta : valor; }
+function mensajeErrorEv(e) {
+  const { st, cuerpo } = errHttp(e);
+  if ((st === '400' || st === '404') && cuerpo && cuerpo.error) return '❌ ' + cuerpo.error;
+  if (st === '500' && cuerpo && cuerpo.error) return '❌ ' + cuerpo.error + ' Avisa al equipo técnico.';
+  return mensajeError(e);
+}
+
+async function cargarEventos() {
+  const seq = ++evSeq;
+  const cont = document.getElementById('eventos-lista'); if (!cont) return;
+  cont.innerHTML = '<div class="tt-empty"><span class="tt-spinner"></span></div>';
+  try {
+    const [opc, lista] = await Promise.all([
+      wpFetch('/tiritaito/v1/eventos/opciones', { method: 'GET' }),
+      wpFetch('/tiritaito/v1/eventos?ambito=' + evAmbito, { method: 'GET' })
+    ]);
+    if (seq !== evSeq) return;
+    S.eventosOpc = opc || { tipo: [], horario: [], categorias: [] };
+    S.eventos = Array.isArray(lista) ? lista : (Array.isArray(lista?.data) ? lista.data : []);
+    pintarEventos();
+  } catch (e) {
+    if (seq !== evSeq) return;
+    S.eventos = [];
+    document.getElementById('ev-limpiar').style.display = 'none';
+    cont.innerHTML = '<div class="tt-empty"><div class="tt-empty-text">❌ No se pudieron cargar los eventos. Inténtalo de nuevo.</div>'
+      + '<div class="tt-caption" style="margin-top:8px">' + escapeHtml(mensajeErrorEv(e).replace(/^❌ /, '')) + '</div>'
+      + '<button class="tt-btn tt-btn-sec" type="button" style="margin-top:14px" onclick="window.cargarEventos()">Reintentar</button></div>';
+  }
+}
+window.cargarEventos = cargarEventos;
+function abrirEventos() { evAmbito = 'proximos'; marcarTabsEv(); cargarEventos(); }
+function marcarTabsEv() { document.querySelectorAll('#ev-tabs .tt-stab').forEach(b => b.classList.toggle('on', b.dataset.amb === evAmbito)); }
+window.cambiarAmbitoEventos = (amb) => { if (amb === evAmbito) return; evAmbito = amb; marcarTabsEv(); cargarEventos(); };
+
+function pintarEventos() {
+  const cont = document.getElementById('eventos-lista');
+  document.getElementById('ev-limpiar').style.display = (evAmbito === 'pasados' && S.eventos.length) ? '' : 'none';
+  if (!S.eventos.length) {
+    cont.innerHTML = '<div class="tt-empty"><div class="tt-empty-text">' +
+      (evAmbito === 'pasados' ? 'No hay eventos pasados.' : 'No hay eventos próximos. Pulsa «Añadir evento».') + '</div></div>';
+    return;
+  }
+  const opc = S.eventosOpc || {};
+  cont.innerHTML = S.eventos.map(ev => {
+    const a = evParse(ev.inicio), b = evParse(ev.fin), oculto = ev.estado === 'draft';
+    const tipo = ev.tipo_libre || (ev.tipo ? evEtiqueta(opc.tipo, ev.tipo) : '');
+    const hor  = ev.horario_libre || (ev.horario ? evEtiqueta(opc.horario, ev.horario) : '');
+    const cats = (ev.categorias || []).map(id => { const c = (opc.categorias || []).find(x => Number(x.id) === Number(id)); return c ? '<span class="tt-ev-tag">' + escapeHtml(c.nombre) + '</span>' : ''; }).join('');
+    const thumb = ev.imagen ? '<img src="' + escAttr(ev.imagen) + '" alt="">' : '';
+    const id = Number(ev.id);
+    return `<div class="tt-novedad-item${oculto ? ' oculta' : ''}">
+      <div class="tt-novedad-thumb">${thumb}</div>
+      <div class="tt-novedad-info">
+        <div class="tt-novedad-texto">${escapeHtml(ev.titulo)}</div>
+        <div class="tt-novedad-meta"><span>${escapeHtml(evRango(a, b))}</span>${oculto ? '<span class="tt-novedad-badge off">Oculto</span>' : ''}</div>
+        <div class="tt-novedad-meta"><span>${escapeHtml(evHoras(a, b))}</span></div>
+        ${(tipo || hor) ? '<div class="tt-novedad-meta"><span>' + escapeHtml([tipo, hor].filter(Boolean).join(' · ')) + '</span></div>' : ''}
+        ${cats ? '<div class="tt-ev-tags">' + cats + '</div>' : ''}
+      </div>
+      <div class="tt-novedad-actions">
+        <button class="tt-novedad-actedit" onclick="window.editarEvento(${id})" aria-label="Editar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        <button class="tt-novedad-actdup" onclick="window.duplicarEvento(${id})" aria-label="Duplicar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+        <button class="tt-novedad-actdel" onclick="window.confirmarPapeleraEvento(${id})" aria-label="Papelera"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── Formulario ── */
+function evSelectHtml(id, lista, valor, libre) {
+  const ops = (lista || []).slice();
+  if (valor && !ops.some(o => o.valor === valor)) ops.push({ valor, etiqueta: valor });
+  const sel = libre ? '__otro' : (valor || '');
+  return `<select class="tt-finput" id="${id}" onchange="window.evSelCambio('${id}')">
+      <option value="">— Sin elegir —</option>
+      ${ops.map(o => `<option value="${escAttr(o.valor)}"${o.valor === sel ? ' selected' : ''}>${escapeHtml(o.etiqueta)}</option>`).join('')}
+      <option value="__otro"${sel === '__otro' ? ' selected' : ''}>Otro…</option></select>
+    <input type="text" class="tt-finput" id="${id}-libre" maxlength="120" placeholder="Escribe el texto" style="margin-top:8px${libre ? '' : ';display:none'}" value="${escAttr(libre || '')}" oninput="window.evLibreInput('${id}')">`;
+}
+window.evSelCambio = (id) => {
+  const sel = document.getElementById(id), li = document.getElementById(id + '-libre');
+  if (sel.value === '__otro') { li.style.display = ''; li.focus(); }
+  else { li.value = ''; li.style.display = 'none'; }
+};
+window.evLibreInput = (id) => { if (document.getElementById(id + '-libre').value) document.getElementById(id).value = '__otro'; };
+function evLeerSel(id) {
+  const v = document.getElementById(id).value;
+  if (v === '__otro') return { valor: '', libre: document.getElementById(id + '-libre').value.trim() };
+  return { valor: v, libre: '' };
+}
+function evLeerFechas() {
+  const g = id => document.getElementById(id).value;
+  const mk = (f, h) => (f && /^\d{2}:\d{2}$/.test(h)) ? evParse(f + ' ' + h) : null;
+  return { ini: mk(g('ev-ini-f'), g('ev-ini-h')), fin: mk(g('ev-fin-f'), g('ev-fin-h')) };
+}
+function evPonerFecha(pref, p) {
+  document.getElementById(pref + '-f').value = p ? p.y + '-' + p2(p.mo) + '-' + p2(p.d) : '';
+  document.getElementById(pref + '-h').value = p ? p2(p.h) + ':' + p2(p.mi) : '';
+}
+window.evIniCambio = () => {
+  const { ini, fin } = evLeerFechas(); if (!ini) return;
+  const nuevo = evMs(ini);
+  if (!fin) evPonerFecha('ev-fin', ini);
+  else if (evMs(fin) < nuevo) {
+    const dur = (evForm.prevIni && evMs(fin) >= evMs(evForm.prevIni)) ? evMs(fin) - evMs(evForm.prevIni) : 0;
+    evPonerFecha('ev-fin', evDeMs(nuevo + dur)); // conserva la duración
+  }
+  evForm.prevIni = ini;
+};
+window.toggleEventoVisible = () => {
+  evForm.visible = !evForm.visible;
+  document.getElementById('ev-visible-btn').classList.toggle('on', evForm.visible);
+  document.getElementById('ev-visible-txt').textContent = evForm.visible ? 'Visible en la web' : 'Oculto';
+};
+function pintarImgEv() {
+  const prev = document.getElementById('ev-img-prev'); if (!prev || !evForm) return;
+  const src = evForm.imgFile ? evForm.imgBlob : evForm.imgUrl;
+  if (src) { prev.innerHTML = '<img class="tt-dur-img" alt="">'; prev.firstChild.src = src; } else prev.innerHTML = '';
+  document.getElementById('ev-img-btn').textContent = src ? 'Cambiar imagen' : 'Elegir imagen';
+  document.getElementById('ev-img-quitar').style.display = src ? '' : 'none';
+}
+window.quitarImgEv = () => { evForm.imgFile = null; evForm.imgUrl = ''; pintarImgEv(); };
+
+function abrirFormEvento(modo, item) {
+  const opc = S.eventosOpc;
+  if (!opc) { toast('Todavía no se han cargado las opciones. Pulsa Reintentar.', 'warn'); return; }
+  const editar = modo === 'editar';
+  const ini = (modo !== 'duplicar' && item) ? evParse(item.inicio) : null;
+  const fin = (modo !== 'duplicar' && item) ? evParse(item.fin) : null;
+  const cats = item ? (item.categorias || []).map(Number)
+    : (opc.categorias || []).filter(c => String(c.nombre).trim().toLowerCase() === 'próximos eventos').map(c => Number(c.id));
+  evForm = { modo, id: editar ? Number(item.id) : null, imgUrl: item ? (item.imagen || '') : '', imgFile: null, imgBlob: '',
+             prevIni: ini, visible: item ? item.estado !== 'draft' : true, orig: null };
+  if (editar) evForm.orig = { titulo: item.titulo, imagen: item.imagen || '', tipo: item.tipo || '', tipo_libre: item.tipo_libre || '',
+    horario: item.horario || '', horario_libre: item.horario_libre || '', inicio: item.inicio, fin: item.fin,
+    categorias: cats.slice().sort((a, b) => a - b), estado: item.estado };
+  const sh = mkSheet('tt-modal-evento', `
+    <div class="tt-mtitle">${editar ? 'Editar evento' : 'Nuevo evento'}</div>
+    <div class="tt-fg"><label class="tt-flabel" for="ev-titulo">Título</label>
+      <input type="text" class="tt-finput" id="ev-titulo" maxlength="200" placeholder="Ej. Seminario General" value="${escAttr(item ? item.titulo : '')}"></div>
+    <div class="tt-fg"><label class="tt-flabel">Imagen</label>
+      <div id="ev-img-prev"></div>
+      <input type="file" id="ev-img-input" accept="image/jpeg,image/png,image/webp" style="display:none">
+      <button class="tt-btn tt-btn-sec tt-btn-full" type="button" id="ev-img-btn" onclick="document.getElementById('ev-img-input').click()">Elegir imagen</button>
+      <button class="tt-quitar-link" type="button" id="ev-img-quitar" onclick="window.quitarImgEv()">Quitar imagen</button></div>
+    <div class="tt-fg"><label class="tt-flabel" for="ev-tipo">Tipo</label>${evSelectHtml('ev-tipo', opc.tipo, item ? item.tipo : '', item ? item.tipo_libre : '')}</div>
+    <div class="tt-fg"><label class="tt-flabel" for="ev-horario">Horario</label>${evSelectHtml('ev-horario', opc.horario, item ? item.horario : '', item ? item.horario_libre : '')}</div>
+    <div class="tt-fg"><label class="tt-flabel" for="ev-ini-f">Inicio</label>
+      <div class="tt-ev-fila"><input type="date" class="tt-finput" id="ev-ini-f" onchange="window.evIniCambio()"><input type="time" step="300" class="tt-finput" id="ev-ini-h" onchange="window.evIniCambio()"></div></div>
+    <div class="tt-fg"><label class="tt-flabel" for="ev-fin-f">Fin</label>
+      <div class="tt-ev-fila"><input type="date" class="tt-finput" id="ev-fin-f"><input type="time" step="300" class="tt-finput" id="ev-fin-h"></div></div>
+    <div class="tt-fg"><label class="tt-flabel">Categorías</label>
+      ${(opc.categorias || []).map(c => `<label class="tt-ev-cat"><input type="checkbox" class="ev-cat" value="${Number(c.id)}"${cats.includes(Number(c.id)) ? ' checked' : ''}> ${escapeHtml(c.nombre)}</label>`).join('') || '<div class="tt-caption">No hay categorías.</div>'}</div>
+    <div class="tt-fg"><label class="tt-flabel">Visibilidad</label>
+      <button class="tt-stab ${evForm.visible ? 'on' : ''}" id="ev-visible-btn" type="button" onclick="window.toggleEventoVisible()"><span id="ev-visible-txt">${evForm.visible ? 'Visible en la web' : 'Oculto'}</span></button></div>
+    <button class="tt-btn tt-btn-primary tt-btn-full" style="margin-top:8px" type="button" id="ev-guardar" onclick="window.guardarEvento()">${editar ? 'Guardar cambios' : 'Publicar evento'}</button>`);
+  document.body.appendChild(sh);
+  evPonerFecha('ev-ini', ini); evPonerFecha('ev-fin', fin);
+  document.getElementById('ev-img-input').addEventListener('change', e => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file) return;
+    if (!EV_IMAGENES_OK.includes(file.type)) { toast('Elige una imagen JPG, PNG o WebP.', 'warn'); return; }
+    if (evForm.imgBlob) URL.revokeObjectURL(evForm.imgBlob);
+    evForm.imgFile = file; evForm.imgBlob = URL.createObjectURL(file); pintarImgEv();
+  });
+  pintarImgEv();
+}
+window.nuevoEvento = () => abrirFormEvento('nuevo', null);
+window.editarEvento = (id) => { const ev = S.eventos.find(x => Number(x.id) === id); if (ev) abrirFormEvento('editar', ev); };
+window.duplicarEvento = (id) => { const ev = S.eventos.find(x => Number(x.id) === id); if (ev) abrirFormEvento('duplicar', ev); };
+
+window.guardarEvento = async () => {
+  if (evGuardando || !evForm) return;
+  const titulo = document.getElementById('ev-titulo').value.trim();
+  if (!titulo) { toast('Escribe el título del evento.', 'warn'); return; }
+  const { ini, fin } = evLeerFechas();
+  if (!ini || !fin) { toast('Elige las fechas de inicio y fin.', 'warn'); return; }
+  if (evMs(fin) < evMs(ini)) { toast('El fin no puede ser anterior al inicio.', 'warn'); return; }
+  const t = evLeerSel('ev-tipo'), h = evLeerSel('ev-horario');
+  const cats = Array.from(document.querySelectorAll('#tt-modal-evento .ev-cat:checked')).map(c => Number(c.value));
+  const estado = evForm.visible ? 'publish' : 'draft';
+  const iniS = evFmt(ini), finS = evFmt(fin);
+  const editar = evForm.modo === 'editar', o = evForm.orig;
+  let body = {}, imgCambia = true;
+  if (editar) {
+    imgCambia = !!evForm.imgFile || evForm.imgUrl !== o.imagen;
+    if (titulo !== o.titulo) body.titulo = titulo;
+    // Excluyentes: relleno uno → el servidor vacía el otro. Vaciar ambos = enviar los dos con ""
+    const par = (nuevo, v0, l0, kv, kl) => {
+      if (nuevo.valor === v0 && nuevo.libre === l0) return;
+      if (nuevo.valor) body[kv] = nuevo.valor;
+      else if (nuevo.libre) body[kl] = nuevo.libre;
+      else { body[kv] = ''; body[kl] = ''; }
+    };
+    par(t, o.tipo, o.tipo_libre, 'tipo', 'tipo_libre');
+    par(h, o.horario, o.horario_libre, 'horario', 'horario_libre');
+    if (iniS !== o.inicio || finS !== o.fin) { body.inicio = iniS; body.fin = finS; } // siempre los dos
+    if (cats.slice().sort((a, b) => a - b).join() !== o.categorias.join()) body.categorias = cats;
+    if (estado !== o.estado) body.estado = estado;
+    if (!Object.keys(body).length && !imgCambia) { toast('No hay cambios que guardar.', 'warn'); return; }
+  } else {
+    body = { titulo, tipo: t.valor, tipo_libre: t.libre, horario: h.valor, horario_libre: h.libre,
+             inicio: iniS, fin: finS, categorias: cats, estado };
+  }
+  evGuardando = true;
+  const btn = document.getElementById('ev-guardar'); if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
+  try {
+    if (evForm.imgFile) {
+      const m = await subirArchivo(evForm.imgFile, () => {});
+      if (!m || typeof m.source_url !== 'string' || !m.source_url) throw new Error('HTTP 500');
+      evForm.imgUrl = m.source_url; evForm.imgFile = null; // si el guardado falla, no se vuelve a subir
+    }
+    if (imgCambia) body.imagen = evForm.imgUrl;
+    if (editar) await wpFetch('/tiritaito/v1/eventos/' + evForm.id, { method: 'PUT', body: JSON.stringify(body) });
+    else        await wpFetch('/tiritaito/v1/eventos', { method: 'POST', body: JSON.stringify(body) });
+    document.getElementById('tt-modal-evento')?.remove();
+    toast(estado === 'draft' ? '✅ Guardado. El evento está oculto.' : '✅ Publicado. Ya aparece en la web.', 'ok');
+    cargarEventos();
+  } catch (e) {
+    toast(mensajeErrorEv(e), 'error');
+  } finally {
+    evGuardando = false;
+    const b2 = document.getElementById('ev-guardar'); if (b2) { b2.disabled = false; b2.textContent = editar ? 'Guardar cambios' : 'Publicar evento'; }
+  }
+};
+
+/* ── Papelera, limpiar pasados, diagnóstico ── */
+window.confirmarPapeleraEvento = (id) => {
+  const sh = mkSheet('tt-modal-ev-papelera', `
+    <div style="text-align:center;padding:8px 0 16px">
+      <div style="font-size:44px;margin-bottom:16px">⚠️</div>
+      <div class="tt-mtitle" style="margin-bottom:8px">¿Enviar a la papelera?</div>
+      <p style="font-size:14px;color:var(--tt-txt3);margin-bottom:28px;line-height:1.6">
+        El evento irá a la papelera de WordPress, desde donde se puede recuperar. Dejará de verse en la web.</p>
+      <button class="tt-btn tt-btn-sec tt-btn-full" onclick="document.getElementById('tt-modal-ev-papelera').remove()">Cancelar</button>
+      <button class="tt-btn tt-btn-danger tt-btn-full" style="margin-top:10px" onclick="window.papeleraEvento(${Number(id)})">Sí, enviar a la papelera</button>
+    </div>`);
+  document.body.appendChild(sh);
+};
+window.papeleraEvento = async (id) => {
+  document.getElementById('tt-modal-ev-papelera')?.remove();
+  try {
+    await wpFetch('/tiritaito/v1/eventos/' + id, { method: 'DELETE' });
+    toast('✅ Evento enviado a la papelera.', 'ok');
+    cargarEventos();
+  } catch (e) { toast(mensajeErrorEv(e), 'error'); }
+};
+window.abrirLimpiarPasados = () => {
+  if (evAmbito !== 'pasados' || !S.eventos.length) return;
+  const filas = S.eventos.map(ev => `<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--tt-sep)">
+      <input type="checkbox" class="ev-lp" value="${Number(ev.id)}" checked onchange="window.evLpCuenta()" style="margin-top:4px">
+      <span><div style="font-weight:600;font-size:14px">${escapeHtml(ev.titulo)}</div><div class="tt-caption">${escapeHtml(evRango(evParse(ev.inicio), evParse(ev.fin)))}</div></span></label>`).join('');
+  const sh = mkSheet('tt-modal-ev-limpiar', `
+    <div class="tt-mtitle">Limpiar pasados</div>
+    <p class="tt-caption" style="margin-bottom:6px">Desmarca los que quieras conservar. Irán a la papelera de WordPress, desde donde se pueden recuperar.</p>
+    ${filas}
+    <button class="tt-btn tt-btn-primary tt-btn-full" type="button" id="ev-lp-btn" style="margin-top:18px" onclick="window.limpiarPasados()">Mandar ${S.eventos.length} a la papelera</button>`);
+  document.body.appendChild(sh);
+};
+window.evLpCuenta = () => {
+  const n = document.querySelectorAll('#tt-modal-ev-limpiar .ev-lp:checked').length, b = document.getElementById('ev-lp-btn');
+  b.textContent = 'Mandar ' + n + ' a la papelera'; b.disabled = n === 0;
+};
+window.limpiarPasados = async () => {
+  const ids = Array.from(document.querySelectorAll('#tt-modal-ev-limpiar .ev-lp:checked')).map(c => Number(c.value));
+  if (!ids.length) return;
+  const b = document.getElementById('ev-lp-btn'); if (b) b.disabled = true;
+  try {
+    const res = await wpFetch('/tiritaito/v1/eventos/papelera', { method: 'POST', body: JSON.stringify({ ids }) });
+    const n = (res && Array.isArray(res.movidos)) ? res.movidos.length : 0;
+    const omit = (res && Array.isArray(res.omitidos)) ? res.omitidos : [];
+    document.getElementById('tt-modal-ev-limpiar')?.remove();
+    toast('✅ ' + n + (n === 1 ? ' evento enviado' : ' eventos enviados') + ' a la papelera.' +
+      (omit.length ? ' Algunos no se pudieron enviar: ya no están o aún no han terminado.' : ''), omit.length ? 'warn' : 'ok');
+    cargarEventos();
+  } catch (e) { if (b) b.disabled = false; toast(mensajeErrorEv(e), 'error'); }
+};
+window.comprobarEventos = async () => {
+  try {
+    const d = await wpFetch('/tiritaito/v1/eventos/diagnostico', { method: 'GET' });
+    let cuerpo;
+    if (d && d.listo) {
+      const cas = Object.entries(d.casillas || {}).map(([k, v]) => k + (v ? ' ✓' : ' ✗')).join(' · ');
+      cuerpo = `<div class="tt-mtitle">✅ Eventos listo</div>
+        <p class="tt-body">Plugin: ${escapeHtml(String(d.version_tec || '?'))} · Eventos publicados: ${Number(d.eventos_publicados) || 0}</p>
+        <p class="tt-caption" style="margin-top:8px">Casillas: ${escapeHtml(cas)}</p>`;
+    } else {
+      cuerpo = `<div class="tt-mtitle">⚠️ Falta algo</div>
+        <div class="tt-finput" id="ev-diag-msg" style="background:var(--tt-surf2);word-break:break-word;font-size:13px">${escapeHtml(String((d && d.mensaje) || 'Sin detalle.'))}</div>
+        <p class="tt-caption" style="margin:8px 0 14px">Copia este mensaje y envíalo al equipo técnico.</p>
+        <button class="tt-btn tt-btn-sec tt-btn-full" type="button" onclick="window.copiarDiagEventos()">Copiar mensaje</button>`;
+    }
+    document.body.appendChild(mkSheet('tt-modal-ev-diag', cuerpo));
+  } catch (e) { toast(mensajeErrorEv(e), 'error'); }
+};
+window.copiarDiagEventos = () => {
+  const t = document.getElementById('ev-diag-msg')?.textContent || '';
+  navigator.clipboard.writeText(t).then(() => toast('✅ Mensaje copiado', 'ok')).catch(() => toast('❌ No se pudo copiar', 'error'));
+};
+
 async function iniciarApp() {
   document.getElementById('pin-screen').style.display = 'none';
   document.getElementById('app').style.display = 'flex';
@@ -1769,6 +2700,7 @@ async function iniciarApp() {
     S.opciones = {};
   }
   await cargarNovedades();
+  pintarDuradero(); rellenarIntroLenguas();
   pintarEstadoDevocional();
   pintarNovedades();
   cargarMedios(true);
@@ -1783,6 +2715,9 @@ try {
 
 // Logo visible también en la pantalla de acceso, antes de iniciar sesión
 document.getElementById('pin-logo').src = LOGO_URL;
+document.getElementById('puk-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') window.desbloquear();
+});
 document.getElementById('clave-input').addEventListener('keydown', e => {
   if (e.key === 'Enter') window.entrarConClave();
 });
@@ -1792,6 +2727,7 @@ document.getElementById('clave-input').addEventListener('keydown', e => {
   if (!TT_WRITE_TOKEN) return;
   const r = await verificarClave(TT_WRITE_TOKEN);
   if (r === 'mala') { sesionCaducada(); return; }
+  if (r === 'bloqueada') { mostrarBloqueoClave(); return; } // v2-12: la clave guardada se conserva
   iniciarApp(); // 'red' (sin conexión): se entra igual; los avisos de error saldrán dentro
 })();
 
