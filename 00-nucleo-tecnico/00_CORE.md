@@ -1,6 +1,6 @@
 # TIRITAITO.COM — Contexto maestro
 **Datos, rutas y normas de código de la web publicada**
-*Actualizado el 10 de diciembre de 2026, tras el lanzamiento*
+*Actualizado el 13 de diciembre de 2026, con la app Creators v2-14 publicada*
 *Leer con: `04_ENTORNO_LOCAL.md` (copia de Local) · `TIRITAITO_FOR_CREATORS_VERSIONS.md` (app) · `AVADA_BASE.md` §5 (tipografía)*
 
 ---
@@ -13,8 +13,9 @@
 | WordPress | En la **raíz** de `www.tiritaito.com`, con Avada 7.16.4 |
 | PHP | 8.4, fijado en el `.htaccess` |
 | Código | Code Snippets (gratuito): PHP y HTML |
-| Caché | LiteSpeed · excluir `/wp-json/tiritaito/` (🔲 confirmar) |
-| Plugins | ACF Pro (incluido con Avada) · Limit Login · 🔲 sin confirmar WPMobile.app, Jetpack, Adapta RGPD |
+| Caché | ⚠️ **El plugin LiteSpeed Cache NO está instalado** (Carlitos, 12 dic). Lo que el código hace con `litespeed_purge_all` hoy no tiene efecto. Qué caché hay de verdad y cómo configurarla: investigación aparte |
+| Tareas programadas | WP-Cron. Se quitó `DISABLE_WP_CRON` del `wp-config` (según Carlitos). 🔲 Comprobar que las tareas se ejecutan |
+| Plugins | ACF Pro y **FileBird Pro** (con la licencia de Avada) · **The Events Calendar** (gratuito, también con la licencia de Avada) · Limit Login · Jetpack (se ve en el panel) · 🔲 sin confirmar WPMobile.app y Adapta RGPD |
 | Clave de YouTube | `TT_YT_API_KEY` en `wp-config.php` |
 | Web vieja | Retirada; `/blog` da 404 |
 
@@ -34,11 +35,13 @@ App:              https://www.tiritaito.com/Creators/
 Entrada:          clave TT_WRITE_TOKEN en la cabecera X-TT-Token
 ```
 
-- La clave está en el snippet del endpoint central. La app **no la lleva dentro**: la escribe cada editor.
+- La clave y el PUK están en el snippet del endpoint central, en **dos constantes** (`TT_WRITE_TOKEN` y `TT_PUK`). La app **no lleva la clave dentro**: la escribe cada editor.
+- **En el repositorio las dos constantes llevan un valor de relleno; en el snippet activo, los reales.** Es la única diferencia permitida. Si una vale el relleno (o está vacía), esa función queda desactivada: sin clave, el endpoint rechaza todo.
+- **Límite de intentos:** 10 claves incorrectas en una hora desde la misma IP bloquean esa IP 24 horas (HTTP 429). `POST /desbloquear` con el PUK lo levanta. Detalle en `TIRITAITO_FOR_CREATORS_VERSIONS.md` §7.3.
 - No se usa Application Password.
 - 🔲 No se sabe si el usuario antiguo `makecom` hace falta en la web nueva.
 - Subidas con barra de progreso: usar `XMLHttpRequest` (`fetch` no informa del avance) y no poner `Content-Type` a un `FormData`.
-- El código real de la app está en `apps/v2/`.
+- El código real de la app está en `apps/V2/Creators/` y el del PHP en `apps/V2/PHP/`.
 
 ⚠️ **Direcciones antiguas:** la carpeta `blog` se borró. Cualquier código que apunte a `/blog/wp-content/…` (por ejemplo, el logo o la fuente Yeah Papa en snippets, la app u otras PWAs) **probablemente ya no carga**. 🔲 Buscar `/blog/` en el código y sustituirlo.
 
@@ -57,8 +60,13 @@ Entrada:          clave TT_WRITE_TOKEN en la cabecera X-TT-Token
 | `homilia_audio` | URL | `tt_homilia_audio` |
 | `homilia_texto` | Texto largo, sin fecha | `tt_homilia_texto` |
 | `lenguas_url` | URL | `tt_lenguas_url` |
+| `imagen_cabecera` | **Imagen** de ACF (guarda el número del archivo) | `tt_imagen_cabecera` |
+| `imagen_misa` | Texto (URL) | `tt_imagen_misa` |
+| `imagen_brisa` | Texto (URL) | `tt_imagen_brisa` |
+| `imagen_virgen` | Texto (URL) | `tt_imagen_virgen` |
+| `intro_lenguas` | Área de texto | `tt_intro_lenguas` |
 
-La casilla no lleva `tt_`; la API sí. **Escribir siempre con `update_field()`**: con `update_option()` Avada no lo ve.
+La casilla no lleva `tt_`; la API sí. **Escribir siempre con `update_field()`**: con `update_option()` Avada no lo ve. Las cinco últimas casillas se escriben por su **clave de campo** (`field_…`), buscada por nombre.
 
 ### 3.1b «Dios te habla» (página de Inicio)
 
@@ -76,9 +84,11 @@ Grupo «Dios te habla — Hoy»: `dgh_tipo` (`tip`/`promesa`), `dgh_imagen` (URL
 
 No tocarlas: lo decide el Proyecto 3.
 
+**Opciones internas del endpoint central** (no se tocan a mano): `tt_limpieza_log` (registro de la limpieza de archivos), `tt_novedades_orden_ok` (marca de la numeración inicial de las novedades) y transitorios `tt_kf_`, `tt_kb_`, `tt_pf_`, `tt_pb_` (contadores del límite de intentos).
+
 ### 3.3 `novedad_hero`
 
-Creado en ACF Pro. Casillas: `nvh_imagen_url`, `nvh_titulo`, `nvh_texto`, `nvh_enlace`, `nvh_boton`. La fecha de publicación ordena el carrusel; oculto = borrador. Detalle en `SISTEMAS_ACF.md` §2.
+Creado en ACF Pro. Casillas: `nvh_imagen_url`, `nvh_titulo`, `nvh_texto`, `nvh_enlace`, `nvh_boton` y **la imagen interior** (campo Imagen de ACF, se detecta por su tipo). El orden es **manual** (`menu_order`); oculto = borrador. Detalle en `SISTEMAS_ACF.md` §2.
 
 ### 3.4 Podcast
 
@@ -108,6 +118,18 @@ Tipos `cancion`, `viacrucis`, `video_seminario`; categorías `categoria_musica`,
 | Habla por la palabra | `/wp-content/uploads/citas/citas-biblicas-cee.json` (500 citas) |
 | Elige tu santo | `/wp-content/uploads/santos/santo-001.webp` … `santo-082.webp` |
 
+### 3.8 Seminarios (fichas)
+
+Tipo `seminario` (no confundir con `video_seminario`), 6 fichas publicadas. Grupo «TT — Seminario — Ficha»: `sem_descripcion` (área de texto), `sem_fechas` (editor WYSIWYG), `sem_video1_imagen` y `sem_video2_imagen` (Imagen), `sem_video1_url` y `sem_video2_url` (Texto), `sem_videos_ancla` (Texto). La app edita `sem_fechas` y `sem_descripcion`. Detalle en `SISTEMAS_ACF.md` §7c.
+
+### 3.9 Eventos
+
+The Events Calendar: tipo `tribe_events`, categorías en `tribe_events_cat` («Próximos eventos» y «Seminarios De Vida» a 10 dic). Grupo ACF «TT — Evento — Ficha» con **Tipo**, **Tipo libre**, **Horario** y **Horario libre** (y más casillas que no se han documentado). Las fechas las guarda el plugin (`_EventStartDate`, `_EventEndDate`), en hora de Madrid. Detalle en `SISTEMAS_ACF.md` §7d.
+
+### 3.10 Marcas de archivo (metadatos de la Biblioteca)
+
+`_tt_app` (lo subió la app), `_tt_slot` (casilla donde está), `_tt_politica` (`diaria` o `permanente`), `_tt_borrar_el` (fecha a partir de la cual se puede borrar) y `_tt_intentos`. Los archivos sin `_tt_app` no se tocan nunca. Detalle en `TIRITAITO_FOR_CREATORS_VERSIONS.md` §7.4.
+
 ---
 
 ## 4. Endpoints
@@ -116,21 +138,34 @@ Todos bajo `/wp-json/`.
 
 | Método | Ruta | Clave | Función |
 |---|---|---|---|
-| GET | `/tiritaito/v1/datos` | Pública | Devocional, Dios te habla y `wp_options` |
+| GET | `/tiritaito/v1/datos` | Pública | Devocional, Conecta (más duradero), Dios te habla y `wp_options` |
 | POST | `/tiritaito/v1/datos` | `X-TT-Token` | Guarda lo anterior |
-| POST | `/tiritaito/v1/subir` | `X-TT-Token` | Sube un archivo |
+| POST | `/tiritaito/v1/desbloquear` | Pública | `{puk}`: levanta el bloqueo de la IP |
+| POST | `/tiritaito/v1/subir` | `X-TT-Token` | Sube un archivo (solo tipos permitidos; otro → 415) |
 | GET | `/tiritaito/v1/medios` | `X-TT-Token` | Lista la Biblioteca |
 | DELETE | `/tiritaito/v1/medio/{id}` | `X-TT-Token` | Borra un archivo para siempre |
-| GET | `/tiritaito/v1/novedades` | Pública | Lista (con clave, también ocultas) |
+| GET | `/tiritaito/v1/novedades` | Pública | Lista ordenada (con clave, también ocultas) |
 | GET | `/tiritaito/v1/novedades/opciones` | Pública | Puente temporal |
-| POST | `/tiritaito/v1/novedades` | `X-TT-Token` | Crea |
+| POST | `/tiritaito/v1/novedades` | `X-TT-Token` | Crea (la primera) |
 | PUT | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Edita |
+| PUT | `/tiritaito/v1/novedades/orden` | `X-TT-Token` | `{ids}`: orden manual |
 | DELETE | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Borra |
+| GET | `/tiritaito/v1/seminarios` | `X-TT-Token` | Fichas con sus fechas |
+| PUT | `/tiritaito/v1/seminarios/{id}` | `X-TT-Token` | Edita fechas y descripción |
+| GET | `/tiritaito/v1/eventos` | `X-TT-Token` | Lista (`?ambito=proximos\|pasados\|todos`) |
+| GET | `/tiritaito/v1/eventos/opciones` | `X-TT-Token` | Tipos, horarios y categorías |
+| GET | `/tiritaito/v1/eventos/diagnostico` | `X-TT-Token` | Comprobación; no escribe nada |
+| POST | `/tiritaito/v1/eventos` | `X-TT-Token` | Crea un evento |
+| PUT | `/tiritaito/v1/eventos/{id}` | `X-TT-Token` | Edita un evento |
+| DELETE | `/tiritaito/v1/eventos/{id}` | `X-TT-Token` | A la papelera (reversible) |
+| POST | `/tiritaito/v1/eventos/papelera` | `X-TT-Token` | `{ids}`: manda a la papelera los ya terminados |
 | GET | `/tiritaito/v1/videos/estado` | `X-TT-Token` | Estado del importador |
 | GET | `/tiritaito/v1/salmo/hoy` | 🔲 | Salmo del día |
 | — | `/tiritaito/v1/salmo/sync` | 🔲 Comprobar que no cualquiera pueda lanzarlo | Fuerza la sincronización |
 
-CORS abierto (`*`): la protección es la clave. Las rutas `/entradas` y `biblioteca/v1/*` del PHP antiguo no están.
+CORS abierto (`*`): la protección es la clave y el límite de intentos. Las rutas `/entradas` y `biblioteca/v1/*` del PHP antiguo no están.
+
+**Errores del servidor que la app reconoce:** 401 (clave incorrecta), 403, 404, 413, **415** (tipo de archivo no permitido), **429** (IP bloqueada) y los 400 con su texto en español.
 
 ---
 
@@ -174,7 +209,7 @@ En Avada se decide en el global (`AVADA_BASE.md` §5). Fuera de Avada, la fuente
 }
 ```
 
-🔲 Falta la dirección nueva del archivo; la antigua estaba en `/blog/`.
+La app ya carga la fuente desde `https://www.tiritaito.com/wp-content/uploads/2026/07/YeahPapa-Yeah-Papa-2.woff2`. 🔲 Falta la dirección para snippets (la antigua estaba en `/blog/`).
 
 En snippets y app: H1 32 · H2 24 · H3 20 · texto 15 · pie 12 · etiqueta 11 px. Yeah Papa necesita más píxeles que otras letras.
 
@@ -218,7 +253,7 @@ if (document.getElementById('mi-modulo-root')) {
 | JavaScript en snippet PHP | Va en snippet HTML |
 | `post_content` de Avada | No sobrescribirlo desde fuera |
 | `update_option()` en ACF | Invisible para Avada |
-| `update_field()` por nombre en entrada nueva | Usar la clave `field_…` |
+| `update_field()` por nombre en entrada nueva o casilla nueva | Usar la clave `field_…` (el endpoint ya lo hace con las casillas nuevas de la Options Page) |
 | Relación como Button URL | No da dirección: usar una casilla URL |
 | Contenido completo de una entrada | No hay «Post Content»: casilla Editor |
 | Renombrar un canal | Resuelto: la identidad es el ID de la entrada |
@@ -230,8 +265,15 @@ if (document.getElementById('mi-modulo-root')) {
 | Tarjetas vacías | Nombre de casilla, tipo dinámico, entrada publicada |
 | Títulos importados | Se corrigen en YouTube o Spotify |
 | `[tt_podcast]` (web vieja) | Comillas mal anidadas fallaban en silencio |
-| PIN | Si se usa, con `sessionStorage` |
-| Sin límite de peticiones ni control de subidas | 🔲 Abierto, y ahora la web es pública |
+| **Sustituir el relleno de las funciones de clave** | En el snippet del endpoint, `tt_clave_configurada()` y `tt_puk_configurado()` comparan con el **texto de relleno**. Solo se cambian las dos líneas `define(...)` de la Sección 0; si se sustituye también ahí, el endpoint rechaza todo |
+| **IP detrás de un intermediario** | El límite de intentos usa `REMOTE_ADDR`. Si el hosting pusiera un proxy por delante, todos los visitantes parecerían uno: comprobar con móvil con datos y wifi |
+| **Campo Imagen de ACF frente a texto con URL** | Hay de los dos tipos: `imagen_cabecera`, la imagen interior de la novedad y las imágenes de los seminarios guardan un **número**; `imagen_misa`, `nvh_imagen_url`, `dgh_imagen`… guardan una **dirección**. Al leer, normalizar siempre a dirección |
+| `get_field()` formatea | En campos WYSIWYG devuelve HTML con `<p>`. Para leer lo guardado, pasar `false` como tercer argumento |
+| Fechas de eventos | Son hora de Madrid. Nunca pasarlas por `Date()` ni `Date.parse` en la app |
+| Categorías de eventos | Se asignan con `wp_set_object_terms`: la API del plugin exige permisos de usuario de WordPress y nuestra clave no es un usuario |
+| Un archivo en cuarentena que sigue en uso | La limpieza lo aplaza 24 h (hasta 3 veces) y lo deja; no se borra solo |
+| Orden de las novedades | Manda `menu_order`. Si las Post Cards ordenan por fecha, la app y la web no coinciden |
+| Subida sin tope de tamaño | 🔲 Manda el límite de PHP del servidor (investigación aparte) |
 
 ---
 
@@ -259,7 +301,8 @@ El reproductor `[tt_podcast]` (`.pp-*`) era de la web vieja y no pasó a la nuev
 **Próximos pasos:**
 1. Buscar `/blog/` en snippets, app y PWAs y corregirlo.
 2. Revisar quién puede llamar a `/salmo/sync`.
-3. Decidir límite de peticiones y control de subidas.
+3. Investigaciones aparte (anotadas por Carlitos): caché y LiteSpeed (el plugin no está instalado), copias y tamaños de imagen de WordPress y Avada, optimización de Avada y LiteSpeed, **límite de subida de WordPress (hoy en 30)** y carpetas de FileBird para ordenar lo subido por la app.
+4. Comprobar la primera pasada de la limpieza de archivos y que las tareas automáticas se ejecutan sin `DISABLE_WP_CRON`.
 
 **Preguntas abiertas:**
 
@@ -268,6 +311,7 @@ El reproductor `[tt_podcast]` (`.pp-*`) era de la web vieja y no pasó a la nuev
 | 1 | ¿Dónde está ahora la fuente Yeah Papa para snippets y app? |
 | 2 | ¿Sigue Raiola bloqueando `/wp-admin/` y `admin-ajax.php`? |
 | 3 | ¿Hace falta el usuario `makecom`? |
+| 4 | ¿El servidor ve la IP real de los visitantes? (afecta al límite de intentos) |
 
 ---
 
