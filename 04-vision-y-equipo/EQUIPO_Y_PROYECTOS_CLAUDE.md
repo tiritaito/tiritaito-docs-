@@ -1,6 +1,6 @@
 # TIRITAITO.COM — Equipo y Proyectos de Claude
 **Roles, cuentas, flujo de trabajo, GitHub, uso de Claude y el texto exacto de las instrucciones de cada Proyecto**
-*Actualizado el 10 de diciembre de 2026, con la web ya publicada (§2, §11 y §12 sobre todo)*
+*Actualizado el 14 de diciembre de 2026, con la app Creators en la v2-14 (§1, §2, §3.4, §6, §11.5 y §12; el resto, como el 10 de diciembre)*
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
 
@@ -26,7 +26,7 @@
 
 | Persona | Rol | Responsabilidad | No toca |
 |---|---|---|---|
-| Carlitos (Hno C) | Coordinador técnico e investigación | Que cuentas, GitHub, documentos e infraestructura funcionen; código de servidor que haga falta (Proyecto 2) | — |
+| Carlitos (Hno C) | Coordinador técnico e investigación | Que cuentas, GitHub, documentos e infraestructura funcionen; código de servidor que haga falta, incluido el PHP del endpoint de la app y el traspaso de cada versión (Proyecto 2) | — |
 | Hno A (Álvaro) | Construcción y código | Construye en Avada con elementos nativos; mantiene snippets y la app | Diseño y contenido; PHP nuevo |
 | Hna C (Carlota) | Diseño, producto, coordinación | Coordina al equipo, decide alcance y criterio visual, hace los bocetos | Código |
 | Hna MF | Datos | Search Console y análisis | — |
@@ -39,15 +39,17 @@
 
 Cada Proyecto vive en su cuenta. Álvaro y Carlota usan cuentas gratuitas.
 
+**Proyecto 5:** necesita el HTML de la app **y el PHP del endpoint** (para confirmar el contrato). GitHub distingue mayúsculas: `apps/v2/` y `apps/V2/` son carpetas distintas, y una conexión a la antigua puede haber dejado al Proyecto 5 sin el PHP. El PHP pesa unos 75 KB: conectar **solo ese archivo** de `apps/V2/PHP/` (no toda la carpeta, que lleva los importadores); si el conector no permite elegir archivos, adjuntarlo en el chat cuando haga falta. 🔲 Comprobar la conexión con una pregunta que solo esté en la versión nueva.
+
 | # | Proyecto | Cuenta | Para qué | Base de conocimiento |
 |---|---|---|---|---|
 | 1 | Web vieja | Hno A | **Sin uso:** la web vieja ya no existe. Archivar hacia el **23 de enero de 2027** | — |
 | 2 | Investigación | Hno C | Documentos, coordinación, memoria | Repositorio (sin `historico/`) |
 | 3 · 7 · 9 | Construcción (ligeras; la 9 de repuesto) | Hno A | Construir y corregir en Avada | `CHULETA_ALVARO.md` |
 | 4 · 6 | Diseño y bocetos (ligeras) | Hna C | Producto y bocetos | `CHULETA_CARLOTA.md` + `README.md` |
-| 5 | Tiritaito for Creators | Hno A | La app | `00_CORE.md` · `TIRITAITO_FOR_CREATORS_VERSIONS.md` · `apps/v2/` |
+| 5 | Tiritaito for Creators | Hno A | La app | `00_CORE.md` · `TIRITAITO_FOR_CREATORS_VERSIONS.md` · `apps/V2/Creators/` · `apps/V2/PHP/snippet-tt-creators-endpoint-central.php` |
 | 8 | WPMobile.app | Sin asignar | Reservado | — |
-| 10 | Consulta técnica profunda | Hno A | Lo que las chuletas no cubren | `AVADA_BASE.md` · `AVADA_ELEMENTOS_Y_PATRONES.md` · `SISTEMAS_ACF.md` · `00_CORE.md` · `04_ENTORNO_LOCAL.md` · `LANZAMIENTO_WEB_NUEVA.md` · `TIRITAITO_FOR_CREATORS_VERSIONS.md` · `apps/v2/` · `exports/` |
+| 10 | Consulta técnica profunda | Hno A | Lo que las chuletas no cubren | `AVADA_BASE.md` · `AVADA_ELEMENTOS_Y_PATRONES.md` · `SISTEMAS_ACF.md` · `00_CORE.md` · `04_ENTORNO_LOCAL.md` · `LANZAMIENTO_WEB_NUEVA.md` · `TIRITAITO_FOR_CREATORS_VERSIONS.md` · `apps/V2/` · `exports/` |
 | 11 | Código en Avada | Hno A | CSS y HTML/JS pequeño. Nunca PHP | `CHULETA_CODIGO_AVADA.md` + `avada-custom-css.css` |
 
 ---
@@ -78,6 +80,22 @@ Si una tarea no encaja claramente en un rol, parar y preguntar.
 ### 3.3 Cuando algo no es nativo
 
 Nadie escribe por su cuenta en **Clase CSS**; solo se pega una clase `tt-` dada por Proyecto 11 y fichada en `avada-custom-css.css`. Efectos visuales → Proyecto 11. PHP o servidor → Carlitos.
+
+### 3.4 Una versión nueva de la app
+
+```
+CARLITOS (Proyecto 2): TRASPASO («SÍ incluye» y «NO incluye») + PHP del endpoint, con pruebas
+        ▼
+CARLITOS despliega el PHP (copia previa del snippet activo; las dos constantes de clave son suyas)
+        ▼
+HNO A (Proyecto 5): construye la app con el traspaso → HTML + sw.js + changelog
+        ▼
+CARLITOS sube la app y la prueba → si va bien, se actualizan los documentos (§5)
+```
+
+- Cada versión nace de un traspaso. Lo que el traspaso no dice, no se hace; lo que el Proyecto 5 decida por su cuenta se declara en el changelog.
+- El PHP va **antes** que la app, y lo escribe el Proyecto 2 (el Proyecto 5 nunca).
+- La clave y el PUK no pasan por chats ni documentos.
 
 ---
 
@@ -119,7 +137,8 @@ Se anota lo que cambia una decisión o una recomendación.
 - El repositorio privado `tiritaito-docs` es la única fuente. Nunca claves ni contraseñas.
 - El conector de GitHub **no se actualiza solo**: «Sync now». Para comprobarlo, preguntar algo que solo esté en la versión nueva.
 - Un documento llega a un Proyecto si está subido **y** sincronizado.
-- La app se guarda con nombre fijo (`tiritaito-creators-v2-01.html`); la versión está en el pie y en el changelog.
+- La app se guarda en `apps/V2/Creators/index.html` (el mismo nombre que en el servidor), junto a `sw.js`, `manifest.json` y el changelog; la versión está en el pie y en el changelog. 🔲 Si el repositorio aún tiene el nombre antiguo (`tiritaito-creators-v2-01.html`), renombrarlo con `git mv`.
+- El PHP de la app es `apps/V2/PHP/snippet-tt-creators-endpoint-central.php`. **En el repositorio, las dos constantes de clave (`TT_WRITE_TOKEN` y `TT_PUK`) llevan un valor de relleno**; los reales solo existen en el snippet activo.
 
 ---
 
@@ -270,7 +289,7 @@ web publicada.
 CUENTA LIGERA: tu base es CHULETA_ALVARO.md. Algunos datos de la
 chuleta pueden ser de Local y anteriores al lanzamiento: la web
 publicada es www.tiritaito.com, en la raíz. No tienes los documentos
-largos ni apps/v2/.
+largos ni apps/V2/.
 
 SI LA CHULETA NO BASTA: dilo y dirige a Proyecto 10. Nunca inventes un
 valor, un elemento de Avada o una ruta.
