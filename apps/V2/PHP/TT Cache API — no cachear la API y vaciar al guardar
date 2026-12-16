@@ -1,0 +1,13 @@
+add_filter( 'rest_post_dispatch', function ( $response, $server, $request ) {
+	if ( 0 !== strpos( $request->get_route(), '/tiritaito/v1/' ) ) {
+		return $response;
+	}
+	if ( ! is_object( $response ) || ! method_exists( $response, 'get_status' ) ) {
+		return $response;
+	}
+	do_action( 'litespeed_control_set_nocache', 'API tiritaito' );
+	if ( 'GET' !== $request->get_method() && $response->get_status() < 400 ) {
+		do_action( 'litespeed_purge_all' );
+	}
+	return $response;
+}, 10, 3 );
