@@ -3,7 +3,22 @@
    Mismo código en Local y en la web publicada: lo único que cambia son
    las DOS constantes de la Sección 0 (clave de escritura y PUK).
    Token de escritura: X-TT-Token, comparado contra TT_WRITE_TOKEN
-   Última actualización: 12 diciembre 2026 (Fase 1 + Conecta, Seminarios, orden de novedades, Eventos e imagen interior)
+      Última actualización: 17 diciembre 2026 (Fase 1 + Conecta, Seminarios, orden de novedades, Eventos, imagen interior y Papa León)
+   Cambios del 17 diciembre 2026 (v2-15 — Papa León, todo en este mismo archivo, Sección 11):
+   - Rutas nuevas GET y PUT /tiritaito/v1/papa sobre UNA entrada del tipo
+     `hombres_de_dios` (la de Papa León). Edita sus dos «apartados»: imagen,
+     título, texto y enlace de cada uno (casillas hdd_apartado_*, 8 en total)
+   - La entrada se localiza EN TIEMPO DE EJECUCIÓN: por la constante opcional
+     TT_PAPA_SLUG o, si está vacía, la única entrada de `hombres_de_dios` cuyo
+     título contiene «León». Si no hay una sola candidata: 500 claro y no se
+     escribe nada
+   - PUT solo toca lo que llega: vacío = se quita, ausente = no se toca. Se
+     valida TODO antes de escribir. No crea ni borra entradas ni toca otras casillas
+   - Las dos imágenes son campos Imagen de ACF (guardan el NÚMERO del archivo): la
+     app manda y recibe una dirección. Archivos PERMANENTES de la app (7 días de
+     cuarentena al sustituir o quitar). Lo subido desde wp-admin no se toca nunca
+   - Título libre (máx. 200), texto con saltos de línea (máx. 3000), enlace solo
+     http/https. Se guarda con update_field() por clave de campo
    Cambios del 12 diciembre 2026 (tercera tanda — v2-14, todo en este mismo archivo):
    - EVENTOS (The Events Calendar, tipo `tribe_events`). Rutas nuevas bajo
      /tiritaito/v1/eventos: GET (lista), GET /opciones, GET /diagnostico, POST
