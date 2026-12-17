@@ -2261,3 +2261,171 @@ function tt_eventos_papelera_lote($request) {
     if ($movidos) tt_novedades_purgar_cache();
     return new WP_REST_Response(['movidos' => $movidos, 'omitidos' => $omitidos], 200);
 }
+
+
+/* ============================================================
+   11. FUNCIONES — Papa León (tipo `hombres_de_dios`, casillas hdd_apartado_*)
+   ------------------------------------------------------------
+   La app edita los dos «apartados» de UNA entrada (la de Papa León):
+   imagen, título, texto y enlace de cada uno. No crea ni borra entradas y
+   no toca ninguna otra casilla de la ficha.
+   La entrada se localiza en tiempo de ejecución (su ID cambia entre Local y
+   producción): por TT_PAPA_SLUG si está definida o, si no, la única entrada de
+   `hombres_de_dios` cuyo título contiene «León».
+   ============================================================ */
+
+if (!defined('TT_PAPA_SLUG')) define('TT_PAPA_SLUG', '');
+
+add_action('rest_api_init', function () {
+    register_rest_route('tiritaito/v1', '/papa', [
+        'methods'             => 'GET',
+        'callback'            => 'tt_papa_leer',
+        'permission_callback' => 'tt_verificar_token',
+    ]);
+    register_rest_route('tiritaito/v1', '/papa', [
+        'methods'             => 'PUT',
+        'callback'            => 'tt_papa_guardar',
+        'permission_callback' => 'tt_verificar_token',
+    ]);
+});
+
+// clave de la app => nombre de la casilla ACF
+function tt_papa_mapa() {
+    return [
+        'imagen'   => 'hdd_apartado_imagen',
+        'titulo'   => 'hdd_apartado_titulo',
+        'texto'    => 'hdd_apartado_texto',
+        'enlace'   => 'hdd_apartado_enlace',
+        'imagen_2' => 'hdd_apartado_imagen_2',
+        'titulo_2' => 'hdd_apartado_titulo_2',
+        'texto_2'  => 'hdd_apartado_texto_2',
+        'enlace_2' => 'hdd_apartado_enlace_2',
+    ];
+}
+
+// ID de la entrada de Papa León, o 0 si no hay una única candidata
+function tt_papa_entrada() {
+    if (!post_type_exists('hombres_de_dios')) return 0;
+
+    if (TT_PAPA_SLUG !== '') {
+        $ids = get_posts([
+            'post_type'   => 'hombres_de_dios',
+            'name'        => TT_PAPA_SLUG,
+            'post_status' => ['publish', 'draft', 'private'],
+            'numberposts' => 1,
+            'fields'      => 'ids',
+        ]);
+        return $ids ? (int) $ids[0] : 0;
+    }
+
+    $ids = get_posts([
+        'post_type'   => 'hombres_de_dios',
+        'post_status' => ['publish', 'draft', 'private'],
+        'numberposts' => -1,
+        'fields'      => 'ids',
+    ]);
+    $coinciden = [];
+    foreach ($ids as $id) {
+        $t = strtolower(remove_accents((string) get_the_title($id)));
+        if (strpos($t, 'leon') !== false) $coinciden[] = (int) $id;
+    }
+    return (count($coinciden) === 1) ? $coinciden[0] : 0;
+}
+
+// '' si todo está; si no, el mensaje de error (para un 500). Rellena $id.
+function tt_papa_comprobar_destino(&$id) {
+    $id = tt_papa_entrada();
+    if (!$id) {
+        return 'No encuentro la entrada de Papa León en «hombres_de_dios» (o hay más de una con «León» en el título). Define TT_PAPA_SLUG en el snippet. No se guardó nada.';
+    }
+    foreach (tt_papa_mapa() as $nombre) {
+        if (!tt_acf_campo_en_tipo($nombre, 'hombres_de_dios')) {
+            return 'No encuentro la casilla «' . $nombre . '» del tipo «hombres_de_dios»: ¿está el grupo asignado a ese tipo? No se guardó nada.';
+        }
+    }
+    return '';
+}
+
+function tt_papa_item($id) {
+    $r = ['id' => (int) $id, 'entrada' => (string) get_the_title($id)];
+    foreach (tt_papa_mapa() as $clave => $nombre) {
+        $v = get_field($nombre, $id, false); // lo guardado, sin formatear
+        if (strpos($clave, 'imagen') === 0) {
+            $r[$clave] = tt_media_url($v);
+        } else {
+            $r[$clave] = is_scalar($v) ? (string) $v : '';
+        }
+    }
+    return $r;
+}
+
+/* ---------- GET /papa ---------- */
+function tt_papa_leer($request) {
+    $id = 0;
+    $fallo = tt_papa_comprobar_destino($id);
+    if ($fallo !== '') return new WP_REST_Response(['error' => $fallo], 500);
+    return new WP_REST_Response(tt_papa_item($id), 200);
+}
+
+/* ---------- PUT /papa — solo se toca lo que llega ----------
+   Cuerpo: cualquiera de imagen, titulo, texto, enlace, imagen_2, titulo_2,
+   texto_2, enlace_2. Vacío = se quita; ausente = no se toca. */
+function tt_papa_guardar($request) {
+    $body = $request->get_json_params();
+    if (!is_array($body)) $body = [];
+
+    $id = 0;
+    $fallo = tt_papa_comprobar_destino($id);
+    if ($fallo !== '') return new WP_REST_Response(['error' => $fallo], 500);
+
+    // Validar TODO antes de escribir nada
+    $cambios = [];
+    foreach (tt_papa_mapa() as $clave => $nombre) {
+        if (!array_key_exists($clave, $body)) continue;
+        $t = tt_dgh_texto($body[$clave]);
+        if ($t === null) return new WP_REST_Response(['error' => 'El valor de «' . $clave . '» no es válido.'], 400);
+
+        if (strpos($clave, 'imagen') === 0) {
+            $t = trim($t);
+            if ($t === '') { $cambios[$clave] = ''; continue; }
+            $id_i = tt_media_id($t);
+            if (!$id_i || !wp_attachment_is_image($id_i)) {
+                return new WP_REST_Response(['error' => 'La imagen no es válida: tiene que ser una imagen de la Biblioteca.'], 400);
+            }
+            $cambios[$clave] = $id_i;
+        } elseif (strpos($clave, 'titulo') === 0) {
+            $t = sanitize_text_field($t);
+            if (mb_strlen($t) > 200) return new WP_REST_Response(['error' => 'El título es demasiado largo (máximo 200 caracteres).'], 400);
+            $cambios[$clave] = $t;
+        } elseif (strpos($clave, 'texto') === 0) {
+            $t = sanitize_textarea_field($t);
+            if (mb_strlen($t) > 3000) return new WP_REST_Response(['error' => 'El texto es demasiado largo (máximo 3000 caracteres).'], 400);
+            $cambios[$clave] = $t;
+        } else { // enlace
+            $t = trim($t);
+            if ($t !== '') {
+                $u = esc_url_raw($t, ['http', 'https']);
+                if ($u === '' || !filter_var($u, FILTER_VALIDATE_URL)) {
+                    return new WP_REST_Response(['error' => 'El enlace no es válido: tiene que empezar por http:// o https://.'], 400);
+                }
+                $t = $u;
+            }
+            $cambios[$clave] = $t;
+        }
+    }
+    if (!$cambios) return new WP_REST_Response(['error' => 'No hay nada que guardar.'], 400);
+
+    $mapa = tt_papa_mapa();
+    foreach ($cambios as $clave => $valor) {
+        $nombre = $mapa[$clave];
+        $campo  = tt_acf_campo_en_tipo($nombre, 'hombres_de_dios');
+        $viejo  = (strpos($clave, 'imagen') === 0) ? get_field($nombre, $id, false) : null;
+        update_field($campo['key'], $valor, $id); // por clave: Avada lo ve
+        if (strpos($clave, 'imagen') === 0) {
+            tt_media_reemplazo($viejo, $valor, 'papa:' . $nombre, 'permanente');
+        }
+    }
+
+    tt_novedades_purgar_cache();
+    return new WP_REST_Response(['ok' => true, 'item' => tt_papa_item($id)], 200);
+}
