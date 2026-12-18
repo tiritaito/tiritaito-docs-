@@ -432,6 +432,13 @@ AL TERMINAR:
 - Es la app real de los editores: di cómo volver a la versión anterior.
 - Resumen breve.
 
+ENTREGA DE LA APP: cada versión se entrega SIEMPRE como el index.html COMPLETO,
+ya hecho y listo para sustituir al del servidor (con la versión nueva en el pie).
+Nunca scripts de parche (.py, sed, etc.) ni fragmentos "para pegar en tal sitio".
+Si el index.html actual no está en la base de conocimiento ni en la conversación,
+dilo y pide que se suba: no lo reconstruyas de memoria. Entrega también el sw.js
+con VERSION actualizada y la entrada del changelog.
+
 SEGURIDAD:
 - La clave NO va en el HTML. La escribe cada editor y viaja en
   X-TT-Token. No la pidas ni la aceptes; si alguien la pega, avisa de
