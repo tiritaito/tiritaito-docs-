@@ -3,7 +3,7 @@
 **Dueño**: Hno A
 **Audiencia**: Hno A · Carlitos
 **Propósito**: Cómo es la app hoy, dónde viven sus archivos, cómo se publica una versión y qué hace cada módulo y cada ruta del servidor
-**Última actualización**: 13 de diciembre de 2026 (v2-14 publicada y probada en uso real por Carlitos)
+**Última actualización**: 18 de diciembre de 2026 (v2-15 publicada y probada en uso real por Carlitos)
 
 ---
 
@@ -116,6 +116,7 @@ Antes de subir, comprobar que el HTML **no lleva ninguna clave**.
 | **Portada** | Dios te habla (Tip o Promesa, §7.2) y Novedades con orden deslizable e imagen interior (§6) | ✅ |
 | **Seminarios** | Fechas y descripción de las fichas (§7.5) | ✅ |
 | **Eventos** | The Events Calendar: lista, crear, editar, duplicar, ocultar, papelera y «Limpiar pasados» (§7.6) | ✅ |
+| **Papa León** *(v2-15)* | Dos apartados (imagen, título, texto y enlace) de la ficha de Papa León (§7.7) | 🔲 Construida (P5, `index.html` completo); sin publicar ni probar |
 | **Biblioteca** | Lista, subida y borrado de archivos | ✅ |
 | **Ayuda** | Preguntas frecuentes, «Comprobar Eventos» y cerrar sesión | ✅ |
 | Recursos | ❌ Quitado (con él, los generadores antiguos de YouTube) |
@@ -123,7 +124,7 @@ Antes de subir, comprobar que el HTML **no lleva ninguna clave**.
 
 No dar por hecho un módulo nuevo hasta que se apunte aquí.
 
-**Cómo se trabaja:** cada versión sale de un **traspaso** que dice qué entra y qué no. Lo que no está en el traspaso, no se hace.
+**Cómo se trabaja:** cada versión sale de un **traspaso** que dice qué entra y qué no. Lo que no está en el traspaso, no se hace. **El Proyecto 5 entrega siempre el `index.html` completo**, ya hecho y con la versión nueva en el pie (más el `sw.js` con su `VERSION`): nunca un script de parche ni fragmentos para pegar.
 
 ---
 
@@ -289,6 +290,37 @@ La app solo edita dos casillas: `sem_fechas` (editor WYSIWYG) y `sem_descripcion
 
 ✅ Probado en uso real por Carlitos (13 dic). 🔲 Selector de fecha y hora en iPhone.
 
+### 7.7 Papa León *(v2-15, construida, sin publicar)*
+
+**Tipo de contenido:** `hombres_de_dios`. La app edita **una sola entrada** (la de Papa León) y solo ocho casillas `hdd_apartado_*` (ver `SISTEMAS_ACF.md` §7e). No crea ni borra fichas.
+
+| Método | Ruta | Función |
+|---|---|---|
+| GET | `/tiritaito/v1/papa` | `{id, entrada, imagen, titulo, texto, enlace, imagen_2, titulo_2, texto_2, enlace_2}`. Las imágenes, siempre como dirección |
+| PUT | `/tiritaito/v1/papa` | Cualquiera de esas ocho claves. Solo se toca lo que llega. → `{ok:true, item:{…}}` |
+
+**Reglas:**
+- **Vacío (`""`) = se quita; sin la clave = no se toca.**
+- Imágenes: dirección de una imagen de la Biblioteca (la de `/subir`). El servidor guarda el **número**. Archivo **permanente** (7 días de cuarentena); lo subido desde wp-admin no se borra nunca.
+- Título: máximo 200 caracteres. Texto: máximo 3000, con saltos de línea. Enlace: debe empezar por `http://` o `https://`.
+- **400** (la app los muestra tal cual): «La imagen no es válida…», «El título es demasiado largo…», «El texto es demasiado largo…», «El enlace no es válido…», «No hay nada que guardar.», «El valor de «…» no es válido.».
+- **500** si no se encuentra la entrada o una casilla: error del servidor, no se escribe nada y la app **no reintenta**.
+- La entrada se localiza por la constante opcional `TT_PAPA_SLUG` o, si está vacía, por «León» en el título (🔲 definir el slug).
+
+**Pantalla (decidida por Carlitos):** tarjeta propia en inicio; dos bloques «Apartado 1» y «Apartado 2», cada uno con imagen, título (texto libre), texto y enlace, y «Vaciar este apartado» con confirmación. El apartado 2 puede quedar vacío (la web lo oculta). Al guardar, la app manda solo los campos modificados.
+
+**Decisiones de P5 (no pedidas en el traspaso, declaradas en su changelog):**
+- Las imágenes se suben al pulsar «Publicar cambios», no al elegirlas: si se cancela, no queda un archivo suelto en la Biblioteca.
+- Si la subida va bien y el guardado falla, el reintento no vuelve a subir.
+- El enlace lo valida solo el servidor (la app no lo filtra antes).
+- Campos y botones desactivados hasta leer lo publicado; reabrir la pantalla no pisa lo que se esté escribiendo; una línea de estado muestra lo publicado.
+- Si el servidor aún no tiene la ruta, la app lo dice y no deja editar. «Reintentar» manual si falla la lectura.
+- Los 500 añaden «Avisa al equipo técnico.» y no se reintentan solos. **No se añadió pregunta nueva en Ayuda** (no estaba en el traspaso).
+
+**Estado:**
+- ✅ Según el changelog: pantalla escrita, `sw.js` en v2-15 y pie v2-15.
+- ⚠️ P5 no tenía el PHP: tomó el contrato del traspaso. Contrastado con la Sección 11: coinciden rutas, las ocho claves, `{ok, item}` y el texto de los 400 y 500. Dos detalles inofensivos: este PHP no devuelve `rechazadas` ni «No se pudo…» (la app los trata por si llegaran), y el 404 solo saldría si la ruta no existe.
+
 ---
 
 ## 8. Próximos pasos y preguntas abiertas
@@ -300,6 +332,8 @@ La app solo edita dos casillas: `sem_fechas` (editor WYSIWYG) y `sem_descripcion
 4. Borrar la Options Page «Seminarios — Fechas».
 5. Actualizar las instrucciones del Proyecto 5 con el texto de `INSTRUCCIONES_PROYECTO_5.md` y repegarlas en claude.ai.
 6. Revisar la primera pasada de la limpieza de archivos (§7.4).
+7. Desplegar el PHP de Papa León y probar `GET /papa`; sustituir el `index.html` por el completo de la v2-15, hacer las pruebas de §7.7 y publicar la v2-15 (§4).
+8. Subir a `CHANGELOG-v2-web-nueva.md` la entrada v2-15 que ha escrito P5.
 
 **Preguntas abiertas:**
 
@@ -311,7 +345,10 @@ La app solo edita dos casillas: `sem_fechas` (editor WYSIWYG) y `sem_descripcion
 | 4 | ¿Hace falta un aviso cuando el horario del desplegable no coincide con las horas del evento? |
 | 5 | ¿Se asigna un autor fijo a los eventos creados desde la app? |
 | 6 | ¿Qué hacemos con las subidas que se hacen y no se publican? |
-| 7 | ¿Cuál es el tipo de contenido de Papa León y de las demás zonas nuevas? |
+| 7 | Papa León está resuelto (entrada de `hombres_de_dios`, §7.7). Sigue abierto para **las demás zonas nuevas**: tipo de contenido y quién las edita |
+| 8 | ¿Cuál es el slug de la entrada de Papa León? ¿Basta «León» en el título? |
+| 9 | Si otros hombres de Dios usan los apartados, ¿se pasa a una ruta por entrada? |
+| 10 | ¿Se añade una pregunta de Ayuda sobre Papa León? P5 no la añadió porque no estaba en el traspaso |
 
 ---
 
