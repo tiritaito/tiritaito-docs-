@@ -2,14 +2,14 @@
 **Documentación de Tiritaito.com**
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
-*Actualizado el 13 de diciembre de 2026: la web está publicada y **la app Creators está en la v2-14** (Eventos, Seminarios, Conecta, orden de novedades y límite de intentos). Fase: cuidar lo que hay y completar lo que falta.*
+*Actualizado el 18 de diciembre de 2026: la web está publicada y **la app Creators está en la v2-15** (Eventos, Seminarios, Conecta, orden de novedades y límite de intentos). Fase: cuidar lo que hay y completar lo que falta.*
 
 ---
 
 ## Qué ha cambiado
 
 - La web nueva está en `www.tiritaito.com`. La web vieja se retiró del servidor; quedan copias.
-- **Tiritaito for Creators** está en `https://www.tiritaito.com/Creators/`, versión **v2-14**. Ya no es una lista de pestañas: tiene una pantalla de inicio por secciones (Conecta cada día, Portada, Seminarios, Eventos), Biblioteca y Ayuda. La V1 ya no existe.
+- **Tiritaito for Creators** está en `https://www.tiritaito.com/Creators/`, versión **v2-15**. Ya no es una lista de pestañas: tiene una pantalla de inicio por secciones (Conecta cada día, Portada, Seminarios, Eventos, Papa León), Biblioteca y Ayuda. La V1 ya no existe.
 - La app ya gestiona **Eventos** (The Events Calendar), las **fichas de Seminarios**, la **parte duradera de Conecta** (fotos e introducción de Lenguas) y el **orden de las novedades**.
 - El servidor limita los intentos con clave incorrecta (por IP) y ofrece un **código de desbloqueo (PUK)**. Los archivos que sube la app se **retiran solos** de la Biblioteca al sustituirse (48 h los diarios, 7 días los permanentes).
 - `OPERACION_WEB.md` se descartó: por ahora no se usa.
@@ -137,7 +137,7 @@ El detalle está en `LANZAMIENTO_WEB_NUEVA.md` §8 y §11, y en los «Próximos 
 | Oraciones | Una entrada por tipo o plantilla única |
 | Biblioteca | Registrar cómo se cargan los libros; qué pasa con la app antigua de libros |
 | Próximos eventos | Si las tarjetas llevan texto. Autor de los eventos creados desde la app |
-| Zonas nuevas de la app | Papa León y otras: tipo de contenido y quién las edita |
+| Zonas nuevas de la app | Papa León ya está decidido (entrada de hombres_de_dios, tarjeta propia, v2-15 en preparación). Quedan **otras zonas**: tipo de contenido y quién las edita |
 | Criterio general | Cuándo una sección es una página y cuándo varias entradas |
 
 **Principio que se mantiene:** cada pieza puede tener su estilo, pero dentro de una sección la forma de presentarlo es la misma.
