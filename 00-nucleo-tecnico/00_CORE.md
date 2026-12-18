@@ -1,6 +1,6 @@
 # TIRITAITO.COM — Contexto maestro
 **Datos, rutas y normas de código de la web publicada**
-*Actualizado el 13 de diciembre de 2026, con la app Creators v2-14 publicada*
+*Actualizado el 18 de diciembre de 2026, con la app Creators v2-15 publicada*
 *Leer con: `04_ENTORNO_LOCAL.md` (copia de Local) · `TIRITAITO_FOR_CREATORS_VERSIONS.md` (app) · `AVADA_BASE.md` §5 (tipografía)*
 
 ---
@@ -130,6 +130,10 @@ The Events Calendar: tipo `tribe_events`, categorías en `tribe_events_cat` («P
 
 `_tt_app` (lo subió la app), `_tt_slot` (casilla donde está), `_tt_politica` (`diaria` o `permanente`), `_tt_borrar_el` (fecha a partir de la cual se puede borrar) y `_tt_intentos`. Los archivos sin `_tt_app` no se tocan nunca. Detalle en `TIRITAITO_FOR_CREATORS_VERSIONS.md` §7.4.
 
+### 3.11 Papa León (apartados)
+
+Entrada del tipo `hombres_de_dios` con ocho casillas: `hdd_apartado_imagen`, `hdd_apartado_titulo`, `hdd_apartado_texto`, `hdd_apartado_enlace` y las mismas con sufijo `_2`. Las dos imágenes son campos **Imagen** de ACF (guardan un número). Constante opcional `TT_PAPA_SLUG` en el snippet. Detalle en `SISTEMAS_ACF.md` §7e. 🔲 Sin desplegar.
+
 ---
 
 ## 4. Endpoints
@@ -152,6 +156,8 @@ Todos bajo `/wp-json/`.
 | DELETE | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Borra |
 | GET | `/tiritaito/v1/seminarios` | `X-TT-Token` | Fichas con sus fechas |
 | PUT | `/tiritaito/v1/seminarios/{id}` | `X-TT-Token` | Edita fechas y descripción |
+| GET | `/tiritaito/v1/papa` | `X-TT-Token` | Los dos apartados de Papa León 🔲 sin desplegar |
+| PUT | `/tiritaito/v1/papa` | `X-TT-Token` | Edita lo que llega (vacío = quita) 🔲 sin desplegar |
 | GET | `/tiritaito/v1/eventos` | `X-TT-Token` | Lista (`?ambito=proximos\|pasados\|todos`) |
 | GET | `/tiritaito/v1/eventos/opciones` | `X-TT-Token` | Tipos, horarios y categorías |
 | GET | `/tiritaito/v1/eventos/diagnostico` | `X-TT-Token` | Comprobación; no escribe nada |
@@ -267,7 +273,7 @@ if (document.getElementById('mi-modulo-root')) {
 | `[tt_podcast]` (web vieja) | Comillas mal anidadas fallaban en silencio |
 | **Sustituir el relleno de las funciones de clave** | En el snippet del endpoint, `tt_clave_configurada()` y `tt_puk_configurado()` comparan con el **texto de relleno**. Solo se cambian las dos líneas `define(...)` de la Sección 0; si se sustituye también ahí, el endpoint rechaza todo |
 | **IP detrás de un intermediario** | El límite de intentos usa `REMOTE_ADDR`. Si el hosting pusiera un proxy por delante, todos los visitantes parecerían uno: comprobar con móvil con datos y wifi |
-| **Campo Imagen de ACF frente a texto con URL** | Hay de los dos tipos: `imagen_cabecera`, la imagen interior de la novedad y las imágenes de los seminarios guardan un **número**; `imagen_misa`, `nvh_imagen_url`, `dgh_imagen`… guardan una **dirección**. Al leer, normalizar siempre a dirección |
+| Campo Imagen de ACF frente a texto con URL | Hay de los dos tipos: `imagen_cabecera`, la imagen interior de la novedad, las imágenes de los seminarios y las dos imágenes de los apartados de Papa León guardan un número; `imagen_misa`, `nvh_imagen_url`, `dgh_imagen`… guardan una **dirección**. Al leer, normalizar siempre a dirección |
 | `get_field()` formatea | En campos WYSIWYG devuelve HTML con `<p>`. Para leer lo guardado, pasar `false` como tercer argumento |
 | Fechas de eventos | Son hora de Madrid. Nunca pasarlas por `Date()` ni `Date.parse` en la app |
 | Categorías de eventos | Se asignan con `wp_set_object_terms`: la API del plugin exige permisos de usuario de WordPress y nuestra clave no es un usuario |
@@ -303,6 +309,7 @@ El reproductor `[tt_podcast]` (`.pp-*`) era de la web vieja y no pasó a la nuev
 2. Revisar quién puede llamar a `/salmo/sync`.
 3. Investigaciones aparte (anotadas por Carlitos): caché y LiteSpeed (el plugin no está instalado), copias y tamaños de imagen de WordPress y Avada, optimización de Avada y LiteSpeed, **límite de subida de WordPress (hoy en 30)** y carpetas de FileBird para ordenar lo subido por la app.
 4. Comprobar la primera pasada de la limpieza de archivos y que las tareas automáticas se ejecutan sin `DISABLE_WP_CRON`.
+5. Desplegar y probar las rutas de Papa León (`/papa`) y definir `TT_PAPA_SLUG` si hace falta.
 
 **Preguntas abiertas:**
 
