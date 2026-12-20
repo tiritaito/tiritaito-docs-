@@ -3,7 +3,7 @@
 **Dueño**: Hno A
 **Audiencia**: Hno A · Carlitos
 **Propósito**: Cómo es la app hoy, dónde viven sus archivos, cómo se publica una versión y qué hace cada módulo y cada ruta del servidor
-**Última actualización**: 18 de diciembre de 2026 (v2-15 publicada y probada en uso real por Carlitos)
+**Última actualización**: 18 de diciembre de 2026 (v2-15 publicada y probada en uso real por Carlitos; cuerpo del documento puesto al día con la v2-15 y con la caché de LiteSpeed)
 
 ---
 
@@ -18,17 +18,18 @@ La herramienta con la que los editores publican sin entrar al panel de WordPress
 | Instrucciones de la cuenta de Claude (Proyecto 5) | `EQUIPO_Y_PROYECTOS_CLAUDE.md` §11.5 |
 | Mapa de datos y lista de rutas | `00_CORE.md` |
 | Nombres exactos de casillas y montaje de cada sistema | `SISTEMAS_ACF.md` |
+| Caché, Critical CSS y cómo se purga | `RENDIMIENTO_Y_CACHE.md` |
 | **La app, sus módulos y su contrato con el servidor** | **Este documento** |
 
 ---
 
 ## 1. La app hoy
 
-✅ **Solo existe la V2** (la V1 ya no existe). Versión publicada: **v2-14**.
+✅ **Solo existe la V2** (la V1 ya no existe). Versión publicada: **v2-15** (18 dic).
 
 | Tema | Cómo es |
 |---|---|
-| Dirección | `https://www.tiritaito.com/Creators/` (con **C mayúscula**) |
+| Dirección | `https://www.tiritaito.com/Creators/` (con **C mayúscula**). 🔲 Algún documento escribe `/creators/`: comprobar la ruta real en cPanel |
 | Tipo | PWA: se instala en el móvil como una app |
 | API | `https://www.tiritaito.com/wp-json` |
 | Entrada | Cada editor escribe la clave del equipo y la app la guarda en su dispositivo. **El PIN ya no existe** (se quitó en la v2-10) |
@@ -37,6 +38,7 @@ La herramienta con la que los editores publican sin entrar al panel de WordPress
 | Actualizaciones | Sale un aviso de «Actualizar» (✅ comprobado) |
 | Estructura | Pantalla de inicio con tarjetas por sección y barra inferior de 3 botones (Inicio, Biblioteca, Ayuda) |
 | Módulo Recursos | Quitado (v2-11) |
+| Caché de la web | Las rutas `/wp-json/tiritaito/` **no se guardan nunca** en la caché de LiteSpeed (excluidas y protegidas por el snippet `tt-cache-api.php`). Lo publicado desde la app se ve al instante en la web (✅ probado el 16 dic). Detalle en `RENDIMIENTO_Y_CACHE.md` |
 
 La clave y el PUK nunca se escriben en documentos, en el repositorio ni en chats. Si se cambia la clave en el snippet, cada editor tiene que escribir la nueva.
 
@@ -44,7 +46,7 @@ La clave y el PUK nunca se escriben en documentos, en el repositorio ni en chats
 - 🔲 Comprobar que la clave vieja ya no vale.
 - 🔲 Comprobar que una clave inventada no entra ni puede escribir (y probar el bloqueo de IP, §7.3).
 - 🔲 Probar en iPhone (instalación y selector de fecha y hora).
-- 🔲 `.htaccess` en `/Creators/` para que `sw.js`, `index.html` y `manifest.json` no se guarden en caché.
+- 🔲 `.htaccess` en `/Creators/` para que `sw.js`, `index.html` y `manifest.json` no se guarden en caché (copiando antes el archivo desde cPanel; ahora hay además reglas de LiteSpeed en el `.htaccess` principal).
 - El HTML ya lleva `<meta name="robots" content="noindex, nofollow">` (✅ visto en el código). Falta confirmar que no sale en buscadores.
 
 ---
@@ -60,7 +62,8 @@ apps/V2/
 │   ├── CHANGELOG-v2-web-nueva.md
 │   └── sw.js · manifest.json           🔲 confirmar que están en el repositorio
 └── PHP/
-    └── snippet-tt-creators-endpoint-central.php   ← PHP de la app
+    ├── snippet-tt-creators-endpoint-central.php   ← PHP de la app
+    └── tt-cache-api.php                           ← protege la API de la caché (🔲 confirmar que está)
 ```
 
 **En el servidor** (`public_html/Creators/`): `index.html`, `sw.js` y `manifest.json`.
@@ -76,7 +79,7 @@ El número real de versión está en el pie de la app y en el changelog.
 La entrada nueva va arriba:
 
 ```markdown
-## v2-15 — 2026-12-XX
+## v2-16 — 2026-12-XX
 
 ✅ Qué se ha añadido o arreglado
 ⚠️ Qué no se ha verificado
@@ -103,11 +106,11 @@ Si una versión no se apuntó en su momento, no se inventa: se escribe qué se s
 
 Antes de subir, comprobar que el HTML **no lleva ninguna clave**.
 
-**El PHP se despliega aparte y antes que la app**, con el procedimiento de §7.3 (copia previa, las dos constantes, pruebas).
+**El PHP se despliega aparte y antes que la app**, con el procedimiento de §7.3 (copia previa, las dos constantes, pruebas). Si el cambio de PHP altera lo que se ve en páginas con caché, hay que purgar LiteSpeed (la app ya lo hace al publicar). Si la app cambia una imagen principal de arriba que lleva *Skip Lazy Loading* (por ejemplo, la de Brisa en Conecta), hay que **regenerar Critical CSS de esa página** (`RENDIMIENTO_Y_CACHE.md` §2).
 
 ---
 
-## 5. Módulos (v2-14)
+## 5. Módulos (v2-15)
 
 | Sección de la app | Contenido | Estado |
 |---|---|---|
@@ -116,7 +119,7 @@ Antes de subir, comprobar que el HTML **no lleva ninguna clave**.
 | **Portada** | Dios te habla (Tip o Promesa, §7.2) y Novedades con orden deslizable e imagen interior (§6) | ✅ |
 | **Seminarios** | Fechas y descripción de las fichas (§7.5) | ✅ |
 | **Eventos** | The Events Calendar: lista, crear, editar, duplicar, ocultar, papelera y «Limpiar pasados» (§7.6) | ✅ |
-| **Papa León** *(v2-15)* | Dos apartados (imagen, título, texto y enlace) de la ficha de Papa León (§7.7) | 🔲 Construida (P5, `index.html` completo); sin publicar ni probar |
+| **Papa León** *(v2-15)* | Dos apartados (imagen, título, texto y enlace) de la ficha de Papa León (§7.7) | ✅ Publicada el 18 dic, con el PHP desplegado |
 | **Biblioteca** | Lista, subida y borrado de archivos | ✅ |
 | **Ayuda** | Preguntas frecuentes, «Comprobar Eventos» y cerrar sesión | ✅ |
 | Recursos | ❌ Quitado (con él, los generadores antiguos de YouTube) |
@@ -153,6 +156,8 @@ No dar por hecho un módulo nuevo hasta que se apunte aquí.
 
 **Orden:** al activar este código, las novedades existentes se numeraron una sola vez según su fecha (opción `tt_novedades_orden_ok`). Para que la web siga el orden de la app, las Post Cards de Novedades tienen que ordenar por **Menu Order**, ascendente (🔲 confirmar que Álvaro lo cambió).
 
+**Imagen de fondo en Inicio:** el elemento principal de arriba de Inicio es el fondo de la Columna del bloque «Adviento» (una novedad editable desde la app). Si se le marca *Skip Lazy Loading*, cambiar esa imagen obliga a regenerar Critical CSS de Inicio. Lo decide Hno A (`AVADA_BASE.md` §4.2).
+
 **Errores 400** (la app los reconoce por el inicio): «Tipo no válido: las novedades solo admiten imagen.» · «Falta la imagen de la novedad.» · «Fecha no válida: usa AAAA-MM-DD y no puede ser futura.» · «La imagen interior no es válida…». **Error 500:** falta el tipo o una casilla; no se escribe nada.
 
 El puente (`molde`, `categoria`, `/opciones`) se quita cuando se confirme que ninguna app antigua lo usa.
@@ -183,6 +188,7 @@ El puente (`molde`, `categoria`, `/opciones`) se quita cuando se confirme que ni
 - **Una clave en `rechazadas` es un error**, no un éxito.
 - Las cinco casillas de Conecta («más duradero») se escriben por su **clave de campo** (`field_…`), buscada por nombre en ese momento.
 - **Limpieza:** textos largos con `sanitize_textarea_field()`, direcciones con `esc_url_raw()`, la fecha con comprobación de formato, el resto con `sanitize_text_field()`.
+- **Peso de lo que se sube:** imágenes de 1920 px de ancho como máximo y vídeos ligeros (el MP4 de Lenguas pesaba 23 MB y el móvil lo descargaba entero). Conviene avisarlo en Ayuda 🔲 (decisión pendiente).
 
 `tt_docx_lectura_url`, `tt_youtube_json_url`, `tt_seminarios_json_url`, `tt_viacrucis_json_url` y `tt_fiesta_dias` siguen en `wp_options` sin tocar; lo decide el Proyecto 3.
 
@@ -239,7 +245,7 @@ El servidor decide qué archivos puede borrar y cuándo. La app no hace nada.
 | Marca `_tt_app` | La pone `/subir` en cada archivo que sube la app. **Los archivos sin ella no se tocan nunca** (por ejemplo, lo subido desde wp-admin) |
 | Marca de casilla | Al guardar un archivo en una casilla, queda anotado en cuál (`datos:homilia_audio`, `novedad:nvh_imagen_url`, `evento:imagen`…) y con qué política |
 | Política **diaria** | `homilia_audio`, `lenguas_url`, `dgh_imagen`: 48 h de cuarentena |
-| Política **permanente** | Fondo e imagen interior de las novedades, las cuatro imágenes de Conecta, la imagen del evento: 7 días de cuarentena |
+| Política **permanente** | Fondo e imagen interior de las novedades, las cuatro imágenes de Conecta, la imagen del evento, **las dos imágenes de Papa León**: 7 días de cuarentena |
 | Cuándo entra en cuarentena | Al **sustituir o quitar** el valor de esa casilla, o al borrar la novedad |
 | Tarea diaria | `tt_limpieza_medios`, a las **03:30 de Madrid**. Borra lo vencido, **comprobando antes que nada lo use** (contenido, metadatos y opciones). Si sigue en uso, aplaza 24 h, hasta 3 veces; después lo deja y lo anota. Máximo 50 por pasada |
 | Registro | Opción `tt_limpieza_log` (las últimas 50 entradas) |
@@ -247,7 +253,7 @@ El servidor decide qué archivos puede borrar y cuándo. La app no hace nada.
 
 - Los archivos que ya estaban publicados al activar este sistema no llevan marca: la primera sustitución de cada casilla no los borra (son como mucho unos pocos; se borran a mano desde la Biblioteca).
 - 🔲 Comprobar la primera pasada real de la tarea (se ve a los tres días de sustituir un archivo diario).
-- Depende de WP-Cron (se quitó `DISABLE_WP_CRON` del `wp-config`, según Carlitos).
+- Depende de WP-Cron (se quitó `DISABLE_WP_CRON` del `wp-config`, según Carlitos). Con la caché de páginas, muchas visitas ya no llegan a WordPress y las tareas pueden retrasarse ⚠️; el cron de cPanel (cada 5 minutos) se **aplazó** y solo se retoma si el salmo o las lecturas no cambian solos tras medianoche.
 
 ### 7.5 Seminarios
 
@@ -290,7 +296,7 @@ La app solo edita dos casillas: `sem_fechas` (editor WYSIWYG) y `sem_descripcion
 
 ✅ Probado en uso real por Carlitos (13 dic). 🔲 Selector de fecha y hora en iPhone.
 
-### 7.7 Papa León *(v2-15, construida, sin publicar)*
+### 7.7 Papa León *(v2-15, publicada el 18 dic)*
 
 **Tipo de contenido:** `hombres_de_dios`. La app edita **una sola entrada** (la de Papa León) y solo ocho casillas `hdd_apartado_*` (ver `SISTEMAS_ACF.md` §7e). No crea ni borra fichas.
 
@@ -318,8 +324,9 @@ La app solo edita dos casillas: `sem_fechas` (editor WYSIWYG) y `sem_descripcion
 - Los 500 añaden «Avisa al equipo técnico.» y no se reintentan solos. **No se añadió pregunta nueva en Ayuda** (no estaba en el traspaso).
 
 **Estado:**
-- ✅ Según el changelog: pantalla escrita, `sw.js` en v2-15 y pie v2-15.
-- ⚠️ P5 no tenía el PHP: tomó el contrato del traspaso. Contrastado con la Sección 11: coinciden rutas, las ocho claves, `{ok, item}` y el texto de los 400 y 500. Dos detalles inofensivos: este PHP no devuelve `rechazadas` ni «No se pudo…» (la app los trata por si llegaran), y el 404 solo saldría si la ruta no existe.
+- ✅ App v2-15 publicada y **PHP desplegado** (Carlitos, 18 dic). Según el changelog: pantalla escrita, `sw.js` en v2-15 y pie v2-15.
+- ✅ Contrastado con el PHP: coinciden rutas, las ocho claves, `{ok, item}` y el texto de los 400 y 500. Dos detalles inofensivos: este PHP no devuelve `rechazadas` ni «No se pudo…» (la app los trata por si llegaran), y el 404 solo saldría si la ruta no existe.
+- 🔲 Falta confirmar el slug de la entrada (`TT_PAPA_SLUG`) y probar la pantalla en iPhone.
 
 ---
 
@@ -327,13 +334,13 @@ La app solo edita dos casillas: `sem_fechas` (editor WYSIWYG) y `sem_descripcion
 
 **Próximos pasos:**
 1. Hacer las pruebas de la §1 (clave vieja, clave inventada, bloqueo de IP, iPhone).
-2. Poner el `.htaccess` de `/Creators/`.
-3. Subir a GitHub la versión actual con `sw.js`, `manifest.json` y el changelog (entradas v2-12, v2-13 y v2-14).
+2. Poner el `.htaccess` de `/Creators/` (copiando antes el archivo desde cPanel).
+3. Subir a GitHub la versión actual con `sw.js`, `manifest.json` y el changelog (entradas v2-12, v2-13, v2-14 y v2-15, esta última escrita por P5).
 4. Borrar la Options Page «Seminarios — Fechas».
-5. Actualizar las instrucciones del Proyecto 5 con el texto de `INSTRUCCIONES_PROYECTO_5.md` y repegarlas en claude.ai.
+5. Actualizar las instrucciones del Proyecto 5 (`EQUIPO_Y_PROYECTOS_CLAUDE.md` §11.5, ya con las rutas de `apps/V2/Creators/` y el bloque de caché) y repegarlas en claude.ai.
 6. Revisar la primera pasada de la limpieza de archivos (§7.4).
-7. Desplegar el PHP de Papa León y probar `GET /papa`; sustituir el `index.html` por el completo de la v2-15, hacer las pruebas de §7.7 y publicar la v2-15 (§4).
-8. Subir a `CHANGELOG-v2-web-nueva.md` la entrada v2-15 que ha escrito P5.
+7. Papa León: definir `TT_PAPA_SLUG` si hace falta y probar en iPhone (la v2-15 y el PHP ya están publicados).
+8. Subir a `apps/V2/PHP/` el snippet `tt-cache-api.php` si aún no está.
 
 **Preguntas abiertas:**
 
@@ -345,10 +352,11 @@ La app solo edita dos casillas: `sem_fechas` (editor WYSIWYG) y `sem_descripcion
 | 4 | ¿Hace falta un aviso cuando el horario del desplegable no coincide con las horas del evento? |
 | 5 | ¿Se asigna un autor fijo a los eventos creados desde la app? |
 | 6 | ¿Qué hacemos con las subidas que se hacen y no se publican? |
-| 7 | Papa León está resuelto (entrada de `hombres_de_dios`, §7.7). Sigue abierto para **las demás zonas nuevas**: tipo de contenido y quién las edita |
+| 7 | Papa León está resuelto y publicado (entrada de `hombres_de_dios`, §7.7). Sigue abierto para **las demás zonas nuevas**: tipo de contenido y quién las edita |
 | 8 | ¿Cuál es el slug de la entrada de Papa León? ¿Basta «León» en el título? |
 | 9 | Si otros hombres de Dios usan los apartados, ¿se pasa a una ruta por entrada? |
-| 10 | ¿Se añade una pregunta de Ayuda sobre Papa León? P5 no la añadió porque no estaba en el traspaso |
+| 10 | ¿Se añade una pregunta de Ayuda sobre Papa León y otra sobre el peso de las fotos y vídeos (1920 px y vídeos ligeros)? |
+| 11 | ¿La app vive en `/Creators/` o en `/creators/`? |
 
 ---
 
