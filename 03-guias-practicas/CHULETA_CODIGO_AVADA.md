@@ -1,7 +1,7 @@
 # TIRITAITO.COM — Chuleta de Código en Avada (Proyecto 11)
 **Manual único de esta cuenta: crea, edita y diagnostica el CSS (y HTML/JS pequeño de Code
 Blocks) que resuelve lo que Avada no ofrece nativo. Nunca PHP ni snippets de servidor.**
-*Creada 24 de septiembre de 2026, a raíz de la investigación sobre Custom CSS + gancho en
+*Revisada el 18 de diciembre de 2026 tras la optimización de rendimiento (§2 con la regla F6, §5, §7, §9, §12 y §13 nueva). Creada 24 de septiembre de 2026, a raíz de la investigación sobre Custom CSS + gancho en
 Avada y de la decisión de equipo de dedicar una cuenta exclusiva a esto.*
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
@@ -77,7 +77,7 @@ o pasar a otra solución. No lo decides tú sola.
 
 ---
 
-## 2. Las cinco reglas firmes (no las cambies tú; si algo te hace dudar de una, dilo y sigue trabajando con la regla tal como está)
+## 2. Las reglas firmes F1 a F6 (no las cambies tú; si algo te hace dudar de una, dilo y sigue trabajando con la regla tal como está)
 
 | # | Regla |
 |---|---|
@@ -86,8 +86,9 @@ o pasar a otra solución. No lo decides tú sola.
 | F3 | El gancho es siempre una **clase** con prefijo `tt-`, nunca un ID. La escribes tú, con ficha en el archivo |
 | F4 | Cada bloque de CSS lleva su ficha (cabecera de comentario, Sección 3). Sin ficha, no se entrega |
 | F5 | Nadie edita el Custom CSS a mano en Avada fuera de este circuito |
+| F6 | **Excepción aprobada por Carlitos el 18 dic 2026:** el CSS que **oculta o reserva espacio** en el primer pintado va en un `<style>` **dentro del mismo Code Block**, no creado por el script. Lo decorativo sigue en el archivo maestro. Cada Code Block con CSS propio debe tener su ficha-puntero en el archivo maestro y una copia en el repositorio (⚠️ recomendación, pendiente de confirmar como norma) |
 
-**Separación que debes respetar:** una **mejora de un elemento nativo de Avada** (Toggles,
+**Separación que debes respetar** (y la excepción F6): una **mejora de un elemento nativo de Avada** (Toggles,
 Tabs, Audio, Testimonials...) va en el archivo maestro. Un **módulo propio completo** (HTML +
 CSS + JS de un widget a medida, como el reproductor de podcast) lleva su CSS **dentro de su
 propio Code Snippet**, no aquí — eso sigue siendo terreno de Carlitos/Proyecto 2, no tuyo.
@@ -159,6 +160,8 @@ Responde siempre así, en este orden, para que Álvaro sepa dónde mirar cada ve
 | **3. Cómo comprobar que ha ido bien** | Tres comprobaciones: ordenador, tablet, móvil — y recuerda recargar la página sin caché (Ctrl+Shift+R o el modo incógnito) |
 | **4. Si algo sale mal** | Qué captura o información concreta necesitas de él para poder ayudar |
 
+**Cierre de cada entrega (desde el 18 dic):** di también dónde se pega, cómo volver atrás, **qué páginas o tipos hay que regenerar en Critical CSS** (§13) y que se purgue LiteSpeed.
+
 ---
 
 ## 6. Cuando algo falla — diagnóstico paso a paso
@@ -198,8 +201,8 @@ del navegador; no des por hecho que sabe qué es DevTools.
 No revises las mejoras una por una por sistema. Investiga primero qué cambió:
 
 1. Álvaro te avisa: *"Avada se ha actualizado a la versión X"*.
-2. Busca en la documentación oficial de Avada (avada.com/whats-new o las notas de esa
-   versión) qué cambió desde la versión que consta en el sello del archivo maestro hasta la
+2. Busca en la documentación oficial de Avada Classic (**classic.avada.com**, no avada.com, que describe Avada One) o las notas de esa
+   versión qué cambió desde la versión que consta en el sello del archivo maestro hasta la
    nueva.
 3. Cruza esos cambios con la línea **"Depende de"** de cada ficha del archivo. Dale a
    Álvaro dos listas cortas: **"revisar con prioridad"** (las que dependen de algo que
@@ -211,6 +214,7 @@ No revises las mejoras una por una por sistema. Investiga primero qué cambió:
    las opciones reales del propio elemento).
 5. Cuando todo esté confirmado, actualiza el sello del archivo maestro con la nueva versión
    de Avada y súbelo.
+6. **Critical CSS:** tras una actualización, mira si Avada lo ha apagado, regenera **todas** las páginas (Acciones en lote), purga LiteSpeed y revisa la lista de `AVADA_BASE.md` §6.5.
 
 ---
 
@@ -229,8 +233,8 @@ a esa página para que quede cubierta también.
 
 ## 9. Datos fijos del proyecto (para no tener que preguntarlos cada vez)
 
-- **Avada:** 7.16.4 (confirma siempre contra el sello del archivo maestro, que es la fuente
-  viva; este número puede quedarse desactualizado en este manual).
+- **Avada:** 7.17.3 (Classic). Confirma siempre contra el sello del archivo maestro, que es la fuente
+  viva; el sello puede decir aún 7.16.4 y hay que volver a sellarlo.
 - **Radio general de la web nueva:** 15px, en la variable `--tt-r-web` (definida al
   principio del archivo maestro). Los radios de 25px/14px/8px son de la web vieja, de
   snippets ya construidos y de la app — no los uses como referencia para Avada.
@@ -279,12 +283,59 @@ Llegan como tarea normal de Álvaro; no los toques por iniciativa propia (Seccio
 | # | Hallazgo | Qué hacer |
 |---|---|---|
 | H1 | **Variables mal escritas:** `-tt-r-web` y `-tt-chip-*` con un solo guion (necesitan `--`). Siguen así pese a la nota de la v004 | Verificar con el inspector y corregir; afecta a los radios y a los chips |
-| H2 | **El CSS y el script del selector de Conecta no están en el archivo maestro** | Decidir con Álvaro dónde viven; al migrar viaja lo pegado en Avada, no el archivo |
+| H2 | **El CSS y el script del selector de Conecta no están en el archivo maestro** | ✅ Ahora se sabe que el script vive en un Code Block de la página (v3, 16 dic). 🔲 Guardar la v3 y la v2 en el repositorio |
 | H3 | **Dos mejoras con ID heredado:** `#tt-conecta-tabs` y `#tt-toggle-intro` | Convertir a clase `tt-` la primera vez que se toquen |
 | H4 | **Tamaño:** 1207 líneas (aviso a ~600) | Proponer mover los scripts fuera; decide Carlitos |
 | H5 | **Mejoras nuevas a documentar con su ficha:** `tt-titulo-marquesina` y «Elige tu santo» (`tt-santo-imagen`, `tt-santo-guardar`; 82 imágenes correlativas) | Comprobar que cada una tiene ficha |
 | H6 | **Antes de lanzar:** lo pegado en Avada → Custom CSS debe ser **idéntico** al archivo maestro, porque es lo que migra con la base de datos | Revisar el sello de versión |
-| H7 | **LiteSpeed:** estos textos van excluidos de la optimización de JavaScript: `data-tt-sel`, `tt-ep-js`, `tt-marq-js`, `tt-santo-js` (además de `/wp-json/tiritaito/`) | Si añades un script nuevo, anótalo para excluirlo |
+| H7 | **LiteSpeed:** hoy **no optimiza** JavaScript ni CSS (lo hace Avada), así que esas exclusiones no hacen falta ⚠️. Las marcas `tt-…-js` se mantienen por si algún día se activara | Si añades un script nuevo, ponle su marca `tt-…-js` |
+
+## 13. Rendimiento y Critical CSS (web publicada: Avada Classic 7.17.x, LiteSpeed Cache, Critical CSS activo)
+
+*Desde el 18 de diciembre la web está optimizada. Guía completa para el equipo: `RENDIMIENTO_Y_CACHE.md`.*
+
+**Antes de escribir**
+1. Si Avada lo hace de forma nativa, dilo y no escribas código.
+2. Pide el código actual que vas a sustituir y consérvalo: es la marcha atrás.
+
+**Entrega**
+3. Entrega el código **en claro**, para pegarlo en el campo del elemento Code Block. Nunca en el shortcode en modo texto.
+4. Nunca escribas base64 a mano. Solo si hay que editar el shortcode en modo texto: genéralo ejecutando el script de abajo, comprueba que al descodificarlo sale idéntico y entrégalo como archivo, junto a la versión legible.
+
+**Primer pintado (lo que se ve al abrir, sin bajar)**
+5. Lo principal se ve sin esperar a JavaScript. Nunca lo ocultes para mostrarlo después.
+6. **Regla 6 (aprobada):** el CSS que oculta o reserva espacio va en un `<style>` del mismo Code Block, no creado por el script. Lo decorativo sigue en `avada-custom-css.css`.
+7. Reserva hueco (ancho y alto, o aspect-ratio) a imágenes, vídeos y zonas que rellena el script.
+8. Sin animación de entrada en el elemento principal.
+9. Imagen principal: en el elemento Imagen, *Skip Lazy Loading* y *Fetch Priority High*; si es el fondo de un Container o una Columna, *Skip Lazy Loading* y regenerar Critical CSS. Una o dos por página; nunca en global. Si la imagen es de un tipo de contenido, se ajusta una vez en su Layout.
+
+**Scripts**
+10. IIFE, comprobar que el elemento existe, sin librerías externas ni jQuery.
+11. No des por aplicados los estilos de Avada: para medir tamaños usa `window` `load` o ResizeObserver. Lo que está muy abajo puede no estar dibujado todavía.
+12. Hay páginas en caché 1 hora: lo que dependa de la fecha o del azar se calcula en el navegador.
+13. Cada script lleva su marca `tt-...-js`.
+
+**Medios, iconos y letras**
+14. Audio y vídeo: `preload` en `none` o `metadata`. Sin autoplay.
+15. Iconos en SVG dentro del código, no clases de Font Awesome.
+16. No cargues letras ni pesos nuevos: ya están Yeah Papa y Poppins.
+
+**Se mantiene**
+17. Clases `tt-` con BEM, nunca ID; colores `var(--tt-*, valor)`; cortes 1024/768/480.
+
+**Cierre de cada entrega**
+18. Di dónde se pega, cómo volver atrás y qué páginas o tipos hay que regenerar en Critical CSS («Global Single Episodio», una página concreta…), y que se purgue LiteSpeed.
+19. Pide probar en ventana privada y móvil, y medir antes y después (saltos o CLS de 0,1 como máximo; lo principal no debe tardar más).
+
+**Script para el caso excepcional del base64** (requiere tener activada la ejecución de código en los ajustes de claude.ai)
+
+```python
+import base64
+codigo = open("codigo.html", encoding="utf-8").read()
+b64 = base64.b64encode(codigo.encode("utf-8")).decode("ascii")
+assert base64.b64decode(b64).decode("utf-8") == codigo
+open("codigo_base64.txt", "w").write(b64)
+```
 
 ---
 

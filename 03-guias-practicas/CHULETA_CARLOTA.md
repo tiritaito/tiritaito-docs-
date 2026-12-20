@@ -1,6 +1,6 @@
 # TIRITAITO.COM — Chuleta rápida de bocetos (Carlota)
 **Referencia compacta para las cuentas de bocetos — Proyecto 4 y Proyecto 6**
-*Destilada de `00_CORE.md`, `AVADA_BASE.md` y `AVADA_ELEMENTOS_Y_PATRONES.md` — 22 de septiembre de 2026, a raíz del estudio de consumo de uso de Claude · Sección 3 reescrita el 24 de septiembre de 2026: dibuja libre, la tabla queda como ayuda · Ampliada el 10 de octubre de 2026 con la Sección 7 (podcast y novenas) · Referencias actualizadas el 29 de noviembre de 2026* 
+*Destilada de `00_CORE.md`, `AVADA_BASE.md` y `AVADA_ELEMENTOS_Y_PATRONES.md` — 22 de septiembre de 2026, a raíz del estudio de consumo de uso de Claude · Sección 3 reescrita el 24 de septiembre de 2026: dibuja libre, la tabla queda como ayuda · Ampliada el 10 de octubre de 2026 con la Sección 7 (podcast y novenas) · Referencias actualizadas el 29 de noviembre de 2026 · Revisada el 18 de diciembre de 2026 tras la optimización de rendimiento (§1, §2 y §5)* 
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
 
@@ -31,7 +31,7 @@ Certeza tal como está en el documento de origen: ✅ confirmado · ⚠️ con u
 
 **Fondo siempre blanco puro — nunca modo oscuro.** Es identidad de marca, no una opción de tema.
 
-**Tipografía:** "Yeah Papa" en títulos, "Helvetica Neue" en cuerpo. ⚠️ "Yeah Papa" necesita un tamaño en px notablemente mayor que Helvetica Neue para el mismo peso visual — confirmado varias veces (ej.: un título se ajustó de 16px a 30px para verse con el mismo peso). Ten esto en cuenta al dibujar títulos: lo que "se ve bien" en px de una tipografía normal se queda pequeño en Yeah Papa. **Ojo, web nueva:** en Avada los títulos van en Yeah Papa y el texto en **Poppins** (decisión del 23 oct 2026, `AVADA_BASE.md` Sección 5); Helvetica Neue queda para la web vieja, los snippets y la app.
+**Tipografía:** en la web (Avada), **"Yeah Papa" en títulos y "Poppins" en el texto**; "Helvetica Neue" queda solo para los snippets y la app. ⚠️ "Yeah Papa" necesita un tamaño en px notablemente mayor que Helvetica Neue para el mismo peso visual — confirmado varias veces (ej.: un título se ajustó de 16px a 30px para verse con el mismo peso). Ten esto en cuenta al dibujar títulos: lo que "se ve bien" en px de una tipografía normal se queda pequeño en Yeah Papa. (Decisión del 23 oct 2026, `AVADA_BASE.md` Sección 5.) **No propongas letras ni pesos nuevos:** la familia de letra es identidad de marca y la deciden Carlitos y Hna C.
 
 **Geometría:** 25px es la firma visual de Tiritaito (cards, botones, contenedores grandes). 14px para inputs e items secundarios. 8px para badges e iconos pequeños. ✅ Dentro de Avada, la norma general decidida el 24 de septiembre de 2026 es **15px** — puedes usarlo con confianza en un boceto pensado para Avada; los 25/14/8px siguen siendo la referencia de la web vieja, los snippets ya construidos y la app.
 
@@ -39,14 +39,14 @@ Certeza tal como está en el documento de origen: ✅ confirmado · ⚠️ con u
 
 ## 2. Valores reales de Avada Global Options — no diseñes "a ciegas"
 
-*Fuente: `avada-global-options.json` (última actualización conocida: 14 agosto 2026). El boceto tiene que parecerse a la web real, no a lo que "en teoría" debería verse.*
+*Fuente: `avada-global-options.json` (export del 14 agosto 2026, anterior al lanzamiento y a la optimización de diciembre: para lo vigente manda `AVADA_BASE.md` §4). El boceto tiene que parecerse a la web real, no a lo que "en teoría" debería verse.*
 
 | Ajuste | Valor real |
 |---|---|
 | Ancho del sitio | Wide, **1200px** |
 | Breakpoints | ~**1024px** (tablet/Medium) y **480px** (móvil/Small) |
-| El texto se reduce solo en pantallas pequeñas | Sí — Sensitivity 0.30 |
-| Radio de botón | El export dice **10px** en las 4 esquinas — ⚠️ contradice la nota de que se corrigió a 25px. No está resuelto cuál manda; si dibujas botones, pregunta antes de fijarlo en el boceto |
+| El texto se reduce solo en pantallas pequeñas | **No por sensibilidad (hoy 0):** los tamaños son fluidos (`clamp`) y crecen con el ancho de pantalla (`AVADA_BASE.md` §5) |
+| Radio de botón | La norma en Avada es **15px** (`--tt-r-web`). El export antiguo decía 10px en Toggles y Forms: pendiente de alinear. Dibuja con 15px |
 | Lightbox (clic para ampliar imagen/vídeo) | Fondo Metro White, opacidad 0.90, con flechas |
 | Portfolio | ❌ Desactivado — no lo cuentes como recurso disponible |
 | Colores 9–13 (`--tt-red-bg`, `--tt-txt3`, `--tt-green`, `--tt-orange`, `--tt-alert`) | 🔲 Todavía sin cargar en el panel de Avada — puedes usarlos en el boceto (son parte de la marca), pero avisa de que hay que cargarlos antes de que Álvaro pueda usarlos como color de Avada |
@@ -100,6 +100,7 @@ Si un efecto no aparece aquí, dibújalo igual — no es tu trabajo confirmar si
 - **Ninguna sección debe ocupar la pantalla completa por defecto** — ni en la home ni en el resto de páginas — salvo que haya una razón explícita para ello. Cada sección ocupa lo que su contenido necesita.
 - **Unidad dentro de la diversidad:** cuando una página agrupa contenido de naturaleza distinta (ej. Tiritaito: Music, Rincón de Nico, Charlas de la Biblia, Ejército de Intercesores), cada pieza puede tener tono propio, pero el patrón de presentación debe sentirse igual.
 - **Siempre dos vistas mínimo en el boceto:** escritorio y móvil.
+- **La web está optimizada para cargar rápido** (desde el 18 dic). Al dibujar la parte de arriba de una página: **una sola imagen principal**, sin vídeo pesado ni animación de entrada en lo primero que se ve, y sin letras nuevas. Reserva hueco a imágenes y vídeos para que la página no salte. No hace falta que lo resuelvas tú: Álvaro lo aplica al construir (`RENDIMIENTO_Y_CACHE.md`).
 - Genera el boceto como archivo HTML autocontenido con la paleta real — nunca el modo rápido de visualización del chat (tiene su propio sistema de diseño, con tipografías limitadas y modo oscuro automático, y no representa la marca real).
 
 ---

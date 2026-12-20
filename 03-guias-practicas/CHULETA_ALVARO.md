@@ -1,6 +1,6 @@
 # TIRITAITO.COM — Chuleta rápida de construcción (Álvaro)
 **Referencia compacta para las cuentas ligeras de construcción — Proyecto 3 y Proyecto 7**
-*Destilada de `00_CORE.md`, `04_ENTORNO_LOCAL.md`, `AVADA_BASE.md`, `AVADA_ELEMENTOS_Y_PATRONES.md` y `SISTEMAS_ACF.md` — 22 de septiembre de 2026, a raíz del estudio de consumo de uso de Claude · Sección 7 reescrita el 24 de septiembre de 2026 con el sistema de código en Avada (Proyecto 11) · Ampliada el 10 de octubre de 2026 con la Sección 12 (podcast y novenas) · Referencias actualizadas y Sección 13 (lanzamiento) añadida el 29 de noviembre de 2026*
+*Destilada de `00_CORE.md`, `04_ENTORNO_LOCAL.md`, `AVADA_BASE.md`, `AVADA_ELEMENTOS_Y_PATRONES.md` y `SISTEMAS_ACF.md` — 22 de septiembre de 2026, a raíz del estudio de consumo de uso de Claude · Sección 7 reescrita el 24 de septiembre de 2026 con el sistema de código en Avada (Proyecto 11) · Ampliada el 10 de octubre de 2026 con la Sección 12 (podcast y novenas) · Referencias actualizadas y Sección 13 (lanzamiento) añadida el 29 de noviembre de 2026 · **Revisión parcial del 18 de diciembre de 2026:** §1 (caché), §6 (rendimiento), §13 (el lanzamiento ya ocurrió) y §14 nueva (rendimiento y Critical CSS). Endpoints, datos y tipografía de otras secciones pueden estar anteriores a la app v2-15: para eso manda `00_CORE.md` §3 y §4*
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
 
@@ -20,11 +20,11 @@ Cada dato lleva su nivel de certeza tal como está en el documento de origen: �
 
 | Componente | Detalle |
 |---|---|
-| Hosting (producción) | Raiola Networks — bloquea `/wp-admin/` a usuarios no logados |
+| Hosting (producción) | Raiola Networks — bloquea `/wp-admin/` a usuarios no logados. La web publicada es `https://www.tiritaito.com/` (en la raíz; la API, `https://www.tiritaito.com/wp-json`). Carlitos tiene acceso a cPanel |
 | CMS | WordPress + Avada Live Builder |
 | Entorno de trabajo | **Local by Flywheel**, dominio **`tiritaito-real.local`** — ⚠️ instalado en la **raíz**, sin `/blog/` como producción. Nunca intentes alinearlo con producción vía Ajustes → Generales: provoca un bucle de redirecciones y rompe los estilos. Si hace falta corregir algo, usa WP-CLI (botón "Open Site Shell" en Local) |
 | Plugin de código | Code Snippets (free) — solo tipos **PHP** y **HTML**, nunca JS/CSS separados |
-| Caché | LiteSpeed Cache — excluir `/blog/wp-json/tiritaito/` (en producción) |
+| Caché | ✅ **LiteSpeed Cache 7.9.5 activo** (16 dic): páginas 1 hora; «Conecta cada día» y `/wp-json/tiritaito/` no se guardan; móvil activa (18 dic). Se purga solo a las 00:30 y al publicar desde la app. **No tocar sus ajustes.** Ver §14 |
 | ACF Pro / FileBird Pro | Incluidos gratis con la licencia de Avada |
 | SSL en Local | Se genera solo, pero necesita "Trust" manual en la pestaña SSL del sitio — si no, puede romper en silencio las respuestas de la API |
 
@@ -173,7 +173,7 @@ Endpoint dedicado `tiritaito/v1/novedades` — **nunca** `/wp/v2/posts`.
 | Responsive Typography | Sensitivity **0.30**, Factor **1.50** — el texto SÍ se reduce solo en pantallas pequeñas |
 | Radio de botón | El export (14 agosto) todavía dice 10px en las 4 esquinas. Ya no es una contradicción: la norma de Avada, decidida el 24/09/2026, es **15px** (`--tt-r-web`) — este campo está pendiente de alinearse a ese valor |
 | Lightbox | Skin **Metro White**, opacidad **0.90**, flechas On, deeplinking On, autoplay Off |
-| Rendimiento | Video Facade **On**, Offscreen Rendering **On**, Font Face Rendering **Swap**, fuentes **no** en CDN de Google (⚠️ el export dice `gfonts_load_method: cdn` — contradice esto último; no lo des por hecho sin comprobar) |
+| Rendimiento | Video Facade **On**, Offscreen Rendering **On**, Font Face Rendering **Swap**, Critical CSS **On**, Video Preloading **None** (global), Block Styles **Off**, umbral de imagen grande **1920**. Valores completos y marcha atrás: `AVADA_BASE.md` §4.1. ⚠️ El export antiguo dice `gfonts_load_method: cdn`: comprobar en el navegador que las letras vienen de `tiritaito.com` |
 | Portfolio | ❌ Desactivado, confirmado — no lo reactives sin una decisión de equipo |
 | Custom CSS global | Ya NO vive solo aquí: desde el 24/09/2026 el archivo que manda es `03-guias-practicas/avada-custom-css.css` (lo maneja Proyecto 11) — este export queda solo como fotografía histórica de ese campo |
 
@@ -297,7 +297,9 @@ if (document.getElementById('mi-modulo-root')) {
   
 ---
 
-## 13. Lanzamiento (temporal, hasta que se lance la web nueva)
+## 13. Lanzamiento (ya ocurrido el 9 de diciembre de 2026; se deja como referencia)
+
+⚠️ **La web nueva está publicada.** Lo que sigue describe cómo se preparó. Qué pasó y qué falta: `LANZAMIENTO_WEB_NUEVA.md`. Los puntos sobre «Disable Code Block Encoding», el CSS pegado y los datos de ejemplo de Avada siguen vigentes como comprobaciones.
 
 El lanzamiento es una **jornada única** (retirada de la web vieja, ensayo en `staging.`, promoción el mismo día si sale bien). El plan completo está en `INVESTIGACION_MIGRACION_LANZAMIENTO.md`; esto es lo tuyo:
 - **Prepara Local con `PREPARAR_MIGRACION_LOCAL.md`:** limpiar contenido de prueba y plugins sobrantes, auditar Code Blocks con `audit-code-blocks.php` (solo lectura), clonar el sitio y generar los **dos SQL** (`staging.tiritaito.com` y `www.tiritaito.com`).
@@ -306,6 +308,45 @@ El lanzamiento es una **jornada única** (retirada de la web vieja, ensayo en `s
 - **Limpia el relleno de Global Options:** mapa de Brooklyn, teléfono y email de ejemplo, copyright de Avada, slugs traducidos de Portfolio y FAQ, favicon.
 - **Prefijos de URL** (propuesta aprobada): `/episodio/`, `/temporada/`, `/cancion/`, `/viacrucis/`, `/video-seminario/` y categorías `/categoria-musica/`, `/categoria-viacrucis/`, `/categoria-seminario/`; se aplican antes de lanzar.
 - Si algo del plan no cuadra con lo que ves en Local, dilo: lo probado en Local manda sobre lo escrito.
+
+---
+
+## 14. Rendimiento y Critical CSS (web publicada: Avada Classic 7.17.x, LiteSpeed Cache, Critical CSS activo)
+
+*Guía completa para el equipo: `RENDIMIENTO_Y_CACHE.md`. Ajustes y marcha atrás: `AVADA_BASE.md` §4.*
+
+**Qué hay**
+- **Critical CSS** (los estilos mínimos para pintar lo primero que se ve) se genera por página y por tipo de contenido («Global Single Episodio», «Global Single Seminario»…), en Avada → Maintenance → Critical CSS. Lo que no está generado funciona como antes.
+- **LiteSpeed Cache** guarda las páginas 1 hora (Conecta no). Se purga solo a las 00:30 y al publicar desde la app. La caché para móviles está activa.
+
+**Cuándo regenerar Critical CSS**
+
+Critical CSS son estilos (el aspecto), no el contenido. **No hace falta regenerar cada vez que se edita una página o entrada.**
+- **No regenerar:** cambiar textos, enlaces, audios, el contenido del día o poner otra foto (salvo la imagen principal de arriba si lleva Skip Lazy Loading: esa sí).
+- **Regenerar esa página o ese tipo:** añadir, quitar o mover un elemento o contenedor de la primera pantalla; cambiar su aspecto (colores, tamaños, fondos, márgenes); cambiar el Layout de un tipo de contenido; cambiar la imagen principal de arriba si lleva Skip Lazy Loading.
+- **Regenerar todas:** cabecera, menú, pie, colores, letras o botones globales, CSS general, actualización de Avada.
+- **Página nueva o duplicada:** al terminarla, generarla.
+
+**Cómo:** Avada → Maintenance → Critical CSS → buscar la página → Regenerate (o marcar varias y regenerarlas a la vez) → esperar sin cerrar la pestaña → LiteSpeed: Purgar todo → mirar en ventana privada y móvil.
+
+**Quién:** quien cambie el aspecto, al terminar. **Red de seguridad (propuesta):** regenerar todas el primer lunes de cada mes y tras cada actualización.
+
+**Al construir**
+- Imagen principal de arriba: en el elemento Imagen, Skip Lazy Loading y Fetch Priority High; si es el fondo de un Container o una Columna, Skip Lazy Loading y después regenerar Critical CSS. Una o dos por página; nunca en global. Si la imagen es de un tipo de contenido, se ajusta una vez en su Layout.
+- Dar tamaño reservado a imágenes, vídeos y zonas dinámicas, para que no salte la página.
+- Sin animación de entrada en el elemento principal.
+- Vídeos propios: Video Preloading se deja en None (global) y los vídeos van ligeros. Fotos de 1920 píxeles de ancho como máximo.
+- Código: lo entrega Proyecto 11. Se pega en claro en el campo del elemento Code Block, nunca en el shortcode en modo texto, y antes se guarda el contenido actual.
+- Contenido que depende de la fecha en una página con caché: pedir a Proyecto 11 que lo calcule en el navegador, o excluir la página de la caché.
+
+**No hacer**
+- Performance Wizard (nunca el paso «Elements») y «Run Element Scan».
+- Ajustes que escriben en `.htaccess` (caché del navegador, compresión Gzip…) sin copiar antes ese archivo desde cPanel.
+- Cambiar otros ajustes de Performance sin export saneado y sin anotar el valor anterior.
+- Cambiar letras.
+- Actualizar Avada, WordPress o plugins sin avisar al equipo y sin seguir la guía de actualizaciones.
+
+**Siempre:** decir cómo volver atrás. Documentación de Avada: `classic.avada.com` (`avada.com` describe Avada One, que no usamos).
 
 ---
 
