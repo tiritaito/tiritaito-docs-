@@ -167,6 +167,7 @@ Cada vídeo es una ficha. **YouTube manda**: se trabaja en las playlists.
 | **Privados** | `_tt_vid_area`, `_tt_vid_playlists`, `_tt_vid_retirada`, `_tt_vid_vaciada`, `_tt_vid_playlist` · `tt_video_importador_filas`, `_log` |
 | **Clave** | `TT_YT_API_KEY` en `wp-config.php`, propia de cada sitio |
 | **Semáforo** | `GET /tiritaito/v1/videos/estado` |
+| **Visitas** | `tt-video-vistas.php` v1.0 · diario 05:45 · Herramientas → Vídeos — Visitas · casilla `vid_vistas` (Número), solo `cancion` |
 
 **Títulos:** en Música, Vía Crucis y Lenguas se quitan las marcas y la autora (que va a `vid_autora`). Seminarios: «Mes Año». Se limpian las áreas de `tt_vid_areas_titulo_limpio()`; el área va en minúscula (`musica`, `viacrucis`, `lenguas`).
 
@@ -175,6 +176,15 @@ Cada vídeo es una ficha. **YouTube manda**: se trabaja en las playlists.
 - Una playlist privada da error.
 - Error 153: no suprimir la cabecera `Referer`.
 - Si fuera a retirar más del 20 %, se detiene.
+
+**Canciones más escuchadas (portada de Tiritaito Music):**
+- ✅ El bloque muestra las 5 más escuchadas según el total histórico de YouTube.
+- Post Cards: *Order By* = Custom Field, nombre `vid_vistas`, tipo numérico, descendente.
+- Se actualiza solo a las 05:45. 🔲 Primera ejecución automática sin confirmar.
+- Borradores y canciones fuera de la playlist principal valen 0. Un dato sin refrescar 25 días pasa a 0.
+- No calcular métricas propias (por ejemplo, «visitas del mes»): la política de YouTube lo prohíbe.
+- ⚠️ Abierto: no está claro si YouTube considera un «top 5» una clasificación que exige auditoría.
+- **Marcha atrás:** restaurar el *Order By* anterior · botón «Poner todas a 0» · desactivar el snippet.
 
 **Avada:**
 - Pestañas: Post Cards con *Show Filters* y *Number of Posts* = `-1` (con carrusel no hay filtros).
@@ -383,7 +393,7 @@ Cada vídeo es una ficha. **YouTube manda**: se trabaja en las playlists.
 | Tema | Estado y qué hacer |
 |---|---|
 | **Prefijos de URL** | 🔲 Sin confirmar que se aplicaran `/episodio/`, `/temporada/`, `/cancion/`, `/viacrucis/`, `/video-seminario/`, `/categoria-musica/`, `/categoria-viacrucis/`, `/categoria-seminario/`. Mirar una dirección real. **Si no están, no cambiarlos sin preparar redirecciones:** los enlaces ya compartidos se romperían |
-| **Tareas programadas** | Podcast 04:30, vídeos 05:15, Misa cada hora, Salmo cada hora y 00:05, **limpieza de archivos 03:30**. Usan WP-Cron. Se quitó `DISABLE_WP_CRON` (según Carlitos). 🔲 Confirmar el resultado de la primera noche. Zona horaria `Europe/Madrid` 🔲. Si no salen a su hora, añadir un cron de cPanel |
+| **Tareas programadas** | Podcast 04:30, vídeos 05:15, visitas de canciones 05:45, Misa cada hora, Salmo cada hora y 00:05, **limpieza de archivos 03:30**. Usan WP-Cron. Se quitó `DISABLE_WP_CRON` (según Carlitos). 🔲 Confirmar el resultado de la primera noche. Zona horaria `Europe/Madrid` 🔲. Si no salen a su hora, añadir un cron de cPanel |
 | **Claves** | ✅ Clave de escritura renovada · el PUK está en el snippet · 🔲 clave de YouTube de producción |
 | **Límite de PHP** | 🔲 `max_execution_time` probablemente sigue en 30; los importadores usan tandas de 25 s. Conviene 300. Aparte, el límite de subida (hoy en 30) está en investigación |
 | **Versión de importadores** | 🔲 Confirmar vídeos v1.3 y podcast v1.2. Una anterior volvería a ensuciar los títulos |
