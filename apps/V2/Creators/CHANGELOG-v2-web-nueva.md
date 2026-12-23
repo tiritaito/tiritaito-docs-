@@ -1,3 +1,47 @@
+## v2-15 — 2026-12-17
+
+✅ Papa León: tarjeta propia en Inicio («Papa León», no dentro de Portada). Abre una
+   sección con dos bloques, «Apartado 1» y «Apartado 2» (el 2, opcional). Cada uno:
+   imagen, título (texto libre, máx. 200), texto (con saltos de línea) y enlace, más
+   «Vaciar este apartado» con confirmación
+✅ Contrato (traspaso del 17 dic 2026): `GET /tiritaito/v1/papa` → `{id, entrada, imagen,
+   titulo, texto, enlace, imagen_2, titulo_2, texto_2, enlace_2}`; `PUT` con cualquiera de
+   esas ocho claves → `{ok, item}`. Al guardar solo se mandan los campos modificados;
+   `""` quita, sin la clave no se toca. La imagen viaja como dirección (la de `/subir`)
+✅ Imagen: mismo selector y subida por `/subir` con barra de progreso (XHR) que Novedades
+✅ Errores: los 400 y 404 se muestran con el texto del servidor; los 500 («No encuentro…»,
+   «No se pudo…») añaden «Avisa al equipo técnico.» y no se reintentan solos; una clave
+   en `rechazadas` se trata como error; 401 y 429 como en el resto de la app
+✅ Decisiones mías, no pedidas: las imágenes se suben al pulsar «Publicar cambios», no al
+   elegirlas (si se cancela, no queda un archivo suelto en la Biblioteca); si la subida
+   va bien y el guardado falla, el reintento no vuelve a subir; el enlace lo valida el
+   servidor (la app no lo filtra antes, para que su 400 se vea); campos y botones
+   desactivados hasta leer lo publicado; reabrir la pantalla no pisa lo que se esté
+   escribiendo; una línea de estado muestra lo publicado ahora («Apartado 1: «…» ·
+   Apartado 2: vacío»); si el servidor aún no tiene la ruta, la app lo dice y no deja
+   editar; «Reintentar» (manual) si falla la lectura
+✅ `sw.js`: VERSION v2-15. Pie: v2-15
+▪️ No tocado: acceso con clave, Conecta, Portada, Seminarios, Eventos, Novedades,
+   Biblioteca, Ayuda (no se añadió pregunta nueva: no estaba en el traspaso), `/datos`
+⚠️ Entregada como `index.html` completo y como script de parche (`parche-v2-15.py`). El
+   `index.html` v2-14 no estaba en disco: se reconstruyó desde la base de conocimiento y se le
+   aplicó el parche. No se pudo comparar byte a byte con el archivo real: antes del commit,
+   `git diff` sobre `index.html` debe mostrar SOLO lo de la v2-15 (tarjeta, sección, código
+   15i, tres líneas de `cambiarPagina`, pie). Si aparece algo más, usar el script sobre el
+   archivo del repositorio (para en seco si un anclaje no coincide) y guardar copias `.bak`
+⚠️ Verificado en el sandbox: `node --check` y 43 comprobaciones con jsdom (servidor
+   SIMULADO): lectura, solo campos cambiados, imagen nueva/quitada, apartado 2 con `_2`,
+   400/500/rechazadas, reintento sin repetir subida, fallo de subida, vaciar un apartado sin
+   tocar el otro, reabrir sin pisar, ruta inexistente y respuesta inesperada. NO verificado
+   en navegador ni en móvil real
+⚠️ El PHP de P2 no estaba en la base de conocimiento: el contrato se tomó del traspaso, no
+   del código. No se da nada por aplicado en el servidor
+🔲 Pruebas del traspaso, con la ficha pública (copiar antes el texto y la imagen de la
+   Novena de Navidad y restaurarlos): leer · cambiar título · cambiar y quitar imagen ·
+   enlace sin http (400) · clave inventada (401) · apartado 2 vacío y mirar la web
+🔲 Sin confirmar: iPhone (instalación y selector de imagen); que la web oculte el apartado 2
+   vacío (lo dijo Carlitos, sin probar)
+
 ## v2-14 — 2026-12-13
 
 ✅ Eventos (The Events Calendar): la tarjeta «Eventos» de Inicio deja de estar
