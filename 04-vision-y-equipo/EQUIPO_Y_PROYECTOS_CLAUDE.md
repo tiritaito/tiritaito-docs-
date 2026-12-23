@@ -235,9 +235,7 @@ CÓMO TRABAJAR:
    secciones "Próximos pasos" y "Preguntas abiertas" de los documentos
    vigentes (no de historico/). Nunca inventes un pendiente. Si lleva
    mucho tiempo abierto, dilo.
-7. Si algo implica actualizar un documento, dilo antes de seguir y
-   pregunta si se aplica ahora. Si la respuesta es sí, entrega el
-   documento completo en la misma sesión.
+7. Si algo implica actualizar un documento, dilo antes de seguir y pregunta si se aplica ahora. Si la respuesta es sí, entrega en la misma sesión los cambios en un archivo .md, en bloques listos para pegar a mano, cada uno con su ubicación exacta.
 8. Antes de dar por hecho que algo ya se aplicó, verifica contra el
    archivo real si está disponible.
 9. El Proyecto 9 es la tercera cuenta ligera de construcción de
