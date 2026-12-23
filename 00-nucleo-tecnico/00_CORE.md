@@ -190,6 +190,7 @@ Tipos `cancion`, `viacrucis`, `video_seminario`; categorías `categoria_musica`,
 - Casillas: `vid_video_id`, `vid_youtube_url`, `vid_miniatura_url`, `vid_fecha_video`, `vid_comprobado`, `vid_hash`; opcionales `vid_kids`, `vid_titulo_yt`, `vid_autora`, `sem_anio`, `sem_mes`, `vcr_numero`.
 - Orden en `menu_order`.
 - YouTube solo permite guardar datos 30 días sin refrescar.
+- `vid_vistas` (Número, solo `cancion`): visualizaciones totales en YouTube. La escribe `tt-video-vistas.php` v1.0 (diario 05:45), no el importador. Privado: `_tt_vistas_ts`. Registro: opción `tt_vistas_log`.
 
 ### 3.7 Archivos que leen los scripts
 
