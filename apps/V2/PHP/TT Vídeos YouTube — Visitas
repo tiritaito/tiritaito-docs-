@@ -1,0 +1,194 @@
+/**
+ * TT Vídeos YouTube — Visitas · v1.0 · diciembre 2026
+ *
+ * QUÉ HACE
+ *   Una vez al día (05:45, después del importador de las 05:15) lee en YouTube las visualizaciones
+ *   totales de cada ficha `cancion` y las guarda en la casilla numérica `vid_vistas`.
+ *   Avada ordena por esa casilla para mostrar «las más escuchadas».
+ *
+ * NECESITA
+ *   - El snippet del importador de vídeos (tt-video-importador.php v1.3) ACTIVO: usa sus funciones y su clave.
+ *   - La casilla ACF `vid_vistas`, tipo NÚMERO, en el grupo «TT — Vídeo YouTube».
+ *
+ * REGLAS
+ *   - No modifica el importador ni ningún otro dato de las fichas.
+ *   - Canciones en borrador, papelera o fuera de la playlist principal: valor 0.
+ *   - Dato que no se puede refrescar en 25 días: pasa a 0 (YouTube permite guardarlo 30 como máximo).
+ *
+ * INSTALAR (Code Snippets): tipo PHP · «Run snippet everywhere» · pegar SIN la etiqueta <?php.
+ * Pantalla: Herramientas → «Vídeos — Visitas».
+ */
+if ( ! function_exists( 'tt_vistas_actualizar' ) ) {
+
+function tt_vistas_problema() {
+	foreach ( array( 'tt_vid_db_mapa', 'tt_vid_videos_list', 'tt_vid_uf', 'tt_vid_campos_acf', 'tt_vid_filas' ) as $fn ) {
+		if ( ! function_exists( $fn ) ) {
+			return 'El snippet del importador de vídeos no está activo.';
+		}
+	}
+	if ( ! post_type_exists( 'cancion' ) ) {
+		return 'No existe el tipo de contenido «cancion».';
+	}
+	$campos = tt_vid_campos_acf( true );
+	if ( ! isset( $campos['vid_vistas'] ) || 'number' !== $campos['vid_vistas']['type'] ) {
+		return 'Falta la casilla «vid_vistas» de tipo Número.';
+	}
+	return '';
+}
+
+/** Playlists principales de música: las filas que NO crean categoría («Tiritaito Music»). */
+function tt_vistas_principales() {
+	$ids = array();
+	foreach ( tt_vid_filas() as $f ) {
+		if ( 'musica' === $f['area'] && empty( $f['crea_cat'] ) && '' !== $f['id'] ) {
+			$ids[] = $f['id'];
+		}
+	}
+	return $ids;
+}
+
+/** Escribe solo si cambia. Devuelve 1 si escribió. */
+function tt_vistas_poner( $post_id, $valor ) {
+	if ( (string) get_post_meta( $post_id, 'vid_vistas', true ) === (string) $valor ) {
+		return 0;
+	}
+	tt_vid_uf( 'vid_vistas', (int) $valor, $post_id );
+	return 1;
+}
+
+function tt_vistas_registrar( $ok, $mensaje ) {
+	$l = get_option( 'tt_vistas_log' );
+	$l = is_array( $l ) ? $l : array();
+	$l['fin']     = time();
+	$l['ok']      = $ok;
+	$l['mensaje'] = $mensaje;
+	if ( $ok ) {
+		$l['ultimo_ok'] = time();
+	}
+	update_option( 'tt_vistas_log', $l, false );
+	return $mensaje;
+}
+
+function tt_vistas_actualizar() {
+	$problema = tt_vistas_problema();
+	if ( '' !== $problema ) {
+		return tt_vistas_registrar( false, $problema );
+	}
+	$principales = tt_vistas_principales();
+	$activas     = array();
+	$escritas    = 0;
+	foreach ( tt_vid_db_mapa( 'cancion' ) as $vid => $m ) {
+		$listas = get_post_meta( $m['id'], '_tt_vid_playlists', true );
+		$dentro = ! $principales || ! is_array( $listas ) || ! $listas || array_intersect( $listas, $principales );
+		if ( 'publish' === $m['estado'] && $dentro ) {
+			$activas[ $vid ] = $m['id'];
+		} else {
+			$escritas += tt_vistas_poner( $m['id'], 0 );
+			delete_post_meta( $m['id'], '_tt_vistas_ts' );
+		}
+	}
+	if ( ! $activas ) {
+		return tt_vistas_registrar( false, 'No hay canciones publicadas que actualizar.' );
+	}
+	$r      = tt_vid_videos_list( array_keys( $activas ), 'statistics' ); // 1 unidad por 50 vídeos
+	$leidas = 0;
+	foreach ( $activas as $vid => $id ) {
+		if ( isset( $r['items'][ $vid ]['statistics']['viewCount'] ) ) {
+			$escritas += tt_vistas_poner( $id, (int) $r['items'][ $vid ]['statistics']['viewCount'] );
+			update_post_meta( $id, '_tt_vistas_ts', time() );
+			$leidas++;
+		} elseif ( time() - (int) get_post_meta( $id, '_tt_vistas_ts', true ) >= 25 * DAY_IN_SECONDS ) {
+			$escritas += tt_vistas_poner( $id, 0 ); // nunca leída o caducada
+		}
+	}
+	$ok  = $r['ok'] && $leidas > 0;
+	$msg = sprintf( '%d de %d canciones leídas, %d valores cambiados.', $leidas, count( $activas ), $escritas );
+	if ( ! $r['ok'] ) {
+		$msg .= ' Error de YouTube: ' . $r['error'];
+	}
+	return tt_vistas_registrar( $ok, $msg );
+}
+
+/** Para retirar este sistema: deja todas las visitas a 0 (no conserva datos de YouTube). */
+function tt_vistas_vaciar() {
+	$problema = tt_vistas_problema();
+	if ( '' !== $problema ) {
+		return $problema;
+	}
+	$n = 0;
+	foreach ( tt_vid_db_mapa( 'cancion' ) as $m ) {
+		$n += tt_vistas_poner( $m['id'], 0 );
+		delete_post_meta( $m['id'], '_tt_vistas_ts' );
+	}
+	return $n . ' fichas puestas a 0. Desactiva ahora el snippet para que no se vuelvan a rellenar.';
+}
+
+/* Tarea diaria */
+add_action( 'tt_vistas_diaria', 'tt_vistas_actualizar' );
+function tt_vistas_programar() {
+	if ( wp_next_scheduled( 'tt_vistas_diaria' ) ) {
+		return;
+	}
+	$d = new DateTime( 'today 05:45', wp_timezone() );
+	if ( $d->getTimestamp() <= time() ) {
+		$d->modify( '+1 day' );
+	}
+	wp_schedule_event( $d->getTimestamp(), 'daily', 'tt_vistas_diaria' );
+}
+if ( did_action( 'init' ) ) {
+	tt_vistas_programar();
+} else {
+	add_action( 'init', 'tt_vistas_programar' );
+}
+
+/* Aviso si lleva más de 10 días sin funcionar */
+add_action( 'admin_notices', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$l = get_option( 'tt_vistas_log' );
+	if ( ! is_array( $l ) || ! empty( $l['ok'] ) ) {
+		return;
+	}
+	if ( time() - (int) ( isset( $l['ultimo_ok'] ) ? $l['ultimo_ok'] : 0 ) >= 10 * DAY_IN_SECONDS ) {
+		echo '<div class="notice notice-warning"><p><strong>Visitas de canciones:</strong> ' . esc_html( $l['mensaje'] )
+			. ' <a href="' . esc_url( admin_url( 'tools.php?page=tt-video-vistas' ) ) . '">Revisar</a></p></div>';
+	}
+} );
+
+/* Pantalla */
+add_action( 'admin_menu', function () {
+	add_management_page( 'Vídeos — Visitas', 'Vídeos — Visitas', 'manage_options', 'tt-video-vistas', 'tt_vistas_pagina' );
+} );
+
+function tt_vistas_pagina() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$msg = '';
+	if ( isset( $_POST['tt_vistas_accion'] ) ) {
+		check_admin_referer( 'tt_vistas' );
+		$msg = 'vaciar' === $_POST['tt_vistas_accion'] ? tt_vistas_vaciar() : tt_vistas_actualizar();
+	}
+	$l = get_option( 'tt_vistas_log' );
+	echo '<div class="wrap"><h1>Vídeos — Visitas</h1>';
+	if ( $msg ) {
+		echo '<div class="notice notice-info"><p>' . esc_html( $msg ) . '</p></div>';
+	}
+	if ( is_array( $l ) ) {
+		echo '<p>Última ejecución: ' . esc_html( wp_date( 'd/m/Y H:i', (int) $l['fin'] ) ) . ' · ' . ( $l['ok'] ? '✅ ' : '❌ ' ) . esc_html( $l['mensaje'] ) . '</p>';
+	}
+	echo '<form method="post">';
+	wp_nonce_field( 'tt_vistas' );
+	echo '<button class="button button-primary" name="tt_vistas_accion" value="actualizar">Actualizar ahora</button> ';
+	echo '<button class="button" name="tt_vistas_accion" value="vaciar">Poner todas a 0 (solo para retirar este sistema)</button></form>';
+	$top = get_posts( array( 'post_type' => 'cancion', 'post_status' => 'publish', 'numberposts' => 10,
+		'meta_key' => 'vid_vistas', 'orderby' => 'meta_value_num', 'order' => 'DESC' ) );
+	echo '<h2>Las 10 más escuchadas</h2><ol>';
+	foreach ( $top as $p ) {
+		echo '<li>' . esc_html( get_the_title( $p ) ) . ' — ' . (int) get_post_meta( $p->ID, 'vid_vistas', true ) . '</li>';
+	}
+	echo '</ol></div>';
+}
+
+} // fin del bloque tt_vistas_actualizar
