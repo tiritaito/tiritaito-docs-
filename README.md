@@ -60,6 +60,7 @@ tiritaito-docs/
 │           ├── tt-cache-api.php     (NUEVO: protege la API de la caché; 🔲 confirmar que está en el repositorio)
 │           ├── tt-podcast-importador.php
 │           ├── tt-video-importador.php
+│           ├── tt-video-vistas.php          (visitas de las canciones: «más escuchadas»)
 │           ├── tt-sem-tipo-automatico.php
 │           ├── tt-misa-lecturas.php
 │           ├── tt-salmo-del-dia.php
