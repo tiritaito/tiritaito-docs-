@@ -1,3 +1,24 @@
+## v2-16 — 2026-12-23
+
+✅ Botón «Actualizar podcast y vídeos» en Inicio, debajo de las tarjetas: confirmación,
+   avance «3 de 12 · nombre», botón desactivado y aviso «No cierres la app»
+✅ Contrato (traspaso del 23 dic 2026): `GET` y `POST /tiritaito/v1/actualizar`, un paso cada
+   vez; `pendiente` se repite (máx. 20) sumando cifras; `ocupado` espera 20 s (máx. 3);
+   `finalizar` se llama al acabar aunque falle algún paso; sin respuesta en 90 s no se reintenta
+✅ Resumen por canal y área (nuevos, cambiados, retirados) con sus avisos
+✅ Ayuda: pregunta «¿Para qué sirve Actualizar podcast y vídeos?»
+✅ Decisiones mías, no pedidas: con 401, 403 o 429 se detiene todo y NO se llama a
+   `finalizar` (esa petición tampoco entraría); un 502/504 o un corte de red se trata como
+   el 500; si tras 20 repeticiones sigue `pendiente`, se avisa de que vuelva a pulsar
+✅ `sw.js`: VERSION v2-16, archivo completo (la copia recibida de la v2-15 tenía 3 líneas).
+   Pie: v2-16
+▪️ No tocado: acceso, Conecta, Portada, Seminarios, Eventos, Papa León, Biblioteca
+⚠️ Verificado en el sandbox: `node --check`, IDs, balance de etiquetas y jsdom con servidor
+   SIMULADO (pendiente, ocupado, 500, frenado, 404, 429). NO probado: navegador, móvil,
+   iPhone, espera real de 90 s ni el servidor real
+⚠️ `tt-actualizar-ahora.php` no estaba disponible: contrato tomado del traspaso, no del código
+🔲 Pruebas del punto 7 del traspaso
+
 ## v2-15 — 2026-12-17
 
 ✅ Papa León: tarjeta propia en Inicio («Papa León», no dentro de Portada). Abre una
