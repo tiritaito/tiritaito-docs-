@@ -1,6 +1,6 @@
 # TIRITAITO.COM — Contexto maestro
 **Datos, rutas y normas de código de la web publicada**
-*Actualizado el 18 de diciembre de 2026, tras la optimización de rendimiento (15 a 18 dic): LiteSpeed Cache, Critical CSS y ajustes de Avada. App Creators **v2-15 publicada y PHP de Papa León desplegado** (confirmado por Carlitos el 18 dic)*
+*Actualizado el 24 de diciembre de 2026: App Creators **v2-16** con el botón «Actualizar podcast y vídeos». Rendimiento: estado del 18 de diciembre (LiteSpeed Cache, Critical CSS y ajustes de Avada)*
 *Leer con: `04_ENTORNO_LOCAL.md` (copia de Local) · `TIRITAITO_FOR_CREATORS_VERSIONS.md` (app) · `AVADA_BASE.md` §5 (tipografía) · `RENDIMIENTO_Y_CACHE.md` (guía de caché y Critical CSS; documento nuevo propuesto en `03-guias-practicas/`)*
 
 **Marcas:** ✅ confirmado · ⚠️ deducido, conviene comprobarlo · 🔲 sin saber o sin confirmar.
@@ -249,6 +249,8 @@ Todos bajo `/wp-json/`. **Ninguno se guarda en caché** (§1.1).
 | GET | `/tiritaito/v1/videos/estado` | `X-TT-Token` | Estado del importador |
 | GET | `/tiritaito/v1/salmo/hoy` | 🔲 | Salmo del día |
 | — | `/tiritaito/v1/salmo/sync` | 🔲 Comprobar que no cualquiera pueda lanzarlo | Fuerza la sincronización |
+| GET | `/tiritaito/v1/actualizar` | `X-TT-Token` | Pasos para actualizar ahora podcast y vídeos |
+| POST | `/tiritaito/v1/actualizar` | `X-TT-Token` | `{paso}`: ejecuta un paso; `finalizar` purga la caché |
 
 CORS abierto (`*`): la protección es la clave y el límite de intentos. Las rutas `/entradas` y `biblioteca/v1/*` del PHP antiguo no están.
 
@@ -408,7 +410,7 @@ El reproductor `[tt_podcast]` (`.pp-*`) era de la web vieja y no pasó a la nuev
 2. Revisar quién puede llamar a `/salmo/sync`.
 3. Investigaciones aparte pendientes (anotadas por Carlitos): **límite de subida de WordPress (hoy en 30; aclarar si son MB o segundos)** y **carpetas de FileBird** para ordenar lo subido por la app. *(Caché y LiteSpeed, copias de imagen y optimización de Avada y LiteSpeed ya están resueltas: §1.)*
 4. Comprobar la primera pasada de la limpieza de archivos y que las tareas automáticas se ejecutan sin `DISABLE_WP_CRON`.
-5. Papa León (v2-15 y PHP) ya están publicados: definir `TT_PAPA_SLUG` si «León» en el título no basta y actualizar `TIRITAITO_FOR_CREATORS_VERSIONS.md`.
+5. Papa León: definir `TT_PAPA_SLUG` si «León» en el título no basta.
 6. Regenerar Critical CSS de **Episodio y Temporada** cuando Hno A termine su arreglo.
 7. Hacia el **14 de enero de 2027**: mirar los datos de usuarios reales de PageSpeed.
 8. Propuesta: regenerar todo Critical CSS el primer lunes de cada mes y tras cada actualización.
