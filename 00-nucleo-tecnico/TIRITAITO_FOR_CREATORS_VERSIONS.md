@@ -3,7 +3,7 @@
 **Dueño**: Hno A
 **Audiencia**: Hno A · Carlitos
 **Propósito**: Cómo es la app hoy, dónde viven sus archivos, cómo se publica una versión y qué hace cada módulo y cada ruta del servidor
-**Última actualización**: 18 de diciembre de 2026 (v2-15 publicada y probada en uso real por Carlitos; cuerpo del documento puesto al día con la v2-15 y con la caché de LiteSpeed)
+**Última actualización**: 24 de diciembre de 2026 (v2-16 publicada, con el botón «Actualizar podcast y vídeos»; funciona en uso real según Carlitos)
 
 ---
 
@@ -25,7 +25,7 @@ La herramienta con la que los editores publican sin entrar al panel de WordPress
 
 ## 1. La app hoy
 
-✅ **Solo existe la V2** (la V1 ya no existe). Versión publicada: **v2-15** (18 dic).
+✅ **Solo existe la V2** (la V1 ya no existe). Versión publicada: **v2-16** (changelog del 23 dic).
 
 | Tema | Cómo es |
 |---|---|
@@ -63,6 +63,7 @@ apps/V2/
 │   └── sw.js · manifest.json           🔲 confirmar que están en el repositorio
 └── PHP/
     ├── snippet-tt-creators-endpoint-central.php   ← PHP de la app
+    ├── tt-actualizar-ahora.php                    ← botón «Actualizar podcast y vídeos»
     └── tt-cache-api.php                           ← protege la API de la caché (🔲 confirmar que está)
 ```
 
@@ -110,7 +111,7 @@ Antes de subir, comprobar que el HTML **no lleva ninguna clave**.
 
 ---
 
-## 5. Módulos (v2-15)
+## 5. Módulos (v2-16)
 
 | Sección de la app | Contenido | Estado |
 |---|---|---|
@@ -120,6 +121,7 @@ Antes de subir, comprobar que el HTML **no lleva ninguna clave**.
 | **Seminarios** | Fechas y descripción de las fichas (§7.5) | ✅ |
 | **Eventos** | The Events Calendar: lista, crear, editar, duplicar, ocultar, papelera y «Limpiar pasados» (§7.6) | ✅ |
 | **Papa León** *(v2-15)* | Dos apartados (imagen, título, texto y enlace) de la ficha de Papa León (§7.7) | ✅ Publicada el 18 dic, con el PHP desplegado |
+| **Actualizar podcast y vídeos** *(v2-16)* | Botón en Inicio que lanza los importadores sin esperar a la tarea programada (§7.8) | ✅ |
 | **Biblioteca** | Lista, subida y borrado de archivos | ✅ |
 | **Ayuda** | Preguntas frecuentes, «Comprobar Eventos» y cerrar sesión | ✅ |
 | Recursos | ❌ Quitado (con él, los generadores antiguos de YouTube) |
@@ -202,6 +204,8 @@ El puente (`molde`, `categoria`, `/opciones`) se quita cuando se confirme que ni
 | Peticiones normales sin límite | 🔲 Solo se limitan los intentos con clave incorrecta |
 | Subidas que no se publican | 🔲 Quedan en la Biblioteca sin marca de borrado; decisión pendiente |
 | Sin gestión de entradas desde la Biblioteca | 🔲 No se sabe si es a propósito |
+| `/videos/estado` comprueba la clave sin el límite de intentos | 🔲 Corregir en el importador de vídeos |
+| La tarea diaria del podcast puede no llegar a los últimos canales | 🔲 Deducido del código, sin confirmar: cada continuación empieza por el primer canal. Lo arregla Proyecto 2 |
 
 ### 7.2 «Dios te habla»
 
@@ -328,6 +332,29 @@ La app solo edita dos casillas: `sem_fechas` (editor WYSIWYG) y `sem_descripcion
 - ✅ Contrastado con el PHP: coinciden rutas, las ocho claves, `{ok, item}` y el texto de los 400 y 500. Dos detalles inofensivos: este PHP no devuelve `rechazadas` ni «No se pudo…» (la app los trata por si llegaran), y el 404 solo saldría si la ruta no existe.
 - 🔲 Falta confirmar el slug de la entrada (`TT_PAPA_SLUG`) y probar la pantalla en iPhone.
 
+### 7.8 Actualizar ahora *(v2-16)*
+
+Lanza en el momento los importadores de podcast y de vídeos. PHP: `tt-actualizar-ahora.php` v1.0 (snippet aparte; no modifica los importadores).
+
+| Método | Ruta (`/tiritaito/v1`) | Función |
+|---|---|---|
+| GET | `/actualizar` | `{pasos:[{paso, grupo, nombre}], faltan:[]}` |
+| POST | `/actualizar` `{paso}` | Ejecuta un paso → `{paso, estado, creados, actualizados, retirados, mensaje}` |
+
+**Pasos:** `podcast:ID` (un canal) · `videos:AREA` · `visitas` (canciones más escuchadas) · `finalizar` (purga LiteSpeed).
+
+**Estados:** `ok` · `pendiente` (la app repite el paso, máx. 20) · `ocupado` (espera 20 s, máx. 3) · `frenado` · `con_errores` · `error`.
+
+**Reglas:**
+- Nunca fuerza el freno de retiradas.
+- La clave se comprueba con el mismo permiso que `GET /medios` (incluido el límite por IP). Si ese permiso no aparece o deja pasar sin clave, la ruta responde 503.
+- Con 401, 403 o 429 la app detiene todo. Sin respuesta en 90 s, 502, 504 o corte de red: no reintenta.
+- No incluye el Salmo del día ni las lecturas de Misa (se actualizan solos cada hora). El tipo de seminario se asigna solo.
+
+**Vuelta atrás:** desactivar el snippet (el botón dejará de funcionar); para quitar el botón, volver a subir la app anterior con una `VERSION` nueva en `sw.js`.
+
+🔲 Probar en iPhone.
+
 ---
 
 ## 8. Próximos pasos y preguntas abiertas
@@ -341,6 +368,8 @@ La app solo edita dos casillas: `sem_fechas` (editor WYSIWYG) y `sem_descripcion
 6. Revisar la primera pasada de la limpieza de archivos (§7.4).
 7. Papa León: definir `TT_PAPA_SLUG` si hace falta y probar en iPhone (la v2-15 y el PHP ya están publicados).
 8. Subir a `apps/V2/PHP/` el snippet `tt-cache-api.php` si aún no está.
+9. Actualizar ahora (v2-16): probar en iPhone y guardar `tt-actualizar-ahora.php` en `apps/V2/PHP/`.
+10. Revisar si la tarea diaria del podcast llega a todos los canales (§7.1).
 
 **Preguntas abiertas:**
 
