@@ -440,7 +440,11 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
         <button class="tt-home-card" type="button" onclick="window.cambiarPagina('portada')"><span class="tt-home-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></span><span><div class="tt-home-tit">Portada</div><div class="tt-home-desc">Dios te habla y Novedades</div></span></button>
         <button class="tt-home-card" type="button" onclick="window.cambiarPagina('seminarios')"><span class="tt-home-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></span><span><div class="tt-home-tit">Seminarios</div><div class="tt-home-desc">Fechas y descripciones</div></span></button>
         <button class="tt-home-card" type="button" onclick="window.cambiarPagina('eventos')"><span class="tt-home-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span><div class="tt-home-tit">Eventos</div><div class="tt-home-desc">Próximos y pasados</div></span></button>
+        <button class="tt-home-card" type="button" onclick="window.cambiarPagina('papa')"><span class="tt-home-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="5" y1="8" x2="19" y2="8"/></svg></span><span><div class="tt-home-tit">Papa León</div><div class="tt-home-desc">Apartados de su ficha</div></span></button>
       </div>
+      <button class="tt-btn tt-btn-sec tt-btn-full" type="button" id="imp-btn" style="margin-top:18px" onclick="window.confirmarImportar()">Actualizar podcast y vídeos</button>
+      <div class="tt-dev-status" id="imp-avance" role="status" style="display:none;margin-top:12px"></div>
+      <div id="imp-resumen" style="margin-top:12px"></div>
     </section>
 
     <!-- ───────── PÁGINA: DEVOCIONAL ───────── -->
@@ -682,6 +686,13 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
       <div id="sem-lista"></div>
     </section>
 
+    <!-- ───────── PÁGINA: PAPA LEÓN ───────── -->
+    <section class="tt-page" id="page-papa">
+      <div class="tt-dev-status" id="papa-status">Cargando…</div>
+      <div id="papa-bloques"></div>
+      <button class="tt-btn tt-btn-primary tt-btn-full" type="button" id="papa-guardar" style="margin-top:6px" onclick="window.guardarPapa()">Publicar cambios</button>
+    </section>
+
     <!-- ───────── PÁGINA: MEDIOS ───────── -->
     <section class="tt-page" id="page-medios">
       <div class="tt-media-toolbar">
@@ -758,6 +769,11 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
           </details>
 
           <details class="tt-faq">
+            <summary>¿Para qué sirve Actualizar podcast y vídeos?</summary>
+            <p>Trae ahora lo nuevo de Spotify y YouTube. Normalmente no hace falta, porque se hace solo cada día. Está en Inicio, debajo de las tarjetas. Mientras trabaja, no cierres la app.</p>
+          </details>
+
+          <details class="tt-faq">
             <summary>¿Qué es «Más duradero»?</summary>
             <p>Son las fotos y textos de Conecta cada día que no cambian a diario: la foto de la cabecera, las fotos de cada sección y la introducción de Lenguas. Cuando cambias una foto, la anterior se retira de la Biblioteca pasados unos días.</p>
           </details>
@@ -794,7 +810,7 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
           <button class="tt-btn tt-btn-sec tt-btn-full" type="button" onclick="window.cerrarSesion()">Cerrar sesión en este dispositivo</button>
         </div>
       </div>
-      <div class="tt-footer-note">Tiritaito for Creators · v2-14 (Web Nueva)<br>Ad maiorem Dei gloriam</div>
+      <div class="tt-footer-note">Tiritaito for Creators · v2-16 (Web Nueva)<br>Ad maiorem Dei gloriam</div>
     </section>
 
   </div>
@@ -1131,10 +1147,10 @@ window.cerrarSesion = () => {
    ════════════════════════════════════════════════════════ */
 window.cambiarPagina = (pagina) => {
   document.querySelectorAll('.tt-page').forEach(p => p.classList.toggle('active', p.id === 'page-' + pagina));
-  const enSeccion = ['conecta', 'portada', 'seminarios', 'eventos'].includes(pagina);
+  const enSeccion = ['conecta', 'portada', 'seminarios', 'eventos', 'papa'].includes(pagina);
   const navActiva = enSeccion ? 'inicio' : pagina;
   document.querySelectorAll('.tt-ni').forEach(b => b.classList.toggle('active', b.dataset.page === navActiva));
-  const titulos = { inicio: 'Inicio', conecta: 'Conecta cada día', portada: 'Portada', seminarios: 'Seminarios', eventos: 'Eventos', medios: 'Biblioteca', ayuda: 'Ayuda' };
+  const titulos = { inicio: 'Inicio', conecta: 'Conecta cada día', portada: 'Portada', seminarios: 'Seminarios', eventos: 'Eventos', papa: 'Papa León', medios: 'Biblioteca', ayuda: 'Ayuda' };
   document.getElementById('topbar-title').textContent = titulos[pagina] || '';
   S.modulo = pagina;
   if (pagina === 'medios' && S.mediaItems.length === 0) cargarMedios(true);
@@ -1143,6 +1159,7 @@ window.cambiarPagina = (pagina) => {
   if (pagina === 'portada') { pintarNovedades(); abrirDgh(); }
   if (pagina === 'seminarios') cargarSeminarios();
   if (pagina === 'eventos') abrirEventos();
+  if (pagina === 'papa') abrirPapa();
   document.getElementById('main').scrollTop = 0;
 };
 
@@ -2687,6 +2704,407 @@ window.comprobarEventos = async () => {
 window.copiarDiagEventos = () => {
   const t = document.getElementById('ev-diag-msg')?.textContent || '';
   navigator.clipboard.writeText(t).then(() => toast('✅ Mensaje copiado', 'ok')).catch(() => toast('❌ No se pudo copiar', 'error'));
+};
+
+/* ════════════════════════════════════════════════════════
+   15i. v2-15 — PAPA LEÓN (apartados de su ficha)
+   ════════════════════════════════════════════════════════
+   CONTRATO — según el traspaso del 17 dic 2026.
+   ⚠️ El PHP (lo escribe P2) NO estaba en la base de conocimiento al escribir esto:
+   el contrato no está verificado contra el código real.
+   GET /tiritaito/v1/papa (X-TT-Token)
+     → { id, entrada, imagen, titulo, texto, enlace, imagen_2, titulo_2, texto_2, enlace_2 }
+   PUT /tiritaito/v1/papa  (cualquiera de las ocho claves) → { ok:true, item:{…} }
+     "" = se quita · sin la clave = no se toca. Las imágenes viajan como dirección (la de /subir).
+     400 {error} (se muestra tal cual): imagen, título (200), texto (3000) o enlace (http/https) no válidos,
+     o «No hay nada que guardar.». 500 {error}: falta la entrada o una casilla (no se reintenta).
+   Apartado 1 = imagen, titulo, texto, enlace · Apartado 2 = imagen_2, titulo_2, texto_2, enlace_2.
+   Las imágenes se suben al pulsar «Publicar cambios» (si se cancela, no queda un archivo suelto). */
+const PAPA_N = [1, 2];
+const PAPA_CLAVES = ['imagen', 'titulo', 'texto', 'enlace', 'imagen_2', 'titulo_2', 'texto_2', 'enlace_2'];
+const PAPA_IMAGENES_OK = ['image/jpeg', 'image/png', 'image/webp'];
+S.papa = null;                 // lo publicado ahora (última lectura), con las ocho claves
+let papaEntrada = '';
+let papaCargado = false, papaSinBackend = false, papaGuardando = false, papaSeq = 0, papaErrorCarga = '';
+const papaImg = { 1: { url: '', file: null, blob: '' }, 2: { url: '', file: null, blob: '' } };
+
+function papaK(campo, n) { return n === 1 ? campo : campo + '_2'; }
+function papaEl(campo, n) { return document.getElementById('papa-' + campo + '-' + n); }
+function papaFormaOk(d) { return !!d && typeof d === 'object' && PAPA_CLAVES.every(k => k in d); }
+function papaNormalizar(d) {
+  const o = {};
+  for (const k of PAPA_CLAVES) { const v = d ? d[k] : ''; o[k] = (typeof v === 'string') ? v.replace(/\r\n/g, '\n') : ''; }
+  return o;
+}
+function mensajeErrorPapa(e) {
+  const { st, cuerpo } = errHttp(e);
+  const msg = (cuerpo && typeof cuerpo.error === 'string') ? cuerpo.error : '';
+  if ((st === '400' || st === '404') && msg) return '❌ ' + msg;
+  if (st === '500' && msg) return '❌ ' + msg + ' Avisa al equipo técnico.';
+  return mensajeError(e);
+}
+
+function papaBloqueHtml(n) {
+  return `<div class="tt-sect-title" style="margin-top:${n === 1 ? 4 : 22}px">Apartado ${n}${n === 2 ? '<span>Opcional: puedes dejarlo vacío</span>' : ''}</div>
+    <div class="tt-card"><div class="tt-card-body">
+      <div class="tt-fg">
+        <label class="tt-flabel">Imagen</label>
+        <div id="papa-prev-${n}"></div>
+        <input type="file" id="papa-input-${n}" accept="image/jpeg,image/png,image/webp" style="display:none">
+        <button class="tt-btn tt-btn-sec tt-btn-full" type="button" id="papa-btn-${n}" onclick="window.elegirImagenPapa(${n})">Elegir imagen</button>
+        <div class="tt-progress-wrap" id="papa-progress-${n}" style="display:none"><div class="tt-progress-fill" id="papa-progress-fill-${n}"></div></div>
+        <button class="tt-quitar-link" type="button" id="papa-quitar-${n}" onclick="window.quitarImagenPapa(${n})">Quitar imagen</button>
+      </div>
+      <div class="tt-fg">
+        <label class="tt-flabel" for="papa-titulo-${n}">Título</label>
+        <input type="text" class="tt-finput" id="papa-titulo-${n}" maxlength="200" placeholder="Ej. Audiencia general">
+      </div>
+      <div class="tt-fg">
+        <label class="tt-flabel" for="papa-texto-${n}">Texto</label>
+        <textarea class="tt-finput tt-ftextarea" id="papa-texto-${n}" style="min-height:130px" placeholder="Escribe aquí el texto…"></textarea>
+      </div>
+      <div class="tt-fg">
+        <label class="tt-flabel" for="papa-enlace-${n}">Enlace</label>
+        <input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" class="tt-finput" id="papa-enlace-${n}" placeholder="https://…">
+      </div>
+      <button class="tt-btn tt-btn-danger tt-btn-full" type="button" id="papa-vaciar-${n}" onclick="window.confirmarVaciarPapa(${n})">Vaciar este apartado</button>
+    </div></div>`;
+}
+
+function pintarImagenPapa(n) {
+  const prev = papaEl('prev', n); if (!prev) return;
+  const st = papaImg[n];
+  const src = st.file ? st.blob : st.url;
+  if (src) { prev.innerHTML = '<img class="tt-dur-img" alt="">'; prev.firstChild.src = src; }
+  else prev.innerHTML = '<div class="tt-dur-vacia">Sin imagen</div>';
+  papaEl('btn', n).textContent = src ? 'Cambiar imagen' : 'Elegir imagen';
+  papaEl('quitar', n).style.display = src ? '' : 'none';
+}
+function rellenarBloquePapa(n) {
+  const b = S.papa || {};
+  papaEl('titulo', n).value = b[papaK('titulo', n)] || '';
+  papaEl('texto', n).value  = b[papaK('texto', n)] || '';
+  papaEl('enlace', n).value = b[papaK('enlace', n)] || '';
+  if (papaImg[n].blob) URL.revokeObjectURL(papaImg[n].blob);
+  papaImg[n] = { url: b[papaK('imagen', n)] || '', file: null, blob: '' };
+  pintarImagenPapa(n);
+}
+function papaLeerForm(n) {
+  return {
+    titulo: papaEl('titulo', n).value.trim(),
+    texto:  papaEl('texto', n).value.replace(/\r\n/g, '\n').trim(),
+    enlace: papaEl('enlace', n).value.trim()
+  };
+}
+function papaImgCambia(n) {
+  const st = papaImg[n];
+  return !!st.file || st.url !== String((S.papa || {})[papaK('imagen', n)] || '');
+}
+// Solo lo que ha cambiado respecto a lo publicado. La imagen va con valor provisional: se rellena al subir.
+function papaDif(n) {
+  const b = {}, base = S.papa || {}, f = papaLeerForm(n);
+  for (const c of ['titulo', 'texto', 'enlace']) {
+    if (f[c] !== String(base[papaK(c, n)] || '').trim()) b[papaK(c, n)] = f[c];
+  }
+  if (papaImgCambia(n)) b[papaK('imagen', n)] = '';
+  return b;
+}
+function papaHayCambios() {
+  return PAPA_N.some(n => Object.keys(papaDif(n)).length > 0);
+}
+
+function pintarBotonesPapa() {
+  const off = !papaCargado || papaSinBackend || papaGuardando;
+  const g = document.getElementById('papa-guardar');
+  if (g) { g.disabled = off; g.textContent = papaGuardando ? 'Guardando…' : 'Publicar cambios'; }
+  for (const n of PAPA_N) {
+    for (const c of ['titulo', 'texto', 'enlace', 'btn', 'quitar', 'vaciar']) { const el = papaEl(c, n); if (el) el.disabled = off; }
+  }
+}
+function pintarEstadoPapa() {
+  const el = document.getElementById('papa-status'); if (!el) return;
+  let texto = '', reintentar = false;
+  if (papaSinBackend) {
+    texto = '⚠️ El servidor todavía no tiene esta sección: el equipo técnico debe actualizar el snippet PHP. Hasta entonces no se puede editar.';
+  } else if (!papaCargado) {
+    texto = papaErrorCarga || 'Cargando…';
+    reintentar = !!papaErrorCarga;
+  } else {
+    const hay = n => ['imagen', 'titulo', 'texto', 'enlace'].some(c => String((S.papa || {})[papaK(c, n)] || '').trim() !== '');
+    const res = n => hay(n) ? '«' + (String(S.papa[papaK('titulo', n)] || '').trim() || 'sin título') + '»' : 'vacío';
+    texto = '✅ Publicado ahora' + (papaEntrada ? ' (' + papaEntrada + ')' : '') + ' — Apartado 1: ' + res(1) + ' · Apartado 2: ' + res(2) + '.';
+  }
+  el.textContent = texto;
+  if (reintentar) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tt-btn tt-btn-sec tt-btn-sm'; b.style.marginTop = '10px'; b.textContent = 'Reintentar';
+    b.addEventListener('click', () => window.abrirPapa());
+    el.appendChild(document.createElement('br')); el.appendChild(b);
+  }
+}
+
+async function abrirPapa() {
+  const seq = ++papaSeq;
+  papaErrorCarga = '';
+  if (!papaCargado) pintarEstadoPapa();
+  try {
+    const d = await wpFetch('/tiritaito/v1/papa', { method: 'GET' });
+    if (seq !== papaSeq) return;
+    if (!papaFormaOk(d)) { papaSinBackend = true; papaCargado = false; return; }
+    // Si hay algo a medio escribir (o se está guardando), reabrir la pantalla no lo pisa
+    if (papaCargado && (papaGuardando || papaHayCambios())) return;
+    papaSinBackend = false;
+    S.papa = papaNormalizar(d);
+    papaEntrada = (typeof d.entrada === 'string') ? d.entrada : '';
+    papaCargado = true;
+    PAPA_N.forEach(rellenarBloquePapa);
+  } catch (e) {
+    if (seq !== papaSeq) return;
+    const { st, cuerpo } = errHttp(e);
+    if (st === '404' && cuerpo && cuerpo.code === 'rest_no_route') { papaSinBackend = true; papaCargado = false; }
+    else {
+      papaSinBackend = false;
+      papaErrorCarga = mensajeErrorPapa(e).replace(/^❌ /, '❌ No se pudo leer lo publicado. ');
+      if (st !== '401') toast(mensajeErrorPapa(e), 'error');
+    }
+  } finally {
+    pintarEstadoPapa(); pintarBotonesPapa();
+  }
+}
+window.abrirPapa = abrirPapa;
+
+window.elegirImagenPapa = (n) => {
+  if (papaGuardando || !papaCargado || !PAPA_N.includes(n)) return;
+  papaEl('input', n).click();
+};
+window.quitarImagenPapa = (n) => {
+  if (papaGuardando || !papaCargado || !PAPA_N.includes(n)) return;
+  if (papaImg[n].blob) URL.revokeObjectURL(papaImg[n].blob);
+  papaImg[n] = { url: '', file: null, blob: '' };
+  pintarImagenPapa(n);
+};
+
+window.guardarPapa = async () => {
+  if (papaGuardando || !papaCargado || papaSinBackend) return;
+  const body = {};
+  for (const n of PAPA_N) Object.assign(body, papaDif(n));
+  if (!Object.keys(body).length) { toast('No hay cambios que guardar.', 'warn'); return; }
+  papaGuardando = true; pintarBotonesPapa();
+  try {
+    // 1) Imágenes nuevas (si el guardado falla después, la subida no se repite)
+    for (const n of PAPA_N) {
+      const st = papaImg[n];
+      if (st.file) {
+        const prog = papaEl('progress', n), fill = papaEl('progress-fill', n);
+        prog.style.display = 'block'; fill.style.width = '0%';
+        try {
+          const m = await subirArchivo(st.file, pct => { fill.style.width = pct + '%'; });
+          if (!m || typeof m.source_url !== 'string' || !m.source_url) throw new Error('HTTP 500');
+          st.url = m.source_url; st.file = null;
+          if (st.blob) { URL.revokeObjectURL(st.blob); st.blob = ''; }
+        } finally { prog.style.display = 'none'; }
+      }
+      if (papaK('imagen', n) in body) body[papaK('imagen', n)] = st.url;
+    }
+    // 2) Solo los campos modificados
+    const res = await wpFetch('/tiritaito/v1/papa', { method: 'PUT', body: JSON.stringify(body) });
+    if (respuestaRechaza(res, Object.keys(body))) {
+      toast('❌ El servidor no aceptó algún dato. Revísalos e inténtalo de nuevo.', 'error');
+      return;
+    }
+    if (res && papaFormaOk(res.item)) { S.papa = papaNormalizar(res.item); if (typeof res.item.entrada === 'string') papaEntrada = res.item.entrada; }
+    else for (const k of Object.keys(body)) S.papa[k] = String(body[k]);
+    PAPA_N.forEach(rellenarBloquePapa);
+    toast('✅ Publicado. Ya aparece en la web.', 'ok');
+  } catch (e) {
+    toast(mensajeErrorPapa(e), 'error');
+  } finally {
+    papaGuardando = false;
+    pintarBotonesPapa(); pintarEstadoPapa();
+    PAPA_N.forEach(pintarImagenPapa);
+  }
+};
+
+window.confirmarVaciarPapa = (n) => {
+  if (papaGuardando || !papaCargado || !PAPA_N.includes(n)) return;
+  const sh = mkSheet('tt-modal-papa-vaciar', `
+    <div style="text-align:center;padding:8px 0 16px">
+      <div style="font-size:44px;margin-bottom:16px">⚠️</div>
+      <div class="tt-mtitle" style="margin-bottom:8px">¿Vaciar el apartado ${n}?</div>
+      <p style="font-size:14px;color:var(--tt-txt3);margin-bottom:28px;line-height:1.6">
+        Se quitarán la imagen, el título, el texto y el enlace de este apartado. La imagen se retirará de la Biblioteca pasados unos días.</p>
+      <button class="tt-btn tt-btn-sec tt-btn-full"
+        onclick="document.getElementById('tt-modal-papa-vaciar').remove()">Cancelar</button>
+      <button class="tt-btn tt-btn-danger tt-btn-full" style="margin-top:10px"
+        onclick="window.vaciarPapa(${n})">Sí, vaciar</button>
+    </div>`);
+  document.body.appendChild(sh);
+};
+window.vaciarPapa = async (n) => {
+  document.getElementById('tt-modal-papa-vaciar')?.remove();
+  if (papaGuardando || !papaCargado || !PAPA_N.includes(n)) return;
+  const body = {};
+  for (const c of ['imagen', 'titulo', 'texto', 'enlace']) body[papaK(c, n)] = '';
+  papaGuardando = true; pintarBotonesPapa();
+  try {
+    const res = await wpFetch('/tiritaito/v1/papa', { method: 'PUT', body: JSON.stringify(body) });
+    if (respuestaRechaza(res, Object.keys(body))) {
+      toast('❌ El servidor no aceptó el cambio. Inténtalo de nuevo.', 'error');
+      return;
+    }
+    for (const k of Object.keys(body)) S.papa[k] = ''; // el otro apartado conserva lo que se esté escribiendo
+    rellenarBloquePapa(n);
+    toast('✅ Apartado ' + n + ' vaciado.', 'ok');
+  } catch (e) {
+    toast(mensajeErrorPapa(e), 'error');
+  } finally {
+    papaGuardando = false;
+    pintarBotonesPapa(); pintarEstadoPapa();
+  }
+};
+
+// Se construye una sola vez al arrancar; los campos están desactivados hasta leer la web
+document.getElementById('papa-bloques').innerHTML = PAPA_N.map(papaBloqueHtml).join('');
+for (const n of PAPA_N) {
+  papaEl('input', n).addEventListener('change', e => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file || papaGuardando) return;
+    if (!PAPA_IMAGENES_OK.includes(file.type)) { toast('Elige una imagen JPG, PNG o WebP.', 'warn'); return; }
+    if (papaImg[n].blob) URL.revokeObjectURL(papaImg[n].blob);
+    papaImg[n].file = file; papaImg[n].blob = URL.createObjectURL(file);
+    pintarImagenPapa(n);
+  });
+  pintarImagenPapa(n);
+}
+pintarBotonesPapa();
+
+/* ════════════════════════════════════════════════════════
+   15j. v2-16 — ACTUALIZAR AHORA (importadores de podcast y vídeos)
+   ════════════════════════════════════════════════════════
+   GET  /tiritaito/v1/actualizar → { pasos:[{paso,grupo,nombre}], faltan:[] }
+   POST /tiritaito/v1/actualizar { paso } → { paso, estado, creados, actualizados, retirados, mensaje }
+   Un paso cada vez; al final siempre { paso:'finalizar' }. Contrato tomado del traspaso del 23 dic 2026. */
+const IMP_TIMEOUT = 90000, IMP_ESPERA = 20000, IMP_MAX_PENDIENTE = 20, IMP_MAX_OCUPADO = 3;
+let impEnMarcha = false;
+
+async function impPedir(opciones) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), IMP_TIMEOUT);
+  try { return await wpFetch('/tiritaito/v1/actualizar', { ...opciones, signal: ctl.signal }); }
+  finally { clearTimeout(t); }
+}
+// Con 401, 403 o 429 no tiene sentido seguir pidiendo
+function impCorta(e) { return ['401', '403', '429'].includes(errHttp(e).st); }
+function impTextoError(e) {
+  const { st, cuerpo } = errHttp(e);
+  const servidor = cuerpo.error || cuerpo.message;
+  if (impCorta(e)) return mensajeError(e);
+  if ((st === '400' || st === '404' || st === '503') && servidor) return '❌ ' + servidor;
+  return '⚠️ No se pudo confirmar; puede que el servidor siga trabajando.';
+}
+function impAvance(texto) {
+  const el = document.getElementById('imp-avance');
+  el.style.display = texto ? 'block' : 'none';
+  el.textContent = texto ? texto + ' · No cierres la app.' : '';
+}
+async function impPaso(paso, rotulo) {
+  const r = { creados: 0, actualizados: 0, retirados: 0, aviso: '', hecho: false };
+  let pendientes = 0, ocupados = 0;
+  for (;;) {
+    impAvance(rotulo);
+    const d = await impPedir({ method: 'POST', body: JSON.stringify({ paso }) }) || {};
+    for (const k of ['creados', 'actualizados', 'retirados']) r[k] += Number(d[k]) || 0;
+    if (d.estado === 'ok') { r.hecho = true; return r; }
+    if (d.estado === 'pendiente') {
+      if (pendientes++ < IMP_MAX_PENDIENTE) continue;
+      r.aviso = 'Queda trabajo pendiente. Vuelve a pulsar dentro de unos minutos.'; return r;
+    }
+    if (d.estado === 'ocupado') {
+      if (ocupados++ < IMP_MAX_OCUPADO) {
+        impAvance(rotulo + ' · Ocupado, espero 20 segundos');
+        await new Promise(ok => setTimeout(ok, IMP_ESPERA));
+        continue;
+      }
+      r.aviso = 'Ya se está actualizando.'; return r;
+    }
+    r.aviso = d.mensaje || 'No se pudo completar este paso.'; // frenado, con_errores, error
+    return r;
+  }
+}
+function impPintar(filas, avisos) {
+  const linea = f => {
+    const cifras = f.r ? 'Nuevos: ' + f.r.creados + ' · Cambiados: ' + f.r.actualizados + ' · Retirados: ' + f.r.retirados : '';
+    return '<div style="padding:10px 0;border-bottom:1px solid var(--tt-sep)"><div style="font-weight:600;font-size:14px">'
+      + (f.r && f.r.hecho ? '✅ ' : '⚠️ ') + escapeHtml(f.nombre) + '</div>'
+      + (cifras ? '<div class="tt-caption">' + cifras + '</div>' : '')
+      + (f.r && f.r.aviso ? '<div style="font-size:13px;color:var(--tt-txt2)">' + escapeHtml(f.r.aviso) + '</div>' : '') + '</div>';
+  };
+  const grupo = (g, titulo) => {
+    const del = filas.filter(f => f.grupo === g);
+    return del.length ? '<div class="tt-h3" style="margin-top:12px">' + titulo + '</div>' + del.map(linea).join('') : '';
+  };
+  const otros = filas.filter(f => f.grupo !== 'podcast' && f.grupo !== 'videos');
+  document.getElementById('imp-resumen').innerHTML = '<div class="tt-card"><div class="tt-card-body">'
+    + avisos.map(a => '<div class="tt-dev-status">' + escapeHtml(a) + '</div>').join('')
+    + grupo('podcast', 'Podcast') + grupo('videos', 'Vídeos') + otros.map(linea).join('')
+    + '<p class="tt-caption" style="margin-top:12px">Si algo recién publicado no aparece, espera unos minutos y vuelve a pulsar.</p></div></div>';
+}
+window.confirmarImportar = () => {
+  if (impEnMarcha) return;
+  document.body.appendChild(mkSheet('tt-modal-importar', `
+    <div class="tt-mtitle">¿Actualizar ahora?</div>
+    <p class="tt-body" style="margin-bottom:22px">Se traerá lo nuevo de Spotify y YouTube. Puede tardar varios minutos: no cierres la app.</p>
+    <button class="tt-btn tt-btn-primary" type="button" onclick="window.importarAhora()">Actualizar</button>
+    <button class="tt-btn tt-btn-sec tt-btn-full" type="button" style="margin-top:10px" onclick="document.getElementById('tt-modal-importar').remove()">Cancelar</button>`));
+};
+window.importarAhora = async () => {
+  document.getElementById('tt-modal-importar')?.remove();
+  if (impEnMarcha) return;
+  impEnMarcha = true;
+  const btn = document.getElementById('imp-btn');
+  btn.disabled = true; btn.style.opacity = '.55';
+  document.getElementById('imp-resumen').innerHTML = '';
+  const filas = [], avisos = [];
+  try {
+    impAvance('Preparando');
+    let lista;
+    try { lista = await impPedir({ method: 'GET' }); }
+    catch (e) {
+      const { st, cuerpo } = errHttp(e);
+      avisos.push(st === '404' && (!cuerpo.code || cuerpo.code === 'rest_no_route')
+        ? '⚠️ El servidor todavía no tiene esta función.' : impTextoError(e));
+      return;
+    }
+    if (!lista || !Array.isArray(lista.pasos)) { avisos.push('❌ El servidor respondió algo inesperado. Avisa al equipo técnico.'); return; }
+    const faltan = Array.isArray(lista.faltan) ? lista.faltan : [];
+    if (faltan.includes('podcast')) avisos.push('⚠️ El importador de podcast no está activo.');
+    if (faltan.includes('videos'))  avisos.push('⚠️ El importador de vídeos no está activo.');
+    const pasos = lista.pasos.filter(p => p && p.paso && p.paso !== 'finalizar');
+    let cortado = false;
+    for (let i = 0; i < pasos.length && !cortado; i++) {
+      const p = pasos[i], nombre = p.nombre || p.paso;
+      const fila = { grupo: p.grupo, nombre, r: null };
+      filas.push(fila);
+      try { fila.r = await impPaso(p.paso, (i + 1) + ' de ' + pasos.length + ' · ' + nombre); }
+      catch (e) {
+        fila.r = { creados: 0, actualizados: 0, retirados: 0, aviso: impTextoError(e), hecho: false };
+        cortado = impCorta(e);
+      }
+    }
+    if (!cortado) {
+      try {
+        const fin = await impPaso('finalizar', 'Terminando');
+        if (!fin.hecho) avisos.push('⚠️ Al terminar: ' + fin.aviso);
+      } catch (e) { avisos.push('Al terminar: ' + impTextoError(e)); }
+    }
+  } finally {
+    impPintar(filas, avisos);
+    impAvance('');
+    btn.disabled = false; btn.style.opacity = '';
+    impEnMarcha = false;
+    toast(avisos.length || filas.some(f => !f.r || !f.r.hecho) ? 'Terminado con avisos. Míralos en Inicio.' : '✅ Actualización terminada.',
+          avisos.length || filas.some(f => !f.r || !f.r.hecho) ? 'warn' : 'ok');
+  }
 };
 
 async function iniciarApp() {

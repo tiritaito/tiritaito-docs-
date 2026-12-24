@@ -1,6 +1,6 @@
-// Tiritaito for Creators — service worker (v2-12)
+// Tiritaito for Creators — service worker
 // Cambia VERSION en CADA versión nueva de la app: así los móviles ven el aviso «Actualizar».
-const VERSION = 'v2-14';
+const VERSION = 'v2-16';
 const CACHE = 'tt-creators-' + VERSION;
 
 self.addEventListener('install', () => {
