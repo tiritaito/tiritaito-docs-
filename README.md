@@ -2,7 +2,7 @@
 **Documentación de Tiritaito.com**
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
-*Actualizado el 18 de diciembre de 2026: la web está publicada y **optimizada** (caché de LiteSpeed, Critical CSS y ajustes de Avada), y **la app Creators está en la v2-15** (con Papa León). Fase: cuidar lo que hay y completar lo que falta.*
+*Actualizado el 24 de diciembre de 2026: la web está publicada y **optimizada**, y **la app Creators está en la v2-16** (botón «Actualizar podcast y vídeos»). Fase: cuidar lo que hay y completar lo que falta.*
 
 **Marcas:** ✅ confirmado · ⚠️ deducido, conviene comprobarlo · 🔲 sin saber o sin confirmar.
 
@@ -19,6 +19,7 @@
 - ✅ **Carlitos sí tiene acceso a cPanel.** Los documentos que decían lo contrario eran un error.
 - `OPERACION_WEB.md` se descartó: por ahora no se usa.
 - No se ha decidido usar Local como sitio de pruebas.
+- **v2-16:** botón «Actualizar podcast y vídeos» en Inicio, para no esperar a la tarea programada. Usa un snippet nuevo, `tt-actualizar-ahora.php`. En el punto de Creators, donde dice v2-15, la versión actual es la v2-16.
 
 **Reglas del repositorio:** se edita el documento que existe (sin copias `_v2` o `_final`); lo sustituido se mueve a `historico/` con `git mv` y se actualiza este README en el mismo cambio. **Nunca se escriben contraseñas ni claves.** El PHP del repositorio lleva valores de relleno en las dos constantes de clave; los reales solo existen en el snippet activo. Los exports de Avada, solo saneados.
 
@@ -57,6 +58,7 @@ tiritaito-docs/
 │       │   └── sw.js · manifest.json        🔲 confirmar que están
 │       └── PHP/                     (todos los snippets de Code Snippets)
 │           ├── snippet-tt-creators-endpoint-central.php
+│           ├── tt-actualizar-ahora.php     (botón «Actualizar podcast y vídeos»; 🔲 confirmar que está)
 │           ├── tt-cache-api.php     (NUEVO: protege la API de la caché; 🔲 confirmar que está en el repositorio)
 │           ├── tt-podcast-importador.php
 │           ├── tt-video-importador.php
@@ -117,7 +119,7 @@ El detalle está en `LANZAMIENTO_WEB_NUEVA.md` §8 y §11, y en los «Próximos 
 | Código | Buscar direcciones `/blog/` (ya no existen) en snippets, app y PWAs |
 | Seguridad | Probar que ni la clave vieja ni una inventada entran o escriben · probar el bloqueo por IP y el PUK · contraseña de administración · protección de `/wp-admin/` · 🔲 comprobar que el servidor ve la IP real de los visitantes |
 | Funcionamiento | `DISABLE_WP_CRON` ya se quitó (según Carlitos): comprobar que las tareas automáticas se ejecutan y la **primera pasada de la limpieza de archivos** (03:30). El cron de cPanel se retoma solo si el salmo o las lecturas no cambian solos tras medianoche |
-| App | Probar en iPhone (instalación y selector de fecha y hora) · `.htaccess` de `/Creators/` para que `sw.js`, `index.html` y `manifest.json` no se guarden en caché (copiando antes el archivo) · subir a GitHub `sw.js`, `manifest.json` y las entradas v2-12 a v2-15 del changelog · poner al día `TIRITAITO_FOR_CREATORS_VERSIONS.md` (§1, §5 y §7.7 aún dicen «v2-14» y «sin publicar») · actualizar las instrucciones del Proyecto 5 · definir `TT_PAPA_SLUG` si hace falta |
+| App | Probar en iPhone (instalación, selector de fecha y hora y botón de actualizar) · `.htaccess` de `/Creators/` para que `sw.js`, `index.html` y `manifest.json` no se guarden en caché (copiando antes el archivo desde cPanel) · subir a GitHub `sw.js`, `manifest.json`, `tt-actualizar-ahora.php` y las entradas v2-12 a v2-16 del changelog · actualizar las instrucciones del Proyecto 5 · definir `TT_PAPA_SLUG` si hace falta |
 | Rendimiento: Critical CSS | Revisar las 18 páginas en el móvil hasta el 24 dic · **regenerar Episodio y Temporada** cuando Hno A termine su arreglo · propuesta: regenerar todo el primer lunes de cada mes y tras cada actualización · hacia el **14 de enero de 2027**, mirar los datos de usuarios reales de PageSpeed |
 | Rendimiento: Avada (Álvaro) | Precarga de las letras (Yeah Papa y Poppins 400) en «Space before `</head>`» · repaso tras la 7.17 (Toggles, flechas del carrusel de novenas, visor de imágenes, Conecta, botón vídeo/audio, Elige tu santo, Habla por la palabra, título deslizante, filtros de Biblioteca, un formulario real) · imagen de fondo de la novedad de Inicio · página del episodio (saltos 0,121) |
 | Rendimiento: decisiones de Carlitos | OK a la **regla 6 de Proyecto 11** (cambia `AVADA_BASE.md` §6.1) · letra de reserva para los títulos (opcional) · caché del navegador (opcional, con copia del `.htaccess`) |
