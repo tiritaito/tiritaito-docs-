@@ -712,6 +712,8 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
         <button class="tt-stab" data-tipo="audio" onclick="window.filtrarMedios('audio')">Audios</button>
         <button class="tt-stab" data-tipo="application" onclick="window.filtrarMedios('application')">Documentos</button>
       </div>
+      <div class="tt-dev-status" id="media-aviso" style="display:none">No se puede comprobar ahora dónde se usa cada archivo.</div>
+      <button class="tt-stab" type="button" id="media-sinuso" style="display:none;margin-bottom:16px" aria-pressed="false" onclick="window.alternarSinUso()">Sin uso encontrado</button>
 
       <input type="file" id="media-file-input" accept="image/jpeg,image/png,image/webp,image/gif,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,video/mp4,video/quicktime,application/pdf,.jpg,.jpeg,.png,.webp,.gif,.mp3,.m4a,.wav,.mp4,.mov,.pdf" style="display:none">
 
@@ -750,7 +752,7 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
 
           <details class="tt-faq">
             <summary>¿Cómo elimino un archivo de la Biblioteca de Medios?</summary>
-            <p>Ve a la pestaña "Biblioteca", toca el archivo para abrirlo y pulsa "Eliminar". Te pedirá confirmación porque esta acción no tiene vuelta atrás.</p>
+            <p>Ve a la pestaña «Biblioteca» y toca el archivo: en «Dónde se usa» verás en qué parte de la web está. Al pulsar «Eliminar», la app lo comprueba y te avisa si se está usando. Con el filtro «Sin uso encontrado» ves aquellos en los que no se ha hallado ningún uso (puede haber alguno que la comprobación no vea). Borrar no tiene vuelta atrás.</p>
           </details>
 
           <details class="tt-faq">
@@ -810,7 +812,7 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
           <button class="tt-btn tt-btn-sec tt-btn-full" type="button" onclick="window.cerrarSesion()">Cerrar sesión en este dispositivo</button>
         </div>
       </div>
-      <div class="tt-footer-note">Tiritaito for Creators · v2-16 (Web Nueva)<br>Ad maiorem Dei gloriam</div>
+      <div class="tt-footer-note">Tiritaito for Creators · v2-17 (Web Nueva)<br>Ad maiorem Dei gloriam</div>
     </section>
 
   </div>
@@ -1153,7 +1155,7 @@ window.cambiarPagina = (pagina) => {
   const titulos = { inicio: 'Inicio', conecta: 'Conecta cada día', portada: 'Portada', seminarios: 'Seminarios', eventos: 'Eventos', papa: 'Papa León', medios: 'Biblioteca', ayuda: 'Ayuda' };
   document.getElementById('topbar-title').textContent = titulos[pagina] || '';
   S.modulo = pagina;
-  if (pagina === 'medios' && S.mediaItems.length === 0) cargarMedios(true);
+  if (pagina === 'medios') cargarMedios(true);
   document.getElementById('topbar-back').style.display = enSeccion ? 'flex' : 'none';
   document.querySelector('.tt-topbar .tt-logo-sm').style.display = enSeccion ? 'none' : '';
   if (pagina === 'portada') { pintarNovedades(); abrirDgh(); }
@@ -1292,9 +1294,36 @@ document.getElementById('lenguas-input').addEventListener('change', e => {
 /* ════════════════════════════════════════════════════════
    13. MÓDULO 2 — BIBLIOTECA DE MEDIOS
    ════════════════════════════════════════════════════════ */
+let mediaSeq = 0, mediaTodos = [], mediaConUsos = false, mediaSinUso = false;
+
+// El título y las etiquetas pueden traer entidades (&#8211;) o cualquier carácter:
+// se descodifican como texto plano y se escapan antes de pintarlos.
+function textoPlano(v) { const t = document.createElement('textarea'); t.innerHTML = String(v ?? ''); return t.value; }
+function sinTildes(v) { return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function tituloMedio(item, vacio) { return textoPlano(item?.title?.rendered) || vacio; }
+
+/* v2-17: GET /usos trae todos los archivos; filtro, buscador y páginas van en la app.
+   Si falla, se usa GET /medios como en la v2-16. */
 async function cargarMedios(reset = true) {
   if (!TT_WRITE_TOKEN) return; // v2-12: sin clave no se pide nada
   if (reset) { S.mediaPage = 1; S.mediaItems = []; }
+  const seq = ++mediaSeq;
+  try {
+    const d = await wpFetch('/tiritaito/v1/usos', { method: 'GET' });
+    if (seq !== mediaSeq) return;
+    if (!d || !Array.isArray(d.archivos)) throw new Error('HTTP 500');
+    mediaTodos = d.archivos; mediaConUsos = true;
+    pintarModoMedios(); renderMedios();
+  } catch (e) {
+    if (seq !== mediaSeq) return;
+    if (['401', '429'].includes(errHttp(e).st)) { toast(mensajeError(e), 'error'); return; }
+    mediaConUsos = false; mediaSinUso = false; mediaTodos = [];
+    pintarModoMedios();
+    await cargarMediosBasico(seq);
+  }
+}
+
+async function cargarMediosBasico(seq) {
   const params = new URLSearchParams({ per_page: 24, page: S.mediaPage });
   if (S.mediaFiltro !== 'all') params.set('media_type', S.mediaFiltro);
   if (S.mediaBusqueda) params.set('search', S.mediaBusqueda);
@@ -1303,12 +1332,23 @@ async function cargarMedios(reset = true) {
     if (res.status === 401) sesionCaducada();
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
+    if (seq !== mediaSeq) return;
     S.mediaTotal = parseInt(res.headers.get('X-WP-TotalPages') || '1', 10);
-    S.mediaItems = reset ? data : S.mediaItems.concat(data);
+    S.mediaItems = S.mediaPage === 1 ? data : S.mediaItems.concat(data);
     renderMedios();
   } catch (e) {
+    if (seq !== mediaSeq) return;
+    renderMedios();
     toast(mensajeError(e), 'error');
   }
+}
+
+function pintarModoMedios() {
+  document.getElementById('media-aviso').style.display = mediaConUsos ? 'none' : 'block';
+  const b = document.getElementById('media-sinuso');
+  b.style.display = mediaConUsos ? '' : 'none';
+  b.classList.toggle('on', mediaSinUso);
+  b.setAttribute('aria-pressed', String(mediaSinUso));
 }
 
 function renderMedios() {
@@ -1316,16 +1356,24 @@ function renderMedios() {
   const empty = document.getElementById('media-empty');
   const more  = document.getElementById('media-more');
   if (!grid) return;
+  if (mediaConUsos) {
+    const q = sinTildes(S.mediaBusqueda.trim());
+    const lista = mediaTodos.filter(m =>
+      (S.mediaFiltro === 'all' || String(m.media_type).startsWith(S.mediaFiltro)) &&
+      (!mediaSinUso || m.total_usos === 0) &&
+      (!q || sinTildes(tituloMedio(m, '') + ' ' + String(m.source_url).split('/').pop()).includes(q)));
+    S.mediaItems = lista.slice(0, S.mediaPage * 24);
+    S.mediaTotal = Math.ceil(lista.length / 24);
+  }
   grid.innerHTML = S.mediaItems.map(item => {
     const thumb = item.media_type === 'image'
       ? (item.media_details?.sizes?.thumbnail?.source_url || item.source_url)
       : '';
-    const nombre = item.title?.rendered || '';
-    return `<div class="tt-media-item" onclick="window.verMedio(${item.id})">
+    return `<div class="tt-media-item" onclick="window.verMedio(${Number(item.id)})">
       ${thumb
-        ? `<img src="${thumb}" alt="" loading="lazy">`
+        ? `<img src="${escAttr(thumb)}" alt="" loading="lazy">`
         : `<div class="tt-media-icon">${iconoPorTipo(item.media_type)}</div>`}
-      <div class="tt-media-name">${nombre}</div>
+      <div class="tt-media-name">${escapeHtml(tituloMedio(item, ''))}</div>
     </div>`;
   }).join('');
   if (empty) empty.style.display = S.mediaItems.length ? 'none' : 'block';
@@ -1335,38 +1383,68 @@ function renderMedios() {
 window.filtrarMedios = (tipo) => {
   S.mediaFiltro = tipo;
   document.querySelectorAll('#media-filtros .tt-stab').forEach(b => b.classList.toggle('on', b.dataset.tipo === tipo));
-  cargarMedios(true);
+  if (mediaConUsos) { S.mediaPage = 1; renderMedios(); }
+  else cargarMedios(true);
+};
+
+window.alternarSinUso = () => {
+  mediaSinUso = !mediaSinUso; S.mediaPage = 1;
+  pintarModoMedios(); renderMedios();
 };
 
 let buscarMediosTimeout;
 window.buscarMedios = (valor) => {
   S.mediaBusqueda = valor;
   clearTimeout(buscarMediosTimeout);
-  buscarMediosTimeout = setTimeout(() => cargarMedios(true), 400);
+  buscarMediosTimeout = setTimeout(() => {
+    if (mediaConUsos) { S.mediaPage = 1; renderMedios(); }
+    else cargarMedios(true);
+  }, 400);
 };
 
-window.cargarMasMedios = () => { S.mediaPage++; cargarMedios(false); };
+window.cargarMasMedios = () => {
+  S.mediaPage++;
+  if (mediaConUsos) renderMedios();
+  else cargarMediosBasico(++mediaSeq);
+};
+
+function usosHtml(ficha) {
+  const usos = Array.isArray(ficha.usos) ? ficha.usos : [];
+  const filas = usos.map(u => {
+    const txt = escapeHtml(textoPlano(u.etiqueta));
+    return '<li>' + (/^https?:\/\//i.test(u.enlace || '')
+      ? `<a href="${escAttr(u.enlace)}" target="_blank" rel="noopener" style="color:var(--tt-red)">${txt}</a>` : txt) + '</li>';
+  }).join('');
+  const mas = Number(ficha.total_usos) > 6 ? `<div class="tt-caption">y ${Number(ficha.total_usos) - 6} más</div>` : '';
+  return `<ul class="tt-body" style="padding-left:18px;text-align:left">${filas}</ul>${mas}`;
+}
 
 window.verMedio = (id) => {
   const item = S.mediaItems.find(m => m.id === id);
   if (!item) return;
-  const fecha = new Date(item.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+  const fecha = new Date(String(item.date).replace(' ', 'T')).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+  const src = escAttr(item.source_url);
   let preview = '';
   if (item.media_type === 'image') {
-    preview = `<img src="${item.source_url}" style="width:100%;border-radius:var(--tt-r-sm);margin-bottom:16px">`;
+    preview = `<img src="${src}" style="width:100%;border-radius:var(--tt-r-sm);margin-bottom:16px">`;
   } else if (item.media_type === 'audio') {
-    preview = `<audio controls src="${item.source_url}" style="width:100%;margin-bottom:16px"></audio>`;
+    preview = `<audio controls src="${src}" style="width:100%;margin-bottom:16px"></audio>`;
   } else if (item.media_type === 'video') {
-    preview = `<video controls src="${item.source_url}" style="width:100%;border-radius:var(--tt-r-sm);margin-bottom:16px"></video>`;
+    preview = `<video controls src="${src}" style="width:100%;border-radius:var(--tt-r-sm);margin-bottom:16px"></video>`;
   }
+  const donde = !mediaConUsos ? '<div class="tt-body">No se puede comprobar ahora.</div>'
+    : (item.total_usos > 0 ? usosHtml(item) : '<div class="tt-body">No se ha encontrado ningún uso</div>');
   const sh = mkSheet('tt-modal-medio', `
-    <div class="tt-mtitle">${item.title?.rendered || 'Sin título'}</div>
+    <div class="tt-mtitle">${escapeHtml(tituloMedio(item, 'Sin título'))}</div>
     ${preview}
+    <div class="tt-fg"><div class="tt-flabel">Dónde se usa</div>${donde}</div>
     <div class="tt-fg"><div class="tt-flabel">Subido</div><div class="tt-body">${fecha}</div></div>
     <div class="tt-fg"><div class="tt-flabel">URL permanente</div>
-      <div class="tt-finput" style="word-break:break-all;font-size:13px;background:var(--tt-surf2)">${item.source_url}</div></div>
-    <button class="tt-btn tt-btn-sec tt-btn-full" onclick="window.copiarURL('${item.source_url}')">Copiar URL</button>
-    <button class="tt-btn tt-btn-danger tt-btn-full" style="margin-top:10px" onclick="window.confirmarEliminarMedio(${item.id})">Eliminar</button>
+      <div class="tt-finput" style="word-break:break-all;font-size:13px;background:var(--tt-surf2)">${escapeHtml(item.source_url)}</div></div>
+    <button class="tt-btn tt-btn-sec tt-btn-full" onclick="window.copiarURL(window.S.mediaItems.find(m => m.id === ${Number(item.id)}).source_url)">Copiar URL</button>
+    ${item.protegido === true
+      ? '<div class="tt-dev-status" style="margin-top:10px;text-align:center">Archivo protegido</div>'
+      : `<button class="tt-btn tt-btn-danger tt-btn-full" id="media-borrar" style="margin-top:10px" onclick="window.confirmarEliminarMedio(${Number(item.id)})">Eliminar</button>`}
   `);
   document.body.appendChild(sh);
 };
@@ -1377,11 +1455,33 @@ window.copiarURL = (url) => {
     .catch(() => toast('❌ No se pudo copiar', 'error'));
 };
 
-window.confirmarEliminarMedio = (id) => {
+window.confirmarEliminarMedio = async (id) => {
   const item = S.mediaItems.find(m => m.id === id);
-  const nombre = item?.title?.rendered || 'este archivo';
+  const nombre = escapeHtml(tituloMedio(item, 'este archivo'));
+  const btn = document.getElementById('media-borrar');
+  if (!btn || btn.disabled) return;
+  btn.disabled = true; btn.textContent = 'Comprobando…';
+  let ficha = null;
+  try { ficha = await wpFetch('/tiritaito/v1/usos/' + id, { method: 'GET' }); }
+  catch (e) {
+    if (['401', '429'].includes(errHttp(e).st)) { btn.disabled = false; btn.textContent = 'Eliminar'; toast(mensajeError(e), 'error'); return; }
+  }
+  if (!btn.isConnected) return; // la persona ha cerrado la ficha mientras se comprobaba
   document.getElementById('tt-modal-medio')?.remove();
-  window.confirmarEliminar(nombre, `window.eliminarMedio(${id})`);
+  if (ficha?.protegido === true) { toast('Archivo protegido', 'warn'); cargarMedios(true); return; }
+  const comprobado = !!ficha && typeof ficha.total_usos === 'number';
+  if (comprobado && ficha.total_usos === 0) { window.confirmarEliminar(nombre, `window.eliminarMedio(${id})`); return; }
+  document.body.appendChild(mkSheet('tt-modal-enuso', `
+    <div style="text-align:center;padding:8px 0 16px">
+      <div style="font-size:44px;margin-bottom:16px">⚠️</div>
+      <div class="tt-mtitle" style="margin-bottom:8px">¿Eliminar "${nombre}"?</div>
+      ${comprobado
+        ? `<p class="tt-body">Se está usando en:</p>${usosHtml(ficha)}<p class="tt-body" style="margin:10px 0 22px">Si lo borras, dejará de verse ahí.</p>`
+        : '<p class="tt-body" style="margin-bottom:22px">No se ha podido comprobar si se usa.</p>'}
+      <button class="tt-btn tt-btn-sec tt-btn-full" onclick="document.getElementById('tt-modal-enuso').remove()">Cancelar</button>
+      <button class="tt-btn tt-btn-danger tt-btn-full" style="margin-top:10px"
+        onclick="document.getElementById('tt-modal-enuso').remove();window.eliminarMedio(${Number(id)})">${comprobado ? 'Borrar igualmente' : 'Borrar'}</button>
+    </div>`));
 };
 
 window.eliminarMedio = async (id) => {
@@ -1390,7 +1490,8 @@ window.eliminarMedio = async (id) => {
     toast('✅ Archivo eliminado.', 'ok');
     cargarMedios(true);
   } catch (e) {
-    toast(mensajeError(e), 'error');
+    const { st, cuerpo } = errHttp(e);
+    toast(st === '403' && cuerpo.error ? '❌ ' + cuerpo.error : mensajeError(e), 'error');
   }
 };
 
@@ -3121,7 +3222,6 @@ async function iniciarApp() {
   pintarDuradero(); rellenarIntroLenguas();
   pintarEstadoDevocional();
   pintarNovedades();
-  cargarMedios(true);
 }
 window.iniciarApp = iniciarApp;
 
