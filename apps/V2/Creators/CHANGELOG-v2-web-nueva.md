@@ -1,3 +1,17 @@
+## v2-17 — 2026-12-29
+
+✅ Biblioteca: se lee de `GET /tiritaito/v1/usos`; filtro por tipo y buscador en la app, de 24 en 24 con «Cargar más»
+✅ Filtro «Sin uso encontrado», combinable con el tipo
+✅ Ficha: apartado «Dónde se usa» (con «y N más»); los protegidos no tienen Eliminar
+✅ Eliminar consulta antes `GET /usos/{id}` y avisa si está en uso o si no se puede comprobar
+✅ Si `/usos` falla, la Biblioteca usa `/medios`, lo avisa y oculta el filtro
+✅ Títulos y etiquetas escapados. Ayuda actualizada. Pie y `sw.js`: v2-17
+✅ Decisiones mías, no pedidas: la Biblioteca se vuelve a leer cada vez que se abre; el buscador mira título y nombre del archivo, sin distinguir tildes
+⚠️ Verificado en el sandbox: `node --check`, IDs y jsdom con servidor SIMULADO. NO probado en navegador, móvil ni contra el servidor real
+⚠️ `tt-medios-usos.php` no estaba disponible: contrato tomado del traspaso del 28 dic, no del código
+🔲 Las 4 pruebas del traspaso, en la app publicada
+▪️ No tocado: acceso, Conecta, Portada, Seminarios, Eventos, Papa León, Actualizar ahora
+
 ## v2-16 — 2026-12-23
 
 ✅ Botón «Actualizar podcast y vídeos» en Inicio, debajo de las tarjetas: confirmación,
