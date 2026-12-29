@@ -20,6 +20,7 @@
 - `OPERACION_WEB.md` se descartó: por ahora no se usa.
 - No se ha decidido usar Local como sitio de pruebas.
 - **v2-16:** botón «Actualizar podcast y vídeos» en Inicio, para no esperar a la tarea programada. Usa un snippet nuevo, `tt-actualizar-ahora.php`. En el punto de Creators, donde dice v2-15, la versión actual es la v2-16.
+- **v2-17 (29 dic):** la Biblioteca de la app dice dónde se usa cada archivo y avisa antes de borrarlo; la limpieza nocturna usa el mismo buscador (snippet nuevo `tt-medios-usos.php`). La versión actual es la v2-17.
 
 **Reglas del repositorio:** se edita el documento que existe (sin copias `_v2` o `_final`); lo sustituido se mueve a `historico/` con `git mv` y se actualiza este README en el mismo cambio. **Nunca se escriben contraseñas ni claves.** El PHP del repositorio lleva valores de relleno en las dos constantes de clave; los reales solo existen en el snippet activo. Los exports de Avada, solo saneados.
 
@@ -67,6 +68,7 @@ tiritaito-docs/
 │           ├── tt-misa-lecturas.php
 │           ├── tt-salmo-del-dia.php
 │           └── tt-salmo-verificar-episodios.php   (solo comprueba, no cambia nada)
+│           ├── tt-medios-usos.php          (dónde se usa cada archivo de la Biblioteca)
 └── historico/
     ├── 01-producto/ALCANCE_WEB_NUEVA.md
     ├── 02-metodologia/MIGRACION_CONTENIDO.md
