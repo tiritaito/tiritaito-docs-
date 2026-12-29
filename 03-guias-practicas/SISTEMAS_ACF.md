@@ -306,6 +306,7 @@ Cada vídeo es una ficha. **YouTube manda**: se trabaja en las playlists.
 
 ### Habla por la palabra
 - Off-Canvas «TT — Habla por la palabra» con Code Block `tt-habla-js`. Citas: `/wp-content/uploads/citas/citas-biblicas-cee.json` (500).
+- ✅ Al abrir la ventana sale ya una cita al azar, sin pulsar el botón (29 dic 2026).
 - Clases: `tt-habla-abrir`, `-invitacion`, `-cita`, `-referencia`, `-pedir`, `-guardar`, `-compartir`.
 - ✅ El error 403 al cargar las citas se arregló tras lanzar (causa no anotada).
 - **Al sustituir o duplicar un elemento se pierde su Clase CSS:** mirar la consola.

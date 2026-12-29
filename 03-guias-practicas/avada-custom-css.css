@@ -1202,8 +1202,8 @@ html.tt-ep-js.tt-ep-ver-audio .tt-ep-modo-video {
                  La Image que abre la ventana: tt-habla-abrir
                  ⚠️ Necesita además el script en un Code Block dentro
                  del Off-Canvas, debajo del botón compartir.
-   Qué hace:     al abrir muestra la invitación; el botón principal saca
-                 una cita distinta de la anterior; Guardar descarga un
+   Qué hace:     al abrir muestra la invitación y ya una cita al azar;
+                 el botón principal saca otra distinta de la anterior; Guardar descarga un
                  PDF A5; Compartir envía el enlace de la sección.
    Ajustable:    en el script: ruta del JSON, enlace compartido, si se
                  oculta la invitación y pie del PDF. Aquí: color del
@@ -1221,15 +1221,17 @@ html.tt-ep-js.tt-ep-ver-audio .tt-ep-modo-video {
    Origen:       traspaso de Álvaro, 28/11/2026, fase 1. Sin boceto.
                  v024 (01/12/2026): el título se queda visible
                  al mostrar la cita.
+                 29/12/2026: al abrir la ventana sale ya una cita, sin
+                 pulsar el botón.
 
    COPIA DE RESPALDO DEL JAVASCRIPT (el que manda es el del Code Block):
 
 <script>
 (function () {
   // ===== LO ÚNICO QUE HAY QUE CAMBIAR =====
-  var RUTA_JSON = '/wp-content/uploads/citas/citas-biblicas-prueba.json'; // sin dominio
+  var RUTA_JSON = '/wp-content/uploads/citas/citas-biblicas-cee.json'; // sin dominio
   var ENLACE = '/#dios-te-habla';          // sección de la home que se comparte
-  var OCULTAR_INVITACION = false;          // false = la invitación se queda arriba
+  var OCULTAR_INVITACION = false;           // false = la invitación se queda arriba
   var PIE_PDF = 'tiritaito.com';
   // ========================================
   var ID = 'tt-habla-js';                  // nombre para excluirlo en LiteSpeed
@@ -1238,7 +1240,10 @@ html.tt-ep-js.tt-ep-ver-audio .tt-ep-modo-video {
   function arrancar() {
     if (d.body.classList.contains('fusion-builder-live')) { return; }
     var invitacion = d.querySelector('.tt-habla-invitacion');
-    if (!invitacion) { return; }
+    if (!invitacion) {
+      if (window.console) { console.warn(ID + ': no se encuentra .tt-habla-invitacion en la página'); }
+      return;
+    }
     var ventana = invitacion.closest('.awb-off-canvas-wrap');
     var zona = invitacion.closest('.off-canvas-content') || invitacion.parentNode;
     var cita = zona.querySelector('.tt-habla-cita');
@@ -1246,8 +1251,14 @@ html.tt-ep-js.tt-ep-ver-audio .tt-ep-modo-video {
     var pedir = zona.querySelector('a.tt-habla-pedir');
     var guardar = zona.querySelector('a.tt-habla-guardar');
     var compartir = zona.querySelector('a.tt-habla-compartir');
-    if (!cita || !referencia || !pedir || !guardar || !compartir) {
-      if (window.console) { console.warn(ID + ': falta alguna clase tt-habla- en la ventana'); }
+    var faltan = [];
+    if (!cita) { faltan.push('tt-habla-cita'); }
+    if (!referencia) { faltan.push('tt-habla-referencia'); }
+    if (!pedir) { faltan.push('a.tt-habla-pedir'); }
+    if (!guardar) { faltan.push('a.tt-habla-guardar'); }
+    if (!compartir) { faltan.push('a.tt-habla-compartir'); }
+    if (faltan.length) {
+      if (window.console) { console.warn(ID + ': falta en la ventana: ' + faltan.join(', ')); }
       return;
     }
     if (zona.getAttribute('data-' + ID)) { return; }
@@ -1312,10 +1323,19 @@ html.tt-ep-js.tt-ep-ver-audio .tt-ep-modo-video {
           return r.json();
         })
         .then(function (datos) {
-          var buenas = (Array.isArray(datos) ? datos : []).filter(function (c) {
-            return c && c.id !== undefined && c.text && c.reference;
+          // Una cita vale si tiene texto y referencia. El «id» ya NO es obligatorio:
+          // si falta, se usa su posición en el archivo (1, 2, 3…).
+          var buenas = [];
+          (Array.isArray(datos) ? datos : []).forEach(function (c, i) {
+            if (!c || !c.text || !c.reference) { return; }
+            buenas.push({
+              id: (c.id !== undefined && c.id !== null && c.id !== '') ? c.id : (i + 1),
+              // por si quedara alguna barra «|» de separación de versos
+              text: String(c.text).replace(new RegExp('\\s*\\|\\s*', 'g'), ' ').trim(),
+              reference: String(c.reference).trim()
+            });
           });
-          if (!buenas.length) { throw new Error('No hay citas'); }
+          if (!buenas.length) { throw new Error('No hay citas válidas en ' + RUTA_JSON); }
           lista = buenas;
           cargando = null;
           return lista;
@@ -1546,15 +1566,14 @@ html.tt-ep-js.tt-ep-ver-audio .tt-ep-modo-video {
 
     empezar();
 
-    // Cada vez que la ventana se abre: invitación y carga de las citas
+    // Cada vez que la ventana se abre: invitación y una cita al momento
     if (ventana) {
       var abierta = false;
       var mirar = function () {
         var ahora = ventana.classList.contains('awb-show');
         if (ahora && !abierta) {
           empezar();
-          var mio = turno;
-          cargar().catch(function () { if (mio === turno) { fallo(); } });
+          sortear(); // muestra ya la primera cita, sin pulsar «Pedir»
         }
         abierta = ahora;
       };
