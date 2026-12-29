@@ -3,7 +3,7 @@
 **Dueño**: Hno A
 **Audiencia**: Hno A · Carlitos
 **Propósito**: Cómo es la app hoy, dónde viven sus archivos, cómo se publica una versión y qué hace cada módulo y cada ruta del servidor
-**Última actualización**: 24 de diciembre de 2026 (v2-16 publicada, con el botón «Actualizar podcast y vídeos»; funciona en uso real según Carlitos)
+**Última actualización**: 29 de diciembre de 2026 (v2-17 publicada: la Biblioteca dice dónde se usa cada archivo, y la limpieza nocturna usa el mismo buscador)
 
 ---
 
@@ -25,7 +25,7 @@ La herramienta con la que los editores publican sin entrar al panel de WordPress
 
 ## 1. La app hoy
 
-✅ **Solo existe la V2** (la V1 ya no existe). Versión publicada: **v2-16** (changelog del 23 dic).
+✅ **Solo existe la V2** (la V1 ya no existe). Versión publicada: **v2-17** (changelog del 29 dic).
 
 | Tema | Cómo es |
 |---|---|
@@ -64,6 +64,7 @@ apps/V2/
 └── PHP/
     ├── snippet-tt-creators-endpoint-central.php   ← PHP de la app
     ├── tt-actualizar-ahora.php                    ← botón «Actualizar podcast y vídeos»
+    ├── tt-medios-usos.php                         ← dónde se usa cada archivo de la Biblioteca
     └── tt-cache-api.php                           ← protege la API de la caché (🔲 confirmar que está)
 ```
 
@@ -111,7 +112,7 @@ Antes de subir, comprobar que el HTML **no lleva ninguna clave**.
 
 ---
 
-## 5. Módulos (v2-16)
+## 5. Módulos (v2-17)
 
 | Sección de la app | Contenido | Estado |
 |---|---|---|
@@ -122,7 +123,7 @@ Antes de subir, comprobar que el HTML **no lleva ninguna clave**.
 | **Eventos** | The Events Calendar: lista, crear, editar, duplicar, ocultar, papelera y «Limpiar pasados» (§7.6) | ✅ |
 | **Papa León** *(v2-15)* | Dos apartados (imagen, título, texto y enlace) de la ficha de Papa León (§7.7) | ✅ Publicada el 18 dic, con el PHP desplegado |
 | **Actualizar podcast y vídeos** *(v2-16)* | Botón en Inicio que lanza los importadores sin esperar a la tarea programada (§7.8) | ✅ |
-| **Biblioteca** | Lista, subida y borrado de archivos | ✅ |
+| **Biblioteca** | Lista, subida y borrado. Dice dónde se usa cada archivo, filtra «Sin uso encontrado» y avisa antes de borrar uno en uso (§7.9) | ✅ v2-17 |
 | **Ayuda** | Preguntas frecuentes, «Comprobar Eventos» y cerrar sesión | ✅ |
 | Recursos | ❌ Quitado (con él, los generadores antiguos de YouTube) |
 | Semáforo del importador de vídeos | 🔲 Estaba pendiente de pintarse en la app |
@@ -231,6 +232,8 @@ El puente (`molde`, `categoria`, `/opciones`) se quita cuando se confirme que ni
 | IP | Se lee de la conexión directa (`REMOTE_ADDR`). 🔲 Confirmar que es la IP real del visitante y no la de un intermediario: probar con el móvil con datos y el ordenador por wifi |
 | Privacidad | En los contadores solo se guarda una huella de la IP con sal del sitio |
 
+⚠️ En laboratorio, el bloqueo salta antes: cada clave mala cuenta dos veces y el 6.º intento ya da 429. 🔲 Sin confirmar en la web ni corregido.
+
 **Reglas de despliegue del PHP** (el anexo completo está en `TRASPASO_P5_app-v2-12.md` §4, fuera del repositorio):
 
 1. Compara el snippet activo con el del repositorio.
@@ -258,6 +261,8 @@ El servidor decide qué archivos puede borrar y cuándo. La app no hace nada.
 - Los archivos que ya estaban publicados al activar este sistema no llevan marca: la primera sustitución de cada casilla no los borra (son como mucho unos pocos; se borran a mano desde la Biblioteca).
 - 🔲 Comprobar la primera pasada real de la tarea (se ve a los tres días de sustituir un archivo diario).
 - Depende de WP-Cron (se quitó `DISABLE_WP_CRON` del `wp-config`, según Carlitos). Con la caché de páginas, muchas visitas ya no llegan a WordPress y las tareas pueden retrasarse ⚠️; el cron de cPanel (cada 5 minutos) se **aplazó** y solo se retoma si el salmo o las lecturas no cambian solos tras medianoche.
+
+**Cómo sabe si un archivo está en uso (desde el 29 dic):** `tt_media_en_uso()` pregunta al mismo buscador que la Biblioteca (§7.9). Si el snippet del buscador está desactivado o falla, responde que sí y no borra. Los archivos que la versión anterior dejó como «sigue en uso» no vuelven solos a la cola: se revisan en «Sin uso encontrado». 🔲 Falta ver la primera pasada real.
 
 ### 7.5 Seminarios
 
@@ -355,6 +360,25 @@ Lanza en el momento los importadores de podcast y de vídeos. PHP: `tt-actualiza
 
 🔲 Probar en iPhone.
 
+### 7.9 Dónde se usa cada archivo *(v2-17)*
+
+PHP: `tt-medios-usos.php` v1.1 (snippet aparte). Solo lee.
+
+| Método | Ruta (`/tiritaito/v1`) | Función |
+|---|---|---|
+| GET | `/usos` | `{archivos:[ficha], calculado}`: todos los archivos |
+| GET | `/usos/{id}` | La ficha de uno, calculada en el momento |
+
+Ficha: `{id, title, media_type, source_url, date, media_details, usos:[{etiqueta, enlace}], total_usos, protegido}`. `usos` trae como mucho 6.
+
+**Protegidos** (no se borran desde la app: 403): el logo de la app, el logo del reproductor, la letra Yeah Papa y **cualquier archivo cuyo nombre empiece por «logo»**. Un logo nuevo se sube con un nombre así. Desde wp-admin sí se pueden borrar.
+
+**En la web:** Herramientas → Biblioteca — Dónde se usa.
+
+**No puede ver:** enlaces puestos fuera de la web ni direcciones que un script compone solo.
+
+**Vuelta atrás:** desactivar el snippet. La app sigue funcionando sin mostrar usos y la limpieza deja de borrar.
+
 ---
 
 ## 8. Próximos pasos y preguntas abiertas
@@ -370,6 +394,9 @@ Lanza en el momento los importadores de podcast y de vídeos. PHP: `tt-actualiza
 8. Subir a `apps/V2/PHP/` el snippet `tt-cache-api.php` si aún no está.
 9. Actualizar ahora (v2-16): probar en iPhone y guardar `tt-actualizar-ahora.php` en `apps/V2/PHP/`.
 10. Revisar si la tarea diaria del podcast llega a todos los canales (§7.1).
+11. Comprobar que la limpieza nocturna borra los archivos sustituidos (a los pocos días deben desaparecer de la Biblioteca).
+12. Próxima versión de la app: en Ayuda, cambiar «pasadas unas horas» por «pasados unos dos días».
+13. Probar la Biblioteca de la v2-17 en iPhone.
 
 **Preguntas abiertas:**
 
