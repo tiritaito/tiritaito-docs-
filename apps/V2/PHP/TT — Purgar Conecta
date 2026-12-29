@@ -1,0 +1,18 @@
+function tt_conecta_purgar_si_cambia( $nombre ) {
+	static $hecho = false;
+	if ( $hecho || ! preg_match( '/^(misa_|cd_homilia_|([a-z0-9_-]+_)?salmo_hoy_)/i', $nombre ) ) {
+		return;
+	}
+	$hecho = true;
+	do_action( 'litespeed_purge_url', home_url( '/conecta-cada-dia/' ) );
+}
+foreach ( array( 'added_post_meta', 'updated_post_meta' ) as $tt_hook ) {
+	add_action( $tt_hook, function ( $id, $objeto, $clave ) {
+		tt_conecta_purgar_si_cambia( $clave );
+	}, 10, 3 );
+}
+foreach ( array( 'added_option', 'updated_option' ) as $tt_hook ) {
+	add_action( $tt_hook, function ( $opcion ) {
+		tt_conecta_purgar_si_cambia( $opcion );
+	}, 10, 1 );
+}
