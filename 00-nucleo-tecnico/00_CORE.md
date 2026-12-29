@@ -1,6 +1,6 @@
 # TIRITAITO.COM — Contexto maestro
 **Datos, rutas y normas de código de la web publicada**
-*Actualizado el 24 de diciembre de 2026: App Creators **v2-16** con el botón «Actualizar podcast y vídeos». Rendimiento: estado del 18 de diciembre (LiteSpeed Cache, Critical CSS y ajustes de Avada)*
+*Actualizado el 29 de diciembre de 2026: App Creators **v2-17** (la Biblioteca dice dónde se usa cada archivo). Rendimiento: estado del 18 de diciembre (LiteSpeed Cache, Critical CSS y ajustes de Avada)*
 *Leer con: `04_ENTORNO_LOCAL.md` (copia de Local) · `TIRITAITO_FOR_CREATORS_VERSIONS.md` (app) · `AVADA_BASE.md` §5 (tipografía) · `RENDIMIENTO_Y_CACHE.md` (guía de caché y Critical CSS; documento nuevo propuesto en `03-guias-practicas/`)*
 
 **Marcas:** ✅ confirmado · ⚠️ deducido, conviene comprobarlo · 🔲 sin saber o sin confirmar.
@@ -228,7 +228,9 @@ Todos bajo `/wp-json/`. **Ninguno se guarda en caché** (§1.1).
 | POST | `/tiritaito/v1/desbloquear` | Pública | `{puk}`: levanta el bloqueo de la IP |
 | POST | `/tiritaito/v1/subir` | `X-TT-Token` | Sube un archivo (solo tipos permitidos; otro → 415) |
 | GET | `/tiritaito/v1/medios` | `X-TT-Token` | Lista la Biblioteca (✅ sin clave da 401) |
-| DELETE | `/tiritaito/v1/medio/{id}` | `X-TT-Token` | Borra un archivo para siempre |
+| GET | `/tiritaito/v1/usos` | `X-TT-Token` | Todos los archivos y dónde se usan |
+| GET | `/tiritaito/v1/usos/{id}` | `X-TT-Token` | Dónde se usa un archivo |
+| DELETE | `/tiritaito/v1/medio/{id}` | `X-TT-Token` | Borra un archivo para siempre (los protegidos, no: 403) |
 | GET | `/tiritaito/v1/novedades` | Pública | Lista ordenada (con clave, también ocultas) |
 | GET | `/tiritaito/v1/novedades/opciones` | Pública | Puente temporal |
 | POST | `/tiritaito/v1/novedades` | `X-TT-Token` | Crea (la primera) |
