@@ -1071,50 +1071,19 @@ function tt_media_reemplazo($viejo, $nuevo, $slot, $politica) {
     if ($id_viejo && $id_viejo !== $id_nuevo) tt_media_a_cuarentena($id_viejo, $slot);
 }
 
-// ¿Lo usa algo? Busca el archivo (por su ruta sin extensión, así también
-// encuentra las versiones redimensionadas) en el contenido de entradas y
-// páginas (Avada guarda ahí los fondos), en los metadatos y en las opciones
-// (donde ACF guarda las Options Pages). Un falso «sí» solo retrasa un borrado;
-// un falso «no» sería grave: por eso, ante la duda, se responde que sí.
+// ¿Lo usa algo? Usa el mismo buscador que la Biblioteca (snippet tt-medios-usos).
+// Si no se puede comprobar, responde que sí: ante la duda no se borra.
 function tt_media_en_uso($id) {
-    global $wpdb;
-    $id    = (int) $id;
-    $ruta  = get_post_meta($id, '_wp_attached_file', true);
-    if (!$ruta) return true; // sin ruta no se puede comprobar: se asume en uso
-
-    $tallo = preg_replace('/\.[^.\/]+$/', '', (string) $ruta);   // 2026/12/foto
-    $tallo = preg_replace('/-scaled$/', '', $tallo);
-    if ($tallo === '' || $tallo === null) return true;
-    $like  = '%' . $wpdb->esc_like($tallo) . '%';
-    // Variante con barras escapadas (así aparecen las rutas dentro de un JSON)
-    $like2 = '%' . $wpdb->esc_like(str_replace('/', '\\/', $tallo)) . '%';
-    $id_s  = (string) $id;
-
-    $n = (int) $wpdb->get_var($wpdb->prepare(
-        "SELECT COUNT(*) FROM {$wpdb->posts}
-          WHERE ID <> %d AND post_type NOT IN ('revision','attachment')
-            AND (post_content LIKE %s OR post_content LIKE %s)",
-        $id, $like, $like2
-    ));
-    if ($n > 0) return true;
-
-    $n = (int) $wpdb->get_var($wpdb->prepare(
-        "SELECT COUNT(*) FROM {$wpdb->postmeta}
-          WHERE post_id <> %d AND (meta_value LIKE %s OR meta_value LIKE %s OR meta_value = %s)",
-        $id, $like, $like2, $id_s
-    ));
-    if ($n > 0) return true;
-
-    $n = (int) $wpdb->get_var($wpdb->prepare(
-        "SELECT COUNT(*) FROM {$wpdb->options}
-          WHERE option_name NOT LIKE %s AND option_name NOT LIKE %s AND option_name <> %s
-            AND (option_value LIKE %s OR option_value LIKE %s OR option_value = %s)",
-        $wpdb->esc_like('_transient_') . '%',
-        $wpdb->esc_like('_site_transient_') . '%',
-        'tt_limpieza_log',
-        $like, $like2, $id_s
-    ));
-    return $n > 0;
+    static $usos = null; // la web se revisa una sola vez por pasada
+    $id = (int) $id;
+    if (!function_exists('tt_usos_calcular') || !get_post_meta($id, '_wp_attached_file', true)) return true;
+    try {
+        if ($usos === null) $usos = tt_usos_calcular();
+    } catch (\Throwable $e) {
+        error_log('tt_media_en_uso: ' . $e->getMessage());
+        return true;
+    }
+    return !empty($usos[$id]);
 }
 
 function tt_limpieza_log_anadir($filas) {

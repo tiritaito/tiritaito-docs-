@@ -1,9 +1,10 @@
 /**
- * TT Biblioteca — ¿Dónde se usa cada archivo? · v1.0 · 28 diciembre 2026
+ * TT Biblioteca — ¿Dónde se usa cada archivo? · v1.1 · 29 diciembre 2026
+ * v1.1: se protege también el logo del reproductor y cualquier archivo cuyo nombre empiece por «logo».
  *
  * QUÉ HACE: para cada archivo de la Biblioteca de Medios dice si se usa y dónde.
  *   Solo LEE: no escribe ni borra nada. Única excepción de comportamiento:
- *   impide borrar desde la app los archivos protegidos (logo y letra).
+ *   impide borrar desde la app los archivos protegidos (logos y letra).
  * DÓNDE SE VE: Herramientas → «Biblioteca — Dónde se usa» (solo administradores).
  * PARA LA APP: GET /tiritaito/v1/usos  ·  GET /tiritaito/v1/usos/{id}  (con X-TT-Token).
  * INSTALAR (Code Snippets): tipo PHP · «Run snippet everywhere» · pegar SIN <?php.
@@ -18,8 +19,18 @@ if ( ! function_exists( 'tt_usos_calcular' ) ) {
 function tt_usos_protegidos() {
 	return apply_filters( 'tt_usos_protegidos', array(
 		'2026/12/IMAGE-2026-06-19-10-47-20_resultado.webp' => 'Logo (app Creators)',
+		'2026/12/Logoreproductor.webp'                     => 'Logo del reproductor',
 		'2026/07/YeahPapa-Yeah-Papa-2.woff2'               => 'Letra Yeah Papa (app Creators)',
 	) );
+}
+
+/** Motivo por el que un archivo está protegido, o '' si no lo está. Un logo nuevo basta con llamarlo «logo…». */
+function tt_usos_motivo_proteccion( $ruta ) {
+	$lista = tt_usos_protegidos();
+	if ( isset( $lista[ $ruta ] ) ) {
+		return $lista[ $ruta ];
+	}
+	return 0 === stripos( wp_basename( $ruta ), 'logo' ) ? 'Logo' : '';
 }
 
 /** Consulta que NO se calla los errores: un fallo nunca puede parecer «sin uso». */
@@ -220,11 +231,10 @@ function tt_usos_calcular() {
 	}
 
 	// 7) Protegidos.
-	foreach ( tt_usos_protegidos() as $ruta => $que ) {
-		if ( isset( $mapa[ $ruta ] ) ) {
-			foreach ( $mapa[ $ruta ] as $id => $x ) {
-				$anota( $id, array( 'app', 0, $que, '' ) );
-			}
+	foreach ( $datos as $id => $d ) {
+		$que = empty( $d['_wp_attached_file'] ) ? '' : tt_usos_motivo_proteccion( $d['_wp_attached_file'] );
+		if ( '' !== $que ) {
+			$anota( $id, array( 'app', 0, $que, '' ) );
 		}
 	}
 	return $usos;
@@ -422,7 +432,7 @@ add_filter( 'rest_dispatch_request', function ( $resultado, $request ) {
 	if ( null === $resultado && 'DELETE' === $request->get_method()
 		&& preg_match( '#^/tiritaito/v1/medio/(\d+)$#', $request->get_route(), $m ) ) {
 		$ruta = (string) get_post_meta( (int) $m[1], '_wp_attached_file', true );
-		if ( isset( tt_usos_protegidos()[ $ruta ] ) ) {
+		if ( '' !== tt_usos_motivo_proteccion( $ruta ) ) {
 			return new WP_REST_Response( array( 'error' => 'Este archivo está protegido y no se puede borrar desde la app.' ), 403 );
 		}
 	}
