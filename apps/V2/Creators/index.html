@@ -782,7 +782,7 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
 
           <details class="tt-faq">
             <summary>¿Se borra lo que subo cada día?</summary>
-            <p>Al publicar un audio, un vídeo o una imagen nuevos del día, el anterior se retira de la Biblioteca automáticamente pasadas unas horas. Lo que subes a la Biblioteca para otros usos no se borra solo.</p>
+            <p>Al publicar un audio, un vídeo o una imagen nuevos del día, el anterior se retira de la Biblioteca automáticamente pasados unos dos días. Lo que subes a la Biblioteca para otros usos no se borra solo.</p>
           </details>
 
           <details class="tt-faq">
@@ -812,7 +812,7 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
           <button class="tt-btn tt-btn-sec tt-btn-full" type="button" onclick="window.cerrarSesion()">Cerrar sesión en este dispositivo</button>
         </div>
       </div>
-      <div class="tt-footer-note">Tiritaito for Creators · v2-17 (Web Nueva)<br>Ad maiorem Dei gloriam</div>
+      <div class="tt-footer-note">Tiritaito for Creators · v2-18 (Web Nueva)<br>Ad maiorem Dei gloriam</div>
     </section>
 
   </div>
@@ -2808,28 +2808,34 @@ window.copiarDiagEventos = () => {
 };
 
 /* ════════════════════════════════════════════════════════
-   15i. v2-15 — PAPA LEÓN (apartados de su ficha)
+   15i. v2-15 / v2-18 — PAPA LEÓN (apartados e intención del mes)
    ════════════════════════════════════════════════════════
-   CONTRATO — según el traspaso del 17 dic 2026.
-   ⚠️ El PHP (lo escribe P2) NO estaba en la base de conocimiento al escribir esto:
-   el contrato no está verificado contra el código real.
+   CONTRATO — traspaso del 30 dic 2026, contrastado con la sección 11 del PHP del repositorio.
    GET /tiritaito/v1/papa (X-TT-Token)
-     → { id, entrada, imagen, titulo, texto, enlace, imagen_2, titulo_2, texto_2, enlace_2 }
-   PUT /tiritaito/v1/papa  (cualquiera de las ocho claves) → { ok:true, item:{…} }
+     → { id, entrada, imagen, titulo, fecha, enlace, imagen_2, titulo_2, fecha_2, enlace_2,
+         intencion_imagen, intencion_texto, intencion_video }
+   PUT /tiritaito/v1/papa  (cualquiera de las once claves) → { ok:true, item:{…} }
      "" = se quita · sin la clave = no se toca. Las imágenes viajan como dirección (la de /subir).
-     400 {error} (se muestra tal cual): imagen, título (200), texto (3000) o enlace (http/https) no válidos,
-     o «No hay nada que guardar.». 500 {error}: falta la entrada o una casilla (no se reintenta).
-   Apartado 1 = imagen, titulo, texto, enlace · Apartado 2 = imagen_2, titulo_2, texto_2, enlace_2.
+     400 {error} se muestra tal cual. 500 {error}: falta la entrada o una casilla (no se reintenta).
+   Límites: título 200, fecha 100 (texto libre), texto de la intención 3000. El vídeo lo valida el servidor.
    Las imágenes se suben al pulsar «Publicar cambios» (si se cancela, no queda un archivo suelto). */
-const PAPA_N = [1, 2];
-const PAPA_CLAVES = ['imagen', 'titulo', 'texto', 'enlace', 'imagen_2', 'titulo_2', 'texto_2', 'enlace_2'];
+// Bloques en pantalla: 1 y 2 = apartados · 3 = intención del mes. campo → clave de la API
+const PAPA_BLOQUES = {
+  1: { imagen: 'imagen', titulo: 'titulo', fecha: 'fecha', enlace: 'enlace' },
+  2: { imagen: 'imagen_2', titulo: 'titulo_2', fecha: 'fecha_2', enlace: 'enlace_2' },
+  3: { imagen: 'intencion_imagen', texto: 'intencion_texto', video: 'intencion_video' }
+};
+const PAPA_N = [1, 2, 3];
+const PAPA_CLAVES = PAPA_N.flatMap(n => Object.values(PAPA_BLOQUES[n]));
+const PAPA_SIN_ACTUALIZAR = 'El servidor aún no está actualizado. Avisa al equipo técnico.';
 const PAPA_IMAGENES_OK = ['image/jpeg', 'image/png', 'image/webp'];
-S.papa = null;                 // lo publicado ahora (última lectura), con las ocho claves
+S.papa = null;                 // lo publicado ahora (última lectura), con las once claves
 let papaEntrada = '';
 let papaCargado = false, papaSinBackend = false, papaGuardando = false, papaSeq = 0, papaErrorCarga = '';
-const papaImg = { 1: { url: '', file: null, blob: '' }, 2: { url: '', file: null, blob: '' } };
+const papaImg = Object.fromEntries(PAPA_N.map(n => [n, { url: '', file: null, blob: '' }]));
 
-function papaK(campo, n) { return n === 1 ? campo : campo + '_2'; }
+function papaK(campo, n) { return PAPA_BLOQUES[n][campo]; }
+function papaCamposTexto(n) { return Object.keys(PAPA_BLOQUES[n]).filter(c => c !== 'imagen'); }
 function papaEl(campo, n) { return document.getElementById('papa-' + campo + '-' + n); }
 function papaFormaOk(d) { return !!d && typeof d === 'object' && PAPA_CLAVES.every(k => k in d); }
 function papaNormalizar(d) {
@@ -2845,8 +2851,21 @@ function mensajeErrorPapa(e) {
   return mensajeError(e);
 }
 
+function papaCampoHtml(campo, n) {
+  const id = `papa-${campo}-${n}`;
+  const url = 'inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"';
+  const def = {
+    titulo: ['Título', `<input type="text" class="tt-finput" id="${id}" maxlength="200" placeholder="Ej. Audiencia general">`],
+    fecha:  ['Fecha', `<input type="text" class="tt-finput" id="${id}" maxlength="100" placeholder="Ej. 30 de diciembre de 2026">`],
+    enlace: ['Enlace', `<input type="text" ${url} class="tt-finput" id="${id}" placeholder="https://…">`],
+    texto:  ['Texto', `<textarea class="tt-finput tt-ftextarea" id="${id}" maxlength="3000" style="min-height:130px" placeholder="Escribe aquí la intención…"></textarea>`],
+    video:  ['Vídeo', `<input type="text" ${url} class="tt-finput" id="${id}" placeholder="https://www.youtube.com/watch?v=…"><p class="tt-caption" style="margin-top:6px">Pega el enlace del vídeo de YouTube</p>`]
+  }[campo];
+  return `<div class="tt-fg"><label class="tt-flabel" for="${id}">${def[0]}</label>${def[1]}</div>`;
+}
 function papaBloqueHtml(n) {
-  return `<div class="tt-sect-title" style="margin-top:${n === 1 ? 4 : 22}px">Apartado ${n}${n === 2 ? '<span>Opcional: puedes dejarlo vacío</span>' : ''}</div>
+  const titulo = n === 3 ? 'Intención del mes' : 'Apartado ' + n;
+  return `<div class="tt-sect-title" style="margin-top:${n === 1 ? 4 : 22}px">${titulo}${n === 2 ? '<span>Opcional: puedes dejarlo vacío</span>' : ''}</div>
     <div class="tt-card"><div class="tt-card-body">
       <div class="tt-fg">
         <label class="tt-flabel">Imagen</label>
@@ -2856,19 +2875,8 @@ function papaBloqueHtml(n) {
         <div class="tt-progress-wrap" id="papa-progress-${n}" style="display:none"><div class="tt-progress-fill" id="papa-progress-fill-${n}"></div></div>
         <button class="tt-quitar-link" type="button" id="papa-quitar-${n}" onclick="window.quitarImagenPapa(${n})">Quitar imagen</button>
       </div>
-      <div class="tt-fg">
-        <label class="tt-flabel" for="papa-titulo-${n}">Título</label>
-        <input type="text" class="tt-finput" id="papa-titulo-${n}" maxlength="200" placeholder="Ej. Audiencia general">
-      </div>
-      <div class="tt-fg">
-        <label class="tt-flabel" for="papa-texto-${n}">Texto</label>
-        <textarea class="tt-finput tt-ftextarea" id="papa-texto-${n}" style="min-height:130px" placeholder="Escribe aquí el texto…"></textarea>
-      </div>
-      <div class="tt-fg">
-        <label class="tt-flabel" for="papa-enlace-${n}">Enlace</label>
-        <input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" class="tt-finput" id="papa-enlace-${n}" placeholder="https://…">
-      </div>
-      <button class="tt-btn tt-btn-danger tt-btn-full" type="button" id="papa-vaciar-${n}" onclick="window.confirmarVaciarPapa(${n})">Vaciar este apartado</button>
+      ${papaCamposTexto(n).map(c => papaCampoHtml(c, n)).join('')}
+      <button class="tt-btn tt-btn-danger tt-btn-full" type="button" id="papa-vaciar-${n}" onclick="window.confirmarVaciarPapa(${n})">${n === 3 ? 'Vaciar la intención' : 'Vaciar este apartado'}</button>
     </div></div>`;
 }
 
@@ -2883,19 +2891,15 @@ function pintarImagenPapa(n) {
 }
 function rellenarBloquePapa(n) {
   const b = S.papa || {};
-  papaEl('titulo', n).value = b[papaK('titulo', n)] || '';
-  papaEl('texto', n).value  = b[papaK('texto', n)] || '';
-  papaEl('enlace', n).value = b[papaK('enlace', n)] || '';
+  for (const c of papaCamposTexto(n)) papaEl(c, n).value = b[papaK(c, n)] || '';
   if (papaImg[n].blob) URL.revokeObjectURL(papaImg[n].blob);
   papaImg[n] = { url: b[papaK('imagen', n)] || '', file: null, blob: '' };
   pintarImagenPapa(n);
 }
 function papaLeerForm(n) {
-  return {
-    titulo: papaEl('titulo', n).value.trim(),
-    texto:  papaEl('texto', n).value.replace(/\r\n/g, '\n').trim(),
-    enlace: papaEl('enlace', n).value.trim()
-  };
+  const f = {};
+  for (const c of papaCamposTexto(n)) f[c] = papaEl(c, n).value.replace(/\r\n/g, '\n').trim();
+  return f;
 }
 function papaImgCambia(n) {
   const st = papaImg[n];
@@ -2904,7 +2908,7 @@ function papaImgCambia(n) {
 // Solo lo que ha cambiado respecto a lo publicado. La imagen va con valor provisional: se rellena al subir.
 function papaDif(n) {
   const b = {}, base = S.papa || {}, f = papaLeerForm(n);
-  for (const c of ['titulo', 'texto', 'enlace']) {
+  for (const c of papaCamposTexto(n)) {
     if (f[c] !== String(base[papaK(c, n)] || '').trim()) b[papaK(c, n)] = f[c];
   }
   if (papaImgCambia(n)) b[papaK('imagen', n)] = '';
@@ -2919,21 +2923,22 @@ function pintarBotonesPapa() {
   const g = document.getElementById('papa-guardar');
   if (g) { g.disabled = off; g.textContent = papaGuardando ? 'Guardando…' : 'Publicar cambios'; }
   for (const n of PAPA_N) {
-    for (const c of ['titulo', 'texto', 'enlace', 'btn', 'quitar', 'vaciar']) { const el = papaEl(c, n); if (el) el.disabled = off; }
+    for (const c of [...papaCamposTexto(n), 'btn', 'quitar', 'vaciar']) { const el = papaEl(c, n); if (el) el.disabled = off; }
   }
 }
 function pintarEstadoPapa() {
   const el = document.getElementById('papa-status'); if (!el) return;
   let texto = '', reintentar = false;
   if (papaSinBackend) {
-    texto = '⚠️ El servidor todavía no tiene esta sección: el equipo técnico debe actualizar el snippet PHP. Hasta entonces no se puede editar.';
+    texto = '⚠️ ' + PAPA_SIN_ACTUALIZAR;
   } else if (!papaCargado) {
     texto = papaErrorCarga || 'Cargando…';
     reintentar = !!papaErrorCarga;
   } else {
-    const hay = n => ['imagen', 'titulo', 'texto', 'enlace'].some(c => String((S.papa || {})[papaK(c, n)] || '').trim() !== '');
+    const hay = n => Object.values(PAPA_BLOQUES[n]).some(k => String((S.papa || {})[k] || '').trim() !== '');
     const res = n => hay(n) ? '«' + (String(S.papa[papaK('titulo', n)] || '').trim() || 'sin título') + '»' : 'vacío';
-    texto = '✅ Publicado ahora' + (papaEntrada ? ' (' + papaEntrada + ')' : '') + ' — Apartado 1: ' + res(1) + ' · Apartado 2: ' + res(2) + '.';
+    texto = '✅ Publicado ahora' + (papaEntrada ? ' (' + papaEntrada + ')' : '') + ' — Apartado 1: ' + res(1) + ' · Apartado 2: ' + res(2)
+      + ' · Intención del mes: ' + (hay(3) ? 'publicada' : 'vacía') + '.';
   }
   el.textContent = texto;
   if (reintentar) {
@@ -3031,9 +3036,9 @@ window.confirmarVaciarPapa = (n) => {
   const sh = mkSheet('tt-modal-papa-vaciar', `
     <div style="text-align:center;padding:8px 0 16px">
       <div style="font-size:44px;margin-bottom:16px">⚠️</div>
-      <div class="tt-mtitle" style="margin-bottom:8px">¿Vaciar el apartado ${n}?</div>
+      <div class="tt-mtitle" style="margin-bottom:8px">${n === 3 ? '¿Vaciar la intención?' : '¿Vaciar el apartado ' + n + '?'}</div>
       <p style="font-size:14px;color:var(--tt-txt3);margin-bottom:28px;line-height:1.6">
-        Se quitarán la imagen, el título, el texto y el enlace de este apartado. La imagen se retirará de la Biblioteca pasados unos días.</p>
+        Se quitarán ${n === 3 ? 'la imagen, el texto y el vídeo de la intención' : 'la imagen, el título, la fecha y el enlace de este apartado'}. La imagen se retirará de la Biblioteca pasados unos días.</p>
       <button class="tt-btn tt-btn-sec tt-btn-full"
         onclick="document.getElementById('tt-modal-papa-vaciar').remove()">Cancelar</button>
       <button class="tt-btn tt-btn-danger tt-btn-full" style="margin-top:10px"
@@ -3045,7 +3050,7 @@ window.vaciarPapa = async (n) => {
   document.getElementById('tt-modal-papa-vaciar')?.remove();
   if (papaGuardando || !papaCargado || !PAPA_N.includes(n)) return;
   const body = {};
-  for (const c of ['imagen', 'titulo', 'texto', 'enlace']) body[papaK(c, n)] = '';
+  for (const k of Object.values(PAPA_BLOQUES[n])) body[k] = '';
   papaGuardando = true; pintarBotonesPapa();
   try {
     const res = await wpFetch('/tiritaito/v1/papa', { method: 'PUT', body: JSON.stringify(body) });
@@ -3053,9 +3058,9 @@ window.vaciarPapa = async (n) => {
       toast('❌ El servidor no aceptó el cambio. Inténtalo de nuevo.', 'error');
       return;
     }
-    for (const k of Object.keys(body)) S.papa[k] = ''; // el otro apartado conserva lo que se esté escribiendo
+    for (const k of Object.keys(body)) S.papa[k] = ''; // los otros bloques conservan lo que se esté escribiendo
     rellenarBloquePapa(n);
-    toast('✅ Apartado ' + n + ' vaciado.', 'ok');
+    toast(n === 3 ? '✅ Intención vaciada.' : '✅ Apartado ' + n + ' vaciado.', 'ok');
   } catch (e) {
     toast(mensajeErrorPapa(e), 'error');
   } finally {
