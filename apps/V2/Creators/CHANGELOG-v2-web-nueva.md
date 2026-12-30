@@ -7,9 +7,9 @@
 ✅ Decisiones mías, no pedidas: ejemplo dentro del campo Fecha; la línea de estado dice si la intención está publicada o vacía
 ✅ Diferencias con el contrato: ninguna
 ⚠️ Verificado en el sandbox: `node --check` y 8 comprobaciones con jsdom (servidor SIMULADO). NO probado en navegador, móvil, iPhone ni contra el servidor real
-🔲 Desplegar antes el PHP; después, las pruebas del traspaso (§4)
+✅ Comprobada por el equipo (30 dic): funciona bien
+🔲 Sin confirmar en concreto: iPhone
 ▪️ No tocado: las demás secciones, el PHP, Avada y ACF
-
 ## v2-17 — 2026-12-29
 
 ✅ Biblioteca: se lee de `GET /tiritaito/v1/usos`; filtro por tipo y buscador en la app, de 24 en 24 con «Cargar más»
