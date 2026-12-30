@@ -2,7 +2,7 @@
 **Documentación de Tiritaito.com**
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
-*Actualizado el 24 de diciembre de 2026: la web está publicada y **optimizada**, y **la app Creators está en la v2-16** (botón «Actualizar podcast y vídeos»). Fase: cuidar lo que hay y completar lo que falta.*
+*Actualizado el 30 de diciembre de 2026: la web está publicada y **optimizada**, y **la app Creators está en la v2-18**. Fase: cuidar lo que hay y completar lo que falta.*
 
 **Marcas:** ✅ confirmado · ⚠️ deducido, conviene comprobarlo · 🔲 sin saber o sin confirmar.
 
@@ -21,6 +21,7 @@
 - No se ha decidido usar Local como sitio de pruebas.
 - **v2-16:** botón «Actualizar podcast y vídeos» en Inicio, para no esperar a la tarea programada. Usa un snippet nuevo, `tt-actualizar-ahora.php`. En el punto de Creators, donde dice v2-15, la versión actual es la v2-16.
 - **v2-17 (29 dic):** la Biblioteca de la app dice dónde se usa cada archivo y avisa antes de borrarlo; la limpieza nocturna usa el mismo buscador (snippet nuevo `tt-medios-usos.php`). La versión actual es la v2-17.
+- **v2-18 (30 dic):** Papa León cambia el texto de los dos apartados por una fecha y añade «Intención del mes» (imagen, texto y vídeo de YouTube). Cambian la sección 11 del endpoint central y la app. La versión actual es la v2-18.
 
 **Reglas del repositorio:** se edita el documento que existe (sin copias `_v2` o `_final`); lo sustituido se mueve a `historico/` con `git mv` y se actualiza este README en el mismo cambio. **Nunca se escriben contraseñas ni claves.** El PHP del repositorio lleva valores de relleno en las dos constantes de clave; los reales solo existen en el snippet activo. Los exports de Avada, solo saneados.
 
