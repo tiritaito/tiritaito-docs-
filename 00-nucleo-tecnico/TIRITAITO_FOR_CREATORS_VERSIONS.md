@@ -3,7 +3,7 @@
 **Dueño**: Hno A
 **Audiencia**: Hno A · Carlitos
 **Propósito**: Cómo es la app hoy, dónde viven sus archivos, cómo se publica una versión y qué hace cada módulo y cada ruta del servidor
-**Última actualización**: 29 de diciembre de 2026 (v2-17 publicada: la Biblioteca dice dónde se usa cada archivo, y la limpieza nocturna usa el mismo buscador)
+**Última actualización**: 30 de diciembre de 2026 (v2-18: Papa León con fecha en los apartados y sección «Intención del mes»)
 
 ---
 
@@ -25,7 +25,7 @@ La herramienta con la que los editores publican sin entrar al panel de WordPress
 
 ## 1. La app hoy
 
-✅ **Solo existe la V2** (la V1 ya no existe). Versión publicada: **v2-17** (changelog del 29 dic).
+✅ **Solo existe la V2** (la V1 ya no existe). Versión publicada: **v2-18** (30 dic).
 
 | Tema | Cómo es |
 |---|---|
@@ -112,7 +112,7 @@ Antes de subir, comprobar que el HTML **no lleva ninguna clave**.
 
 ---
 
-## 5. Módulos (v2-17)
+## 5. Módulos (v2-18)
 
 | Sección de la app | Contenido | Estado |
 |---|---|---|
@@ -121,7 +121,7 @@ Antes de subir, comprobar que el HTML **no lleva ninguna clave**.
 | **Portada** | Dios te habla (Tip o Promesa, §7.2) y Novedades con orden deslizable e imagen interior (§6) | ✅ |
 | **Seminarios** | Fechas y descripción de las fichas (§7.5) | ✅ |
 | **Eventos** | The Events Calendar: lista, crear, editar, duplicar, ocultar, papelera y «Limpiar pasados» (§7.6) | ✅ |
-| **Papa León** *(v2-15)* | Dos apartados (imagen, título, texto y enlace) de la ficha de Papa León (§7.7) | ✅ Publicada el 18 dic, con el PHP desplegado |
+| **Papa León** *(v2-18)* | Dos apartados (imagen, título, fecha y enlace) e «Intención del mes» (imagen, texto y vídeo de YouTube) (§7.7) | ✅ Funciona según el equipo técnico (30 dic). 🔲 iPhone |
 | **Actualizar podcast y vídeos** *(v2-16)* | Botón en Inicio que lanza los importadores sin esperar a la tarea programada (§7.8) | ✅ |
 | **Biblioteca** | Lista, subida y borrado. Dice dónde se usa cada archivo, filtra «Sin uso encontrado» y avisa antes de borrar uno en uso (§7.9) | ✅ v2-17 |
 | **Ayuda** | Preguntas frecuentes, «Comprobar Eventos» y cerrar sesión | ✅ |
@@ -252,7 +252,7 @@ El servidor decide qué archivos puede borrar y cuándo. La app no hace nada.
 | Marca `_tt_app` | La pone `/subir` en cada archivo que sube la app. **Los archivos sin ella no se tocan nunca** (por ejemplo, lo subido desde wp-admin) |
 | Marca de casilla | Al guardar un archivo en una casilla, queda anotado en cuál (`datos:homilia_audio`, `novedad:nvh_imagen_url`, `evento:imagen`…) y con qué política |
 | Política **diaria** | `homilia_audio`, `lenguas_url`, `dgh_imagen`: 48 h de cuarentena |
-| Política **permanente** | Fondo e imagen interior de las novedades, las cuatro imágenes de Conecta, la imagen del evento, **las dos imágenes de Papa León**: 7 días de cuarentena |
+| Política **permanente** | Fondo e imagen interior de las novedades, las cuatro imágenes de Conecta, la imagen del evento, **las tres imágenes de Papa León**: 7 días de cuarentena |
 | Cuándo entra en cuarentena | Al **sustituir o quitar** el valor de esa casilla, o al borrar la novedad |
 | Tarea diaria | `tt_limpieza_medios`, a las **03:30 de Madrid**. Borra lo vencido, **comprobando antes que nada lo use** (contenido, metadatos y opciones). Si sigue en uso, aplaza 24 h, hasta 3 veces; después lo deja y lo anota. Máximo 50 por pasada |
 | Registro | Opción `tt_limpieza_log` (las últimas 50 entradas) |
@@ -305,37 +305,34 @@ La app solo edita dos casillas: `sem_fechas` (editor WYSIWYG) y `sem_descripcion
 
 ✅ Probado en uso real por Carlitos (13 dic). 🔲 Selector de fecha y hora en iPhone.
 
-### 7.7 Papa León *(v2-15, publicada el 18 dic)*
+### 7.7 Papa León *(v2-18, 30 dic)*
 
-**Tipo de contenido:** `hombres_de_dios`. La app edita **una sola entrada** (la de Papa León) y solo ocho casillas `hdd_apartado_*` (ver `SISTEMAS_ACF.md` §7e). No crea ni borra fichas.
+**Tipo de contenido:** `hombres_de_dios`. La app edita **una sola entrada** y once casillas (`SISTEMAS_ACF.md` §7e). No crea ni borra fichas.
 
 | Método | Ruta | Función |
 |---|---|---|
-| GET | `/tiritaito/v1/papa` | `{id, entrada, imagen, titulo, texto, enlace, imagen_2, titulo_2, texto_2, enlace_2}`. Las imágenes, siempre como dirección |
-| PUT | `/tiritaito/v1/papa` | Cualquiera de esas ocho claves. Solo se toca lo que llega. → `{ok:true, item:{…}}` |
+| GET | `/tiritaito/v1/papa` | `{id, entrada, imagen, titulo, fecha, enlace, imagen_2, titulo_2, fecha_2, enlace_2, intencion_imagen, intencion_texto, intencion_video}`. Las imágenes, siempre como dirección |
+| PUT | `/tiritaito/v1/papa` | Cualquiera de las once claves de contenido. Solo se toca lo que llega. → `{ok:true, item:{…}}` |
 
 **Reglas:**
 - **Vacío (`""`) = se quita; sin la clave = no se toca.**
-- Imágenes: dirección de una imagen de la Biblioteca (la de `/subir`). El servidor guarda el **número**. Archivo **permanente** (7 días de cuarentena); lo subido desde wp-admin no se borra nunca.
-- Título: máximo 200 caracteres. Texto: máximo 3000, con saltos de línea. Enlace: debe empezar por `http://` o `https://`.
-- **400** (la app los muestra tal cual): «La imagen no es válida…», «El título es demasiado largo…», «El texto es demasiado largo…», «El enlace no es válido…», «No hay nada que guardar.», «El valor de «…» no es válido.».
-- **500** si no se encuentra la entrada o una casilla: error del servidor, no se escribe nada y la app **no reintenta**.
-- La entrada se localiza por la constante opcional `TT_PAPA_SLUG` o, si está vacía, por «León» en el título (🔲 definir el slug).
+- `texto` y `texto_2` ya no existen.
+- Imágenes: dirección de una imagen de la Biblioteca. El servidor guarda el número. Archivo permanente (7 días de cuarentena).
+- Título: máximo 200. Fecha: texto libre, máximo 100. Enlace: `http://` o `https://`.
+- Texto de la intención: máximo 3000, con saltos de línea. Vídeo: solo direcciones de un vídeo de YouTube.
+- **400** (la app los muestra tal cual): imagen, enlace o vídeo no válidos; título, fecha o texto demasiado largos; «No hay nada que guardar.»; valor no válido.
+- **500** si no se encuentra la entrada o una casilla: no se escribe nada y la app no reintenta.
+- La entrada se localiza por `TT_PAPA_SLUG` o, si está vacía, por «León» en el título.
 
-**Pantalla (decidida por Carlitos):** tarjeta propia en inicio; dos bloques «Apartado 1» y «Apartado 2», cada uno con imagen, título (texto libre), texto y enlace, y «Vaciar este apartado» con confirmación. El apartado 2 puede quedar vacío (la web lo oculta). Al guardar, la app manda solo los campos modificados.
+**Pantalla:** tres bloques (Apartado 1, Apartado 2, Intención del mes), cada uno con su botón «Vaciar» y confirmación. Si el `GET` no trae las once claves, avisa de que el servidor no está actualizado y no deja editar.
 
-**Decisiones de P5 (no pedidas en el traspaso, declaradas en su changelog):**
-- Las imágenes se suben al pulsar «Publicar cambios», no al elegirlas: si se cancela, no queda un archivo suelto en la Biblioteca.
-- Si la subida va bien y el guardado falla, el reintento no vuelve a subir.
-- El enlace lo valida solo el servidor (la app no lo filtra antes).
-- Campos y botones desactivados hasta leer lo publicado; reabrir la pantalla no pisa lo que se esté escribiendo; una línea de estado muestra lo publicado.
-- Si el servidor aún no tiene la ruta, la app lo dice y no deja editar. «Reintentar» manual si falla la lectura.
-- Los 500 añaden «Avisa al equipo técnico.» y no se reintentan solos. **No se añadió pregunta nueva en Ayuda** (no estaba en el traspaso).
+**Decisiones de P5:** ejemplos dentro de los campos de fecha, texto y vídeo · el texto de la intención corta a los 3000 caracteres · «Publicado ahora» indica si la intención está publicada o vacía · las imágenes se suben al pulsar «Publicar cambios».
 
 **Estado:**
-- ✅ App v2-15 publicada y **PHP desplegado** (Carlitos, 18 dic). Según el changelog: pantalla escrita, `sw.js` en v2-15 y pie v2-15.
-- ✅ Contrastado con el PHP: coinciden rutas, las ocho claves, `{ok, item}` y el texto de los 400 y 500. Dos detalles inofensivos: este PHP no devuelve `rechazadas` ni «No se pudo…» (la app los trata por si llegaran), y el 404 solo saldría si la ruta no existe.
-- 🔲 Falta confirmar el slug de la entrada (`TT_PAPA_SLUG`) y probar la pantalla en iPhone.
+- ✅ El equipo técnico confirma (30 dic) que funciona.
+- ✅ Antes de entregar, P5 hizo 8 comprobaciones con servidor simulado.
+- 🔲 La confirmación es general: sin detalle de pruebas, iPhone ni subida de imágenes.
+- 🔲 La tarjeta de Inicio sigue diciendo «Apartados de su ficha».
 
 ### 7.8 Actualizar ahora *(v2-16)*
 
@@ -390,12 +387,12 @@ Ficha: `{id, title, media_type, source_url, date, media_details, usos:[{etiqueta
 4. Borrar la Options Page «Seminarios — Fechas».
 5. Actualizar las instrucciones del Proyecto 5 (`EQUIPO_Y_PROYECTOS_CLAUDE.md` §11.5, ya con las rutas de `apps/V2/Creators/` y el bloque de caché) y repegarlas en claude.ai.
 6. Revisar la primera pasada de la limpieza de archivos (§7.4).
-7. Papa León: definir `TT_PAPA_SLUG` si hace falta y probar en iPhone (la v2-15 y el PHP ya están publicados).
+7. Papa León (v2-18): probar en iPhone, incluida la subida de imágenes, y definir `TT_PAPA_SLUG` si hace falta.
 8. Subir a `apps/V2/PHP/` el snippet `tt-cache-api.php` si aún no está.
 9. Actualizar ahora (v2-16): probar en iPhone y guardar `tt-actualizar-ahora.php` en `apps/V2/PHP/`.
 10. Revisar si la tarea diaria del podcast llega a todos los canales (§7.1).
 11. Comprobar que la limpieza nocturna borra los archivos sustituidos (a los pocos días deben desaparecer de la Biblioteca).
-12. Próxima versión de la app: en Ayuda, cambiar «pasadas unas horas» por «pasados unos dos días».
+12. Próxima versión de la app: la tarjeta de Inicio de Papa León debe mencionar también la intención del mes (hoy dice «Apartados de su ficha»).
 13. Probar la Biblioteca de la v2-17 en iPhone.
 
 **Preguntas abiertas:**
