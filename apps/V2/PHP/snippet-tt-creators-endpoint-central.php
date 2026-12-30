@@ -554,6 +554,7 @@ function tt_mapa_campos_devocional() {
         'tt_imagen_misa'     => 'imagen_misa',
         'tt_imagen_brisa'    => 'imagen_brisa',
         'tt_imagen_virgen'   => 'imagen_virgen',
+        'tt_imagen_lenguas'  => 'imagen_lenguas',
         'tt_imagen_cabecera' => 'imagen_cabecera',
         'tt_intro_lenguas'   => 'intro_lenguas',
     ];
@@ -569,6 +570,7 @@ function tt_medios_politica_datos($campo_acf) {
         'imagen_misa'     => 'permanente',
         'imagen_brisa'    => 'permanente',
         'imagen_virgen'   => 'permanente',
+        'imagen_lenguas'  => 'permanente',
         'imagen_cabecera' => 'permanente',
     ];
     return isset($mapa[$campo_acf]) ? $mapa[$campo_acf] : null;
@@ -579,7 +581,7 @@ function tt_medios_politica_datos($campo_acf) {
 // tiene aún la referencia interna y Avada Dynamic Content no vería el valor.
 // Las 7 antiguas siguen como estaban (ya funcionan así).
 function tt_campos_options_nuevos() {
-    return ['imagen_misa', 'imagen_brisa', 'imagen_virgen', 'imagen_cabecera', 'intro_lenguas'];
+    return ['imagen_misa', 'imagen_brisa', 'imagen_virgen', 'imagen_lenguas', 'imagen_cabecera', 'intro_lenguas'];
 }
 
 function tt_opcion_guardar($nombre, $valor) {
@@ -693,7 +695,7 @@ function tt_opciones_wp_pendientes() {
 // (podría alterar acentos, p.ej. en "José María", al tratarlos como URL)
 function tt_sanitizar_campo_devocional($campo_acf, $valor) {
     $texto_largo = ['virgen', 'brisa', 'homilia_texto', 'intro_lenguas'];
-    $urls        = ['homilia_audio', 'lenguas_url', 'dgh_imagen', 'imagen_misa', 'imagen_brisa', 'imagen_virgen'];
+    $urls        = ['homilia_audio', 'lenguas_url', 'dgh_imagen', 'imagen_misa', 'imagen_brisa', 'imagen_virgen', 'imagen_lenguas'];
 
     if (in_array($campo_acf, $texto_largo, true)) {
         return sanitize_textarea_field($valor);
