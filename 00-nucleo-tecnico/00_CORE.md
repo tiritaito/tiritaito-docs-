@@ -1,6 +1,6 @@
 # TIRITAITO.COM — Contexto maestro
 **Datos, rutas y normas de código de la web publicada**
-*Actualizado el 29 de diciembre de 2026: App Creators **v2-17** (la Biblioteca dice dónde se usa cada archivo). Rendimiento: estado del 18 de diciembre (LiteSpeed Cache, Critical CSS y ajustes de Avada)*
+*Actualizado el 30 de diciembre de 2026: App Creators **v2-18** (Papa León: fecha en los apartados y sección «Intención del mes»). Rendimiento: estado del 18 de diciembre (LiteSpeed Cache, Critical CSS y ajustes de Avada)*
 *Leer con: `04_ENTORNO_LOCAL.md` (copia de Local) · `TIRITAITO_FOR_CREATORS_VERSIONS.md` (app) · `AVADA_BASE.md` §5 (tipografía) · `RENDIMIENTO_Y_CACHE.md` (guía de caché y Critical CSS; documento nuevo propuesto en `03-guias-practicas/`)*
 
 **Marcas:** ✅ confirmado · ⚠️ deducido, conviene comprobarlo · 🔲 sin saber o sin confirmar.
@@ -211,9 +211,16 @@ The Events Calendar: tipo `tribe_events`, categorías en `tribe_events_cat` («P
 
 `_tt_app` (lo subió la app), `_tt_slot` (casilla donde está), `_tt_politica` (`diaria` o `permanente`), `_tt_borrar_el` (fecha a partir de la cual se puede borrar) y `_tt_intentos`. Los archivos sin `_tt_app` no se tocan nunca. Detalle en `TIRITAITO_FOR_CREATORS_VERSIONS.md` §7.4.
 
-### 3.11 Papa León (apartados)
+### 3.11 Papa León (apartados e intención del mes)
 
-Entrada del tipo `hombres_de_dios` con ocho casillas: `hdd_apartado_imagen`, `hdd_apartado_titulo`, `hdd_apartado_texto`, `hdd_apartado_enlace` y las mismas con sufijo `_2`. Las dos imágenes son campos **Imagen** de ACF (guardan un número). Constante opcional `TT_PAPA_SLUG` en el snippet. Detalle en `SISTEMAS_ACF.md` §7e. ✅ **Desplegado el 18 dic** (PHP y app v2-15 publicados, según Carlitos). 🔲 Falta definir `TT_PAPA_SLUG` si «León» en el título no basta, y que `TIRITAITO_FOR_CREATORS_VERSIONS.md` (§1, §5 y §7.7, que aún dicen «v2-14» y «sin publicar») se ponga al día.
+Entrada del tipo `hombres_de_dios` con once casillas:
+
+- Apartados: `hdd_apartado_imagen`, `hdd_apartado_titulo`, `hdd_apartado_fecha`, `hdd_apartado_enlace` y las mismas con sufijo `_2`.
+- Intención del mes: `hdd_apartado_imagen_intenciones` (Imagen), `hdd_apartado_texto_intenciones` (Área de texto), `hdd_apartado_urlvideo_intenciones` (URL).
+
+Las tres imágenes son campos **Imagen** de ACF (guardan un número). Las fechas son campos de **Texto**. Constantes del snippet: `TT_PAPA_SLUG` (opcional) y `TT_PAPA_INT_IMAGEN`, `TT_PAPA_INT_TEXTO`, `TT_PAPA_INT_VIDEO`. Las casillas de texto de los apartados se quitaron el 30 dic. Detalle en `SISTEMAS_ACF.md` §7e.
+
+✅ v2-18 funcionando, según el equipo técnico (30 dic). 🔲 Sin detalle de las pruebas ni de iPhone.
 
 ---
 
@@ -239,8 +246,8 @@ Todos bajo `/wp-json/`. **Ninguno se guarda en caché** (§1.1).
 | DELETE | `/tiritaito/v1/novedades/{id}` | `X-TT-Token` | Borra |
 | GET | `/tiritaito/v1/seminarios` | `X-TT-Token` | Fichas con sus fechas |
 | PUT | `/tiritaito/v1/seminarios/{id}` | `X-TT-Token` | Edita fechas y descripción |
-| GET | `/tiritaito/v1/papa` | `X-TT-Token` | Los dos apartados de Papa León ✅ desplegada (18 dic) |
-| PUT | `/tiritaito/v1/papa` | `X-TT-Token` | Edita lo que llega (vacío = quita) ✅ desplegada (18 dic) |
+| GET | `/tiritaito/v1/papa` | `X-TT-Token` | Apartados e intención del mes de Papa León |
+| PUT | `/tiritaito/v1/papa` | `X-TT-Token` | Edita lo que llega (vacío = quita) |
 | GET | `/tiritaito/v1/eventos` | `X-TT-Token` | Lista (`?ambito=proximos\|pasados\|todos`) |
 | GET | `/tiritaito/v1/eventos/opciones` | `X-TT-Token` | Tipos, horarios y categorías |
 | GET | `/tiritaito/v1/eventos/diagnostico` | `X-TT-Token` | Comprobación; no escribe nada |
@@ -363,7 +370,7 @@ Para medir tamaños, no dar por aplicados los estilos de Avada: usar el evento `
 | `[tt_podcast]` (web vieja) | Comillas mal anidadas fallaban en silencio |
 | **Sustituir el relleno de las funciones de clave** | En el snippet del endpoint, `tt_clave_configurada()` y `tt_puk_configurado()` comparan con el **texto de relleno**. Solo se cambian las dos líneas `define(...)` de la Sección 0; si se sustituye también ahí, el endpoint rechaza todo |
 | **IP detrás de un intermediario** | El límite de intentos usa `REMOTE_ADDR`. Si el hosting pusiera un proxy por delante, todos los visitantes parecerían uno: comprobar con móvil con datos y wifi |
-| Campo Imagen de ACF frente a texto con URL | Hay de los dos tipos: `imagen_cabecera`, la imagen interior de la novedad, las imágenes de los seminarios y las dos imágenes de los apartados de Papa León guardan un número; `imagen_misa`, `nvh_imagen_url`, `dgh_imagen`… guardan una **dirección**. Al leer, normalizar siempre a dirección |
+| Campo Imagen de ACF frente a texto con URL | Hay de los dos tipos: `imagen_cabecera`, la imagen interior de la novedad, las imágenes de los seminarios y las tres imágenes de Papa León guardan un número; `imagen_misa`, `nvh_imagen_url`, `dgh_imagen`… guardan una **dirección**. Al leer, normalizar siempre a dirección |
 | `get_field()` formatea | En campos WYSIWYG devuelve HTML con `<p>`. Para leer lo guardado, pasar `false` como tercer argumento |
 | Fechas de eventos | Son hora de Madrid. Nunca pasarlas por `Date()` ni `Date.parse` en la app |
 | Categorías de eventos | Se asignan con `wp_set_object_terms`: la API del plugin exige permisos de usuario de WordPress y nuestra clave no es un usuario |
