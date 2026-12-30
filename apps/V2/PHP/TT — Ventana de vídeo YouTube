@@ -1,0 +1,158 @@
+<!--
+  TT — Ventana de vídeo YouTube · v1 · 30/12/2026 · Avada 7.17.3
+  Cómo se usa:  GLOBAL. Snippet HTML de Code Snippets, en el <head> de toda la web.
+  Qué hace:     los enlaces a YouTube que abrían el visor de Avada abren una
+                ventana propia. Las fotos siguen con el visor de Avada.
+  Ajustable:    SOLO_PRUEBA (true = solo con ?prueba-video=1), colores y
+                ancho máximo (960px).
+  Depende de:   atributos de lightbox de Avada en el enlace (data-awb-lightbox,
+                data-rel, .fusion-lightbox) y la clase fusion-builder-live.
+                LiteSpeed: excluir  tt-yt-js  de la optimización de JavaScript.
+  Probado con:  pendiente en la web (ordenador, iPhone, Android).
+  Volver atrás: desactivar el snippet y «Purgar todo» en LiteSpeed.
+-->
+<script>
+/* tt-yt-js */
+(function () {
+  var SOLO_PRUEBA = false; // cambiar a false cuando esté probado
+
+  try {
+    if (SOLO_PRUEBA && !/[?&]prueba-video=1(&|$)/.test(window.location.search)) { return; }
+    if (!window.HTMLDialogElement || !window.URL) { return; }
+
+    var d = document;
+    var DISPARADORES = 'a[href][data-awb-lightbox], a[href][data-rel^="iLightbox"], ' +
+      'a[href][data-rel^="prettyPhoto"], a[href][data-rel^="lightbox"], a[href].fusion-lightbox';
+    var ventana = null, hueco = null;
+
+    function segundos(t) {
+      var m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(t || '');
+      return m ? (+(m[1] || 0)) * 3600 + (+(m[2] || 0)) * 60 + (+(m[3] || 0)) : 0;
+    }
+
+    function leerVideo(href) {
+      var u = new URL(href, window.location.href);
+      var sitio = u.hostname.replace(/^(www\.|m\.|music\.)/, '');
+      var partes = u.pathname.split('/').filter(Boolean);
+      var id = '', vertical = false;
+      if (sitio === 'youtu.be') {
+        id = partes[0];
+      } else if (sitio === 'youtube.com' || sitio === 'youtube-nocookie.com') {
+        if (partes[0] === 'watch') {
+          id = u.searchParams.get('v');
+        } else if (/^(embed|shorts|live)$/.test(partes[0] || '')) {
+          id = partes[1];
+          vertical = partes[0] === 'shorts';
+        }
+      }
+      if (!/^[\w-]{11}$/.test(id || '') || id === 'videoseries') { return null; }
+      return {
+        id: id,
+        vertical: vertical,
+        inicio: segundos(u.searchParams.get('t') || u.searchParams.get('start'))
+      };
+    }
+
+    function crearVentana() {
+      var css = d.createElement('style');
+      css.textContent =
+        '.tt-yt{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:12px;border:0;' +
+          'width:94vw;width:min(960px,94vw,calc((100vh - 110px) * 16 / 9 + 24px));' +
+          'width:min(960px,94vw,calc((100dvh - 110px) * 16 / 9 + 24px));' +
+          'max-width:none;max-height:none;height:-moz-fit-content;height:fit-content;overflow:visible;' +
+          'background:#fff;color:var(--tt-txt,#3a3a3c);border-radius:var(--tt-r-web,15px);' +
+          'box-shadow:0 12px 48px rgba(0,0,0,.22)}' +
+        '.tt-yt.tt-yt--vertical{width:min(94vw,calc((100vh - 110px) * 9 / 16 + 24px));' +
+          'width:min(94vw,calc((100dvh - 110px) * 9 / 16 + 24px))}' +
+        '.tt-yt::backdrop{background:rgba(255,255,255,.9)}' +
+        '.tt-yt__barra{display:flex;justify-content:flex-end;margin:0 0 8px}' +
+        '.tt-yt__cerrar{display:flex;align-items:center;justify-content:center;width:44px;height:44px;' +
+          'margin:0;padding:0;border:1px solid rgba(163,59,59,.35);border-radius:50%;background:#fff;' +
+          'color:var(--tt-rojo,#A33B3B);cursor:pointer}' +
+        '.tt-yt__cerrar:hover{background:#FBF0F0}' +
+        '.tt-yt__cerrar:focus-visible{outline:3px solid var(--tt-rojo,#A33B3B);outline-offset:2px}' +
+        '.tt-yt__hueco{position:relative;width:100%;padding-top:56.25%}' +
+        '.tt-yt--vertical .tt-yt__hueco{padding-top:177.78%}' +
+        '.tt-yt__hueco iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}';
+      d.head.appendChild(css);
+
+      var v = d.createElement('dialog');
+      v.className = 'tt-yt';
+      v.setAttribute('aria-label', 'Vídeo');
+      v.innerHTML =
+        '<div class="tt-yt__barra">' +
+          '<button type="button" class="tt-yt__cerrar" aria-label="Cerrar vídeo">' +
+            '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">' +
+              '<path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+            '</svg>' +
+          '</button>' +
+        '</div>' +
+        '<div class="tt-yt__hueco"></div>';
+      d.body.appendChild(v);
+      hueco = v.querySelector('.tt-yt__hueco');
+
+      v.querySelector('button').addEventListener('click', function () { v.close(); });
+
+      // Pulsar fuera: solo si se empezó y se soltó en el velo
+      var empezoFuera = false;
+      v.addEventListener('mousedown', function (e) { empezoFuera = e.target === v && fuera(e); });
+      v.addEventListener('click', function (e) {
+        if (empezoFuera && e.target === v && fuera(e)) { v.close(); }
+        empezoFuera = false;
+      });
+      function fuera(e) {
+        var r = v.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      }
+
+      // Al cerrar (X, Esc o fuera) se quita el vídeo para que deje de sonar
+      v.addEventListener('close', function () {
+        if (!v.open) { hueco.textContent = ''; }
+      });
+
+      // Que un Modal u Off-Canvas de Avada no se entere de lo que pasa aquí dentro
+      ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend',
+        'keydown', 'keyup', 'focusin'].forEach(function (tipo) {
+        v.addEventListener(tipo, function (e) { e.stopPropagation(); });
+      });
+      return v;
+    }
+
+    function abrir(video) {
+      if (!ventana) { ventana = crearVentana(); }
+      var f = d.createElement('iframe');
+      f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
+      f.setAttribute('allowfullscreen', '');
+      f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      f.setAttribute('title', 'Vídeo de YouTube');
+      f.setAttribute('data-no-lazy', '1');
+      f.src = 'https://www.youtube.com/embed/' + video.id + '?autoplay=1&rel=0&playsinline=1' +
+        (video.inicio ? '&start=' + video.inicio : '');
+      hueco.textContent = '';
+      hueco.appendChild(f);
+      ventana.classList.toggle('tt-yt--vertical', video.vertical);
+      if (!ventana.open) { ventana.showModal(); }
+    }
+
+    // En "captura" y sobre window: llegamos antes que el visor de Avada
+    window.addEventListener('click', function (e) {
+      try {
+        if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) { return; }
+        if (!d.body || d.body.classList.contains('fusion-builder-live')) { return; }
+        var a = e.target.closest ? e.target.closest(DISPARADORES) : null;
+        if (!a) { return; }
+        var video = leerVideo(a.getAttribute('href'));
+        if (!video) { return; }
+        abrir(video);
+        // Solo si nuestra ventana se abrió; si algo falla, actúa Avada como hoy
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      } catch (err) {
+        if (window.console) { console.warn('tt-yt-js: ' + err.message); }
+      }
+    }, true);
+  } catch (err) {
+    if (window.console) { console.warn('tt-yt-js: ' + err.message); }
+  }
+})();
+</script>
