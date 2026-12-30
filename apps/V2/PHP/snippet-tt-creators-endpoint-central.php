@@ -2250,15 +2250,24 @@ function tt_eventos_papelera_lote($request) {
 /* ============================================================
    11. FUNCIONES — Papa León (tipo `hombres_de_dios`, casillas hdd_apartado_*)
    ------------------------------------------------------------
-   La app edita los dos «apartados» de UNA entrada (la de Papa León):
-   imagen, título, texto y enlace de cada uno. No crea ni borra entradas y
-   no toca ninguna otra casilla de la ficha.
+   La app edita, en UNA entrada (la de Papa León), los dos «apartados»
+   (imagen, título, fecha y enlace de cada uno) y la «Intención del mes»
+   (imagen, texto y vídeo de YouTube). No crea ni borra entradas y no toca
+   ninguna otra casilla de la ficha.
+   v2-18 (30 diciembre 2026): sale el texto de los apartados, entra la fecha
+   y se añade la intención.
    La entrada se localiza en tiempo de ejecución (su ID cambia entre Local y
    producción): por TT_PAPA_SLUG si está definida o, si no, la única entrada de
    `hombres_de_dios` cuyo título contiene «León».
    ============================================================ */
 
 if (!defined('TT_PAPA_SLUG')) define('TT_PAPA_SLUG', '');
+
+// NOMBRE TÉCNICO de las tres casillas de «Intención del mes», copiado tal cual
+// de ACF (columna «Nombre»). Si se renombran en ACF, hay que cambiarlos aquí.
+if (!defined('TT_PAPA_INT_IMAGEN')) define('TT_PAPA_INT_IMAGEN', 'hdd_apartado_imagen_intenciones');
+if (!defined('TT_PAPA_INT_TEXTO'))  define('TT_PAPA_INT_TEXTO', 'hdd_apartado_texto_intenciones');
+if (!defined('TT_PAPA_INT_VIDEO'))  define('TT_PAPA_INT_VIDEO', 'hdd_apartado_urlvideo_intenciones');
 
 add_action('rest_api_init', function () {
     register_rest_route('tiritaito/v1', '/papa', [
@@ -2275,16 +2284,40 @@ add_action('rest_api_init', function () {
 
 // clave de la app => nombre de la casilla ACF
 function tt_papa_mapa() {
-    return [
+    $mapa = [
         'imagen'   => 'hdd_apartado_imagen',
         'titulo'   => 'hdd_apartado_titulo',
-        'texto'    => 'hdd_apartado_texto',
+        'fecha'    => 'hdd_apartado_fecha',
         'enlace'   => 'hdd_apartado_enlace',
         'imagen_2' => 'hdd_apartado_imagen_2',
         'titulo_2' => 'hdd_apartado_titulo_2',
-        'texto_2'  => 'hdd_apartado_texto_2',
+        'fecha_2'  => 'hdd_apartado_fecha_2',
         'enlace_2' => 'hdd_apartado_enlace_2',
     ];
+    $intencion = [
+        'intencion_imagen' => TT_PAPA_INT_IMAGEN,
+        'intencion_texto'  => TT_PAPA_INT_TEXTO,
+        'intencion_video'  => TT_PAPA_INT_VIDEO,
+    ];
+    foreach ($intencion as $clave => $nombre) {
+        if (trim($nombre) !== '') $mapa[$clave] = trim($nombre);
+    }
+    return $mapa;
+}
+
+// ¿Es la dirección de un vídeo de YouTube?
+function tt_papa_es_youtube($url) {
+    $p = wp_parse_url($url);
+    if (empty($p['host']) || empty($p['scheme'])) return false;
+    if (!in_array(strtolower($p['scheme']), ['http', 'https'], true)) return false;
+    $host = preg_replace('/^(www\.|m\.)/', '', strtolower($p['host']));
+    $ruta = isset($p['path']) ? $p['path'] : '';
+    if ($host === 'youtu.be') return (bool) preg_match('#^/[A-Za-z0-9_-]{11}/?$#', $ruta);
+    if ($host !== 'youtube.com') return false;
+    if (preg_match('#^/(shorts|live|embed)/[A-Za-z0-9_-]{11}/?$#', $ruta)) return true;
+    if ($ruta !== '/watch') return false;
+    parse_str(isset($p['query']) ? $p['query'] : '', $q);
+    return isset($q['v']) && is_string($q['v']) && preg_match('/^[A-Za-z0-9_-]{11}$/', $q['v']);
 }
 
 // ID de la entrada de Papa León, o 0 si no hay una única candidata
@@ -2334,7 +2367,7 @@ function tt_papa_item($id) {
     $r = ['id' => (int) $id, 'entrada' => (string) get_the_title($id)];
     foreach (tt_papa_mapa() as $clave => $nombre) {
         $v = get_field($nombre, $id, false); // lo guardado, sin formatear
-        if (strpos($clave, 'imagen') === 0) {
+        if (strpos($clave, 'imagen') !== false) {
             $r[$clave] = tt_media_url($v);
         } else {
             $r[$clave] = is_scalar($v) ? (string) $v : '';
@@ -2352,8 +2385,9 @@ function tt_papa_leer($request) {
 }
 
 /* ---------- PUT /papa — solo se toca lo que llega ----------
-   Cuerpo: cualquiera de imagen, titulo, texto, enlace, imagen_2, titulo_2,
-   texto_2, enlace_2. Vacío = se quita; ausente = no se toca. */
+   Cuerpo: cualquiera de imagen, titulo, fecha, enlace, imagen_2, titulo_2,
+   fecha_2, enlace_2, intencion_imagen, intencion_texto, intencion_video.
+   Vacío = se quita; ausente = no se toca. */
 function tt_papa_guardar($request) {
     $body = $request->get_json_params();
     if (!is_array($body)) $body = [];
@@ -2369,21 +2403,34 @@ function tt_papa_guardar($request) {
         $t = tt_dgh_texto($body[$clave]);
         if ($t === null) return new WP_REST_Response(['error' => 'El valor de «' . $clave . '» no es válido.'], 400);
 
-        if (strpos($clave, 'imagen') === 0) {
+        if (strpos($clave, 'imagen') !== false) {
             $t = trim($t);
             if ($t === '') { $cambios[$clave] = ''; continue; }
             $id_i = tt_media_id($t);
             if (!$id_i || !wp_attachment_is_image($id_i)) {
                 return new WP_REST_Response(['error' => 'La imagen no es válida: tiene que ser una imagen de la Biblioteca.'], 400);
             }
-            $cambios[$clave] = $id_i;
+            // Campo Imagen de ACF: se guarda el número; campo de texto o URL: la dirección
+            $campo = tt_acf_campo_en_tipo($nombre, 'hombres_de_dios');
+            $cambios[$clave] = ($campo['type'] === 'image') ? $id_i : tt_media_url($id_i);
         } elseif (strpos($clave, 'titulo') === 0) {
             $t = sanitize_text_field($t);
             if (mb_strlen($t) > 200) return new WP_REST_Response(['error' => 'El título es demasiado largo (máximo 200 caracteres).'], 400);
             $cambios[$clave] = $t;
-        } elseif (strpos($clave, 'texto') === 0) {
+        } elseif (strpos($clave, 'fecha') === 0) {
+            $t = sanitize_text_field($t);
+            if (mb_strlen($t) > 100) return new WP_REST_Response(['error' => 'La fecha es demasiado larga (máximo 100 caracteres).'], 400);
+            $cambios[$clave] = $t;
+        } elseif ($clave === 'intencion_texto') {
             $t = sanitize_textarea_field($t);
             if (mb_strlen($t) > 3000) return new WP_REST_Response(['error' => 'El texto es demasiado largo (máximo 3000 caracteres).'], 400);
+            $cambios[$clave] = $t;
+        } elseif ($clave === 'intencion_video') {
+            $t = trim($t);
+            if ($t !== '') {
+                $t = esc_url_raw($t, ['http', 'https']);
+                if (!tt_papa_es_youtube($t)) return new WP_REST_Response(['error' => 'El vídeo no es válido: pega el enlace de un vídeo de YouTube.'], 400);
+            }
             $cambios[$clave] = $t;
         } else { // enlace
             $t = trim($t);
@@ -2403,9 +2450,9 @@ function tt_papa_guardar($request) {
     foreach ($cambios as $clave => $valor) {
         $nombre = $mapa[$clave];
         $campo  = tt_acf_campo_en_tipo($nombre, 'hombres_de_dios');
-        $viejo  = (strpos($clave, 'imagen') === 0) ? get_field($nombre, $id, false) : null;
+        $viejo  = (strpos($clave, 'imagen') !== false) ? get_field($nombre, $id, false) : null;
         update_field($campo['key'], $valor, $id); // por clave: Avada lo ve
-        if (strpos($clave, 'imagen') === 0) {
+        if (strpos($clave, 'imagen') !== false) {
             tt_media_reemplazo($viejo, $valor, 'papa:' . $nombre, 'permanente');
         }
     }
