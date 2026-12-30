@@ -1,6 +1,6 @@
 # TIRITAITO.COM — Sistemas ACF
 **Qué tipo de contenido, qué casillas (con su nombre exacto), qué piezas de Avada y qué trampas hay en cada sistema**
-*Documento 3 de 3 de la documentación de Avada · versión 3 · 18 de diciembre de 2026, con la app Creators v2-14 y la sección «Papa León» construida (sin probar) para la v2-15 (§7e nueva; §3, §8 y §10 tocadas)*
+*Documento 3 de 3 de la documentación de Avada · versión 4 · 30 de diciembre de 2026, con la app Creators v2-18 (§3 y §7e actualizadas por Papa León)*
 
 *Ad maiorem Dei gloriam et Mariae Virginis honorem*
 
@@ -91,7 +91,8 @@ Cada sección es un bloque que **desaparece si sus casillas están vacías**. A�
 | Sus palabras | Repetidor `hdd_frases` → `hdd_frase_texto`, `hdd_frase_autor` · fondo = imagen destacada | 0 filas |
 | Vídeos | `hdd_video_url`, `hdd_video_titulo` · Repetidor `hdd_videos` → `hdd_vid_titulo`, `hdd_vid_url` | sin destacado / 0 filas |
 | Podcast | `hdd_podcast_feed`, `hdd_podcast_caratula`, `hdd_temporadas`, `hdd_episodios` (grupo «TT — HdD — Podcast») | feed vacío |
-| Apartados (solo Papa León) | `hdd_apartado_imagen`, `hdd_apartado_titulo`, `hdd_apartado_texto`, `hdd_apartado_enlace` y las cuatro con sufijo `_2` (ver §7e) | apartado 2 vacío |
+| Apartados (solo Papa León) | `hdd_apartado_imagen`, `hdd_apartado_titulo`, `hdd_apartado_fecha`, `hdd_apartado_enlace` y las cuatro con sufijo `_2` (ver §7e) | apartado 2 vacío |
+| Intención del mes (solo Papa León) | `hdd_apartado_imagen_intenciones`, `hdd_apartado_texto_intenciones`, `hdd_apartado_urlvideo_intenciones` (ver §7e) | vacía (🔲 comprobar la condición) |
 
 La mezcla `hdd_video_*` / `hdd_vid_*` se queda y no se repite. Subcasillas sin uso: `hdd_discurso_anio` y `hdd_discurso_titulo_rojo` (dentro del repetidor). Los «apartados» **no son los discursos** (`hdd_discurso_*`): son otra sección. Hoy solo los usa la ficha de Papa León.
 
@@ -365,27 +366,29 @@ Cada vídeo es una ficha. **YouTube manda**: se trabaja en las playlists.
 
 ---
 
-## 7e. Apartados (Papa León)
+## 7e. Apartados e intención del mes (Papa León)
 
 | | |
 |---|---|
-| **Tipo** | `hombres_de_dios`. **Una sola entrada** (la de Papa León) usa estas casillas. Se creó la sección para él; no se sabe si otros santos la usarán |
-| **Casillas** | Apartado 1: `hdd_apartado_imagen` (**Imagen**), `hdd_apartado_titulo` (Texto), `hdd_apartado_texto` (Área de texto), `hdd_apartado_enlace` (URL) · Apartado 2: las mismas con sufijo `_2` |
-| **Contenido real (17 dic)** | Apartado 1: cartel de la Novena de Navidad, título «Audiencia general», saludo de la Novena y enlace a la audiencia general en vatican.va. Apartado 2: vacío |
-| **Avada** | El apartado 2 **se oculta si está vacío** (confirmado por Carlitos; 🔲 se verá en la primera prueba en la web publicada) |
-| **App** | Tarjeta propia «Papa León» en inicio. Edita las ocho casillas por `GET/PUT /tiritaito/v1/papa` (`TIRITAITO_FOR_CREATORS_VERSIONS.md` §7.7). 🔲 Construida por P5 (v2-15, `index.html` completo); sin probar |
+| **Tipo** | `hombres_de_dios`. **Una sola entrada** (la de Papa León) usa estas casillas |
+| **Apartado 1** | `hdd_apartado_imagen` (Imagen), `hdd_apartado_titulo` (Texto), `hdd_apartado_fecha` (Texto), `hdd_apartado_enlace` (URL) |
+| **Apartado 2** | Las mismas con sufijo `_2` |
+| **Intención del mes** | `hdd_apartado_imagen_intenciones` (Imagen), `hdd_apartado_texto_intenciones` (Área de texto), `hdd_apartado_urlvideo_intenciones` (URL de YouTube) |
+| **App** | Tarjeta «Papa León» en inicio. Edita las once casillas por `GET/PUT /tiritaito/v1/papa` (`TIRITAITO_FOR_CREATORS_VERSIONS.md` §7.7). ✅ v2-18 |
 
 **Reglas:**
-- El **título se escribe a mano**: sin lista de opciones.
-- Las dos imágenes son campos **Imagen** de ACF (guardan un número); la app maneja direcciones. No cambiar el «Formato de retorno» una vez conectadas a Avada (regla 13 de §1).
-- El servidor no crea ni borra la entrada y no toca ninguna otra casilla de la ficha (biografía, discursos, frases, vídeos, podcast, imagen destacada).
-- La entrada se localiza por el slug definido en `TT_PAPA_SLUG` o, si no hay, por «León» en el título.
+- El título y la fecha se escriben a mano. La fecha es texto libre: se publica tal cual.
+- Las tres imágenes son campos **Imagen** de ACF (guardan un número); la app maneja direcciones. No cambiar el «Formato de retorno» una vez conectadas a Avada (regla 13 de §1).
+- El servidor no crea ni borra la entrada y no toca ninguna otra casilla de la ficha.
+- La entrada se localiza por `TT_PAPA_SLUG` o, si está vacía, por «León» en el título.
+- Las casillas de texto de los apartados (`hdd_apartado_texto` y `_2`) se quitaron el 30 dic.
 
 **Trampas:**
-- Si otro hombre de Dios empezara a usar los apartados, la ruta `/papa` **no sirve tal cual**: habría que pasar a una ruta por entrada. Hoy no se hace.
-- La imagen del cartel actual se subió desde wp-admin: no lleva marca de la app y **nunca se borra sola** al sustituirla.
+- **Renombrar cualquiera de las once casillas en ACF hace que toda la pantalla de la app dé error 500.** Los nombres de la intención están además en las constantes `TT_PAPA_INT_*` del snippet.
+- Si otro hombre de Dios usara estas casillas, la ruta `/papa` no sirve tal cual: haría falta una ruta por entrada.
+- Las imágenes subidas desde wp-admin no llevan marca de la app y nunca se borran solas.
 
-🔲 Las casillas 1 a 13 del grupo no están documentadas (Carlitos dice que por ahora no hay que editar nada más). 🔲 Slug de la entrada. 🔲 Todo sin probar.
+🔲 En la web publicada: que el apartado 2 y la intención vacíos no dejen hueco (tampoco en las fichas de otros santos) · Critical CSS de «Hombre de Dios» regenerado tras el cambio del Layout · slug de la entrada · las demás casillas del grupo siguen sin documentar.
 
 ---
 
@@ -424,7 +427,7 @@ Si una casilla con contenido dice otra cosa que este documento, **manda la casil
 3. Confirmar que Álvaro conectó a Avada las cinco casillas nuevas de Conecta (con Fallback) y que cambió el *Order By* de Novedades.
 4. Revisar las tareas automáticas y la primera pasada de la limpieza de archivos.
 5. Documentar los tipos que aparecen en wp-admin y no están aquí.
-6. Cuando salga la v2-15: probar `GET /tiritaito/v1/papa`, y comprobar en la web publicada que el apartado 2 vacío no deja hueco (§7e).
+6. Papa León (v2-18): comprobar en la web publicada que el apartado 2 y la intención vacíos no dejan hueco, y que se regeneró el Critical CSS de «Hombre de Dios».
 
 **Preguntas abiertas:**
 
