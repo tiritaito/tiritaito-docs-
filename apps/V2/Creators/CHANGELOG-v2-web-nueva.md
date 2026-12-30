@@ -1,3 +1,15 @@
+## v2-18 — 2026-12-30
+
+✅ Papa León: en los apartados 1 y 2 el «Texto» pasa a ser «Fecha» (texto libre, máx. 100). `texto` y `texto_2` ya no se leen ni se envían
+✅ Bloque nuevo «Intención del mes»: imagen, texto (máx. 3000) y vídeo de YouTube, con «Vaciar la intención»
+✅ Si el `GET /papa` no trae las once claves: «El servidor aún no está actualizado. Avisa al equipo técnico.» y no deja editar
+✅ Ayuda: «pasadas unas horas» → «pasados unos dos días». Pie y `sw.js`: v2-18
+✅ Decisiones mías, no pedidas: ejemplo dentro del campo Fecha; la línea de estado dice si la intención está publicada o vacía
+✅ Diferencias con el contrato: ninguna
+⚠️ Verificado en el sandbox: `node --check` y 8 comprobaciones con jsdom (servidor SIMULADO). NO probado en navegador, móvil, iPhone ni contra el servidor real
+🔲 Desplegar antes el PHP; después, las pruebas del traspaso (§4)
+▪️ No tocado: las demás secciones, el PHP, Avada y ACF
+
 ## v2-17 — 2026-12-29
 
 ✅ Biblioteca: se lee de `GET /tiritaito/v1/usos`; filtro por tipo y buscador en la app, de 24 en 24 con «Cargar más»
