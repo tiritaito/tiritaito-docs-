@@ -10,6 +10,9 @@
 ✅ Comprobada por el equipo (30 dic): funciona bien
 🔲 Sin confirmar en concreto: iPhone
 ▪️ No tocado: las demás secciones, el PHP, Avada y ACF
+✅ Añadido (misma v2-18): «Foto de Lenguas» en Conecta → «Más duradero» (`tt_imagen_lenguas`). `sw.js`: v2-18.1
+⚠️ La foto de Lenguas: probada solo con servidor SIMULADO; necesita que el PHP admita la clave
+
 ## v2-17 — 2026-12-29
 
 ✅ Biblioteca: se lee de `GET /tiritaito/v1/usos`; filtro por tipo y buscador en la app, de 24 en 24 con «Cargar más»
