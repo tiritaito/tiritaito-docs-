@@ -592,6 +592,14 @@ select.tt-finput { padding-right:38px; background-repeat:no-repeat; background-p
           <div class="tt-progress-wrap" id="dur-tt_imagen_virgen-progress" style="display:none"><div class="tt-progress-fill" id="dur-tt_imagen_virgen-progress-fill"></div></div>
           <button class="tt-quitar-link" type="button" id="dur-tt_imagen_virgen-quitar" onclick="window.confirmarQuitarFotoDur('tt_imagen_virgen')">Quitar imagen</button>
         </div>
+        <div class="tt-dur">
+          <label class="tt-flabel">Foto de Lenguas</label>
+          <div id="dur-tt_imagen_lenguas-prev"></div>
+          <input type="file" id="dur-tt_imagen_lenguas-input" accept="image/jpeg,image/png,image/webp" style="display:none">
+          <button class="tt-btn tt-btn-sec tt-btn-full" type="button" id="dur-tt_imagen_lenguas-btn" onclick="window.cambiarFotoDur('tt_imagen_lenguas')">Elegir imagen</button>
+          <div class="tt-progress-wrap" id="dur-tt_imagen_lenguas-progress" style="display:none"><div class="tt-progress-fill" id="dur-tt_imagen_lenguas-progress-fill"></div></div>
+          <button class="tt-quitar-link" type="button" id="dur-tt_imagen_lenguas-quitar" onclick="window.confirmarQuitarFotoDur('tt_imagen_lenguas')">Quitar imagen</button>
+        </div>
         <div class="tt-fg">
           <label class="tt-flabel" for="intro-lenguas-texto">Introducción de Lenguas</label>
           <textarea class="tt-finput tt-ftextarea" id="intro-lenguas-texto" style="min-height:130px" placeholder="Escribe la introducción de la sección de Lenguas…"></textarea>
@@ -2128,12 +2136,13 @@ window.quitarDgh = async () => {
 /* ════════════════════════════════════════════════════════
    15d. v2-13 — CONECTA «MÁS DURADERO» (fotos + introducción de Lenguas)
    ════════════════════════════════════════════════════════
-   Claves de /datos: tt_imagen_cabecera, tt_imagen_misa, tt_imagen_brisa, tt_imagen_virgen
+   Claves de /datos: tt_imagen_cabecera, tt_imagen_misa, tt_imagen_brisa, tt_imagen_virgen, tt_imagen_lenguas
    (dirección de la imagen; vacío = quitar) y tt_intro_lenguas (texto). Si el POST las
    devuelve en `rechazadas`, es un error. Se leen en iniciarApp (S.opciones), no al abrir
    la pantalla: así no se pisa nada que se esté escribiendo. */
 const DUR_FOTOS = { tt_imagen_cabecera: 'Foto de la cabecera', tt_imagen_misa: 'Foto de Misa',
-                    tt_imagen_brisa: 'Foto de la Hora de la brisa', tt_imagen_virgen: 'Foto del Mensaje de la Virgen' };
+                    tt_imagen_brisa: 'Foto de la Hora de la brisa', tt_imagen_virgen: 'Foto del Mensaje de la Virgen',
+                    tt_imagen_lenguas: 'Foto de Lenguas' };
 const DUR_IMAGENES_OK = ['image/jpeg', 'image/png', 'image/webp'];
 const durOcupado = {};
 function durEl(clave, suf) { return document.getElementById('dur-' + clave + '-' + suf); }
